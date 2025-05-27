@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_my_orders_black.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

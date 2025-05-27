@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_point_min_cost_black.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

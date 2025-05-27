@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "image_no_point_estate.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

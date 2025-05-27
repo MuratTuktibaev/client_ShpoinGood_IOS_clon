@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_point_info_purple_old.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

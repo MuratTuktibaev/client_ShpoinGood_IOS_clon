@@ -1,0 +1,10 @@
+# Не добавлять в Git
+Pods/
+*.xcuserstate
+*.ipa
+*.framework
+*.xcworkspace
+DerivedData/
+.idea/
+*.swp
+.DS_Store

@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <customFonts key="customFonts">
+        <array key="rubik_medium.ttf">
+            <string>Rubik-Medium</string>
+        </array>
+    </customFonts>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="realty_select_kind_cell" rowHeight="82" id="KGk-i7-Jjw" customClass="RealtySelectKindCell" customModule="client" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="448" height="176"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" ambiguous="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="KGk-i7-Jjw" id="H2p-sc-9uM">
+                <rect key="frame" x="0.0" y="0.0" width="448" height="176"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="RGb-AA-ams" userLabel="TopView">
+                        <rect key="frame" x="20" y="0.0" width="408" height="1"/>
+                        <color key="backgroundColor" red="0.92156862745098034" green="0.92941176470588238" blue="0.94117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="1" id="Lzk-jv-Ocj"/>
+                        </constraints>
+                    </view>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="QsK-pL-tTZ" userLabel="BottomView">
+                        <rect key="frame" x="20" y="111" width="408" height="1"/>
+                        <color key="backgroundColor" red="0.92156862745098034" green="0.92941176470588238" blue="0.94117647058823528" alpha="1" colorSpace="calibratedRGB"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="1" id="ke5-C3-28n"/>
+                        </constraints>
+                    </view>
+                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="ALn-cz-yzp">
+                        <rect key="frame" x="20" y="21" width="408" height="80"/>
+                        <subviews>
+                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="bme-ud-umM" customClass="RoundedUIView" customModule="client" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="0.0" width="196" height="80"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="image_estate_button" translatesAutoresizingMaskIntoConstraints="NO" id="Cuf-xD-XuJ">
+                                        <rect key="frame" x="0.0" y="0.0" width="196" height="80"/>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Аренда" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="dNo-ua-7ng">
+                                        <rect key="frame" x="8" y="8" width="180" height="19"/>
+                                        <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                        <color key="textColor" red="0.20000000000000001" green="0.20000000000000001" blue="0.20000000000000001" alpha="1" colorSpace="calibratedRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="yJL-h9-cIe" customClass="MKButton" customModule="RippleEffect">
+                                        <rect key="frame" x="0.0" y="0.0" width="196" height="80"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal">
+                                            <color key="titleColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        </state>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                                <real key="value" value="0.0"/>
+                                            </userDefinedRuntimeAttribute>
+                                            <userDefinedRuntimeAttribute type="color" keyPath="rippleLayerColor">
+                                                <color key="value" name="AppRippleColor"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                        <connections>
+                                            <action selector="rentClickButton_Click:" destination="KGk-i7-Jjw" eventType="touchUpInside" id="oUx-iH-c7q"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" name="AppColorWhite"/>
+                                <constraints>
+                                    <constraint firstItem="dNo-ua-7ng" firstAttribute="top" secondItem="bme-ud-umM" secondAttribute="top" constant="8" id="6yr-ig-Sdr"/>
+                                    <constraint firstItem="yJL-h9-cIe" firstAttribute="top" secondItem="bme-ud-umM" secondAttribute="top" id="7ZS-MI-hQn"/>
+                                    <constraint firstAttribute="trailing" secondItem="dNo-ua-7ng" secondAttribute="trailing" constant="8" id="8fc-HW-XRH"/>
+                                    <constraint firstAttribute="height" constant="80" id="9Sz-Uw-FF6"/>
+                                    <constraint firstAttribute="bottom" secondItem="Cuf-xD-XuJ" secondAttribute="bottom" id="Mq5-ze-U8E"/>
+                                    <constraint firstAttribute="trailing" secondItem="yJL-h9-cIe" secondAttribute="trailing" id="Qfx-PM-NNd"/>
+                                    <constraint firstItem="Cuf-xD-XuJ" firstAttribute="top" secondItem="bme-ud-umM" secondAttribute="top" id="XuU-fN-NSy"/>
+                                    <constraint firstItem="dNo-ua-7ng" firstAttribute="leading" secondItem="bme-ud-umM" secondAttribute="leading" constant="8" id="gNz-N2-sEa"/>
+                                    <constraint firstAttribute="bottom" secondItem="yJL-h9-cIe" secondAttribute="bottom" id="iQI-Vb-erm"/>
+                                    <constraint firstAttribute="trailing" secondItem="Cuf-xD-XuJ" secondAttribute="trailing" id="rIm-gG-lm7"/>
+                                    <constraint firstItem="yJL-h9-cIe" firstAttribute="leading" secondItem="bme-ud-umM" secondAttribute="leading" id="rTr-1V-iSt"/>
+                                    <constraint firstItem="Cuf-xD-XuJ" firstAttribute="leading" secondItem="bme-ud-umM" secondAttribute="leading" id="xss-Iv-aOh"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                        <integer key="value" value="12"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="color" keyPath="borderColor">
+                                        <color key="value" name="AppColorLightGrey"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="borderWidth">
+                                        <integer key="value" value="1"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                            </view>
+                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="IJv-00-cpc" customClass="RoundedUIView" customModule="client" customModuleProvider="target">
+                                <rect key="frame" x="212" y="0.0" width="196" height="80"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="image_realty_button" translatesAutoresizingMaskIntoConstraints="NO" id="fQK-bM-6ND">
+                                        <rect key="frame" x="0.0" y="0.0" width="196" height="80"/>
+                                    </imageView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Продажа" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hHW-n5-GiK">
+                                        <rect key="frame" x="8" y="8" width="180" height="19"/>
+                                        <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                        <color key="textColor" red="0.20000000000000001" green="0.20000000000000001" blue="0.20000000000000001" alpha="1" colorSpace="calibratedRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DiT-zA-2dY" customClass="MKButton" customModule="RippleEffect">
+                                        <rect key="frame" x="0.0" y="0.0" width="196" height="80"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="boolean" keyPath="maskEnabled" value="YES"/>
+                                            <userDefinedRuntimeAttribute type="boolean" keyPath="rippleEnabled" value="YES"/>
+                                            <userDefinedRuntimeAttribute type="color" keyPath="rippleLayerColor">
+                                                <color key="value" name="AppRippleColor"/>
+                                            </userDefinedRuntimeAttribute>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                                <real key="value" value="0.0"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                        <connections>
+                                            <action selector="saleClickButton_Click:" destination="KGk-i7-Jjw" eventType="touchUpInside" id="TIp-1w-eVu"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <color key="backgroundColor" name="AppColorWhite"/>
+                                <constraints>
+                                    <constraint firstItem="fQK-bM-6ND" firstAttribute="top" secondItem="IJv-00-cpc" secondAttribute="top" id="26e-7y-Idi"/>
+                                    <constraint firstItem="DiT-zA-2dY" firstAttribute="top" secondItem="IJv-00-cpc" secondAttribute="top" id="8SQ-Ve-tsH"/>
+                                    <constraint firstItem="fQK-bM-6ND" firstAttribute="leading" secondItem="IJv-00-cpc" secondAttribute="leading" id="90t-Ls-TwN"/>
+                                    <constraint firstAttribute="height" constant="80" id="9lK-4e-7gb"/>
+                                    <constraint firstAttribute="trailing" secondItem="fQK-bM-6ND" secondAttribute="trailing" id="DRh-j9-erh"/>
+                                    <constraint firstItem="hHW-n5-GiK" firstAttribute="leading" secondItem="IJv-00-cpc" secondAttribute="leading" constant="8" id="FDH-xe-e1m"/>
+                                    <constraint firstItem="hHW-n5-GiK" firstAttribute="top" secondItem="IJv-00-cpc" secondAttribute="top" constant="8" id="XjG-La-bN9"/>
+                                    <constraint firstItem="DiT-zA-2dY" firstAttribute="leading" secondItem="IJv-00-cpc" secondAttribute="leading" id="pWp-Yd-kwe"/>
+                                    <constraint firstAttribute="trailing" secondItem="hHW-n5-GiK" secondAttribute="trailing" constant="8" id="qnn-gB-E1z"/>
+                                    <constraint firstAttribute="bottom" secondItem="fQK-bM-6ND" secondAttribute="bottom" id="rpb-0N-Mxh"/>
+                                    <constraint firstAttribute="trailing" secondItem="DiT-zA-2dY" secondAttribute="trailing" id="s1L-SL-CSm"/>
+                                    <constraint firstAttribute="bottom" secondItem="DiT-zA-2dY" secondAttribute="bottom" id="v0S-yI-wcL"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
+                                        <integer key="value" value="12"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="borderWidth">
+                                        <integer key="value" value="1"/>
+                                    </userDefinedRuntimeAttribute>
+                                    <userDefinedRuntimeAttribute type="color" keyPath="borderColor">
+                                        <color key="value" name="AppColorLightGrey"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                            </view>
+                        </subviews>
+                        <color key="backgroundColor" name="AppColorWhite"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="80" id="eWy-Qg-f3D"/>
+                        </constraints>
+                    </stackView>
+                </subviews>
+                <color key="backgroundColor" name="AppColorWhite"/>
+                <constraints>
+                    <constraint firstItem="QsK-pL-tTZ" firstAttribute="top" secondItem="ALn-cz-yzp" secondAttribute="bottom" constant="10" id="1jC-yG-9z6"/>
+                    <constraint firstItem="RGb-AA-ams" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="1wh-Nc-4Qd"/>
+                    <constraint firstItem="QsK-pL-tTZ" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="2bx-7s-8xn"/>
+                    <constraint firstAttribute="trailing" secondItem="QsK-pL-tTZ" secondAttribute="trailing" constant="20" id="CAp-Wt-PvZ"/>
+                    <constraint firstAttribute="trailing" secondItem="ALn-cz-yzp" secondAttribute="trailing" constant="20" id="CWW-to-Lsy"/>
+                    <constraint firstAttribute="trailing" secondItem="RGb-AA-ams" secondAttribute="trailing" constant="20" id="Euf-eV-Uu3"/>
+                    <constraint firstItem="ALn-cz-yzp" firstAttribute="centerX" secondItem="H2p-sc-9uM" secondAttribute="centerX" id="H6z-ou-GC5"/>
+                    <constraint firstItem="ALn-cz-yzp" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="20" id="HOw-N9-hxm"/>
+                    <constraint firstAttribute="bottom" secondItem="QsK-pL-tTZ" secondAttribute="bottom" id="Y6u-hl-N7f"/>
+                    <constraint firstItem="ALn-cz-yzp" firstAttribute="top" secondItem="RGb-AA-ams" secondAttribute="bottom" constant="20" id="f1g-KP-2GE"/>
+                    <constraint firstItem="RGb-AA-ams" firstAttribute="top" secondItem="H2p-sc-9uM" secondAttribute="top" id="rUk-Ra-Y6I"/>
+                </constraints>
+            </tableViewCellContentView>
+            <color key="backgroundColor" name="AppColorWhite"/>
+            <connections>
+                <outlet property="rentClickButton" destination="yJL-h9-cIe" id="hQ8-Tv-0Ud"/>
+                <outlet property="rentTitleLabel" destination="dNo-ua-7ng" id="ahg-mT-eU3"/>
+                <outlet property="saleClickButton" destination="DiT-zA-2dY" id="tJB-nL-Zfh"/>
+                <outlet property="saleTitleLabel" destination="hHW-n5-GiK" id="j5z-TW-nIJ"/>
+            </connections>
+            <point key="canvasLocation" x="108.3969465648855" y="35.211267605633807"/>
+        </tableViewCell>
+    </objects>
+    <designables>
+        <designable name="DiT-zA-2dY">
+            <size key="intrinsicContentSize" width="30" height="34"/>
+        </designable>
+        <designable name="yJL-h9-cIe">
+            <size key="intrinsicContentSize" width="30" height="34"/>
+        </designable>
+    </designables>
+    <resources>
+        <image name="image_estate_button" width="638" height="320"/>
+        <image name="image_realty_button" width="639" height="320"/>
+        <namedColor name="AppColorLightGrey">
+            <color red="0.79607843137254897" green="0.79607843137254897" blue="0.79607843137254897" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="AppColorWhite">
+            <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="AppRippleColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="0.14000000059604645" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

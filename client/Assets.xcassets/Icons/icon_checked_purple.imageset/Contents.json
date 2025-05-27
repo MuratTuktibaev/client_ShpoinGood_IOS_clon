@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_checked_purple.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "ver_minus_icon_black.pdf",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

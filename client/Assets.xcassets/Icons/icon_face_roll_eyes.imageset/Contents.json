@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_face_roll_eyes.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

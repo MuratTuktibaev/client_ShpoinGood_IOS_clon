@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="22505" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <deployment identifier="iOS"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="22504"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <customFonts key="customFonts">
+        <array key="rubik_regular.ttf">
+            <string>Rubik-Regular</string>
+        </array>
+    </customFonts>
+    <objects>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="realty_section_with_point_list_cell" rowHeight="280" id="gaz-Zg-npc" customClass="RealtyMainSectionWithPointCell" customModule="client" customModuleProvider="target">
+            <rect key="frame" x="0.0" y="0.0" width="428" height="280"/>
+            <autoresizingMask key="autoresizingMask"/>
+            <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="gaz-Zg-npc" id="W25-Mp-0yc">
+                <rect key="frame" x="0.0" y="0.0" width="428" height="280"/>
+                <autoresizingMask key="autoresizingMask"/>
+                <subviews>
+                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="woO-zp-doR">
+                        <rect key="frame" x="0.0" y="0.0" width="428" height="44"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="mkD-x4-kUS">
+                                <rect key="frame" x="376" y="0.0" width="52" height="44"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_arrow_go_right_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="Zup-xF-Nda">
+                                        <rect key="frame" x="0.0" y="12" width="32" height="20"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="32" id="TPU-EC-T2W"/>
+                                        </constraints>
+                                    </imageView>
+                                </subviews>
+                                <color key="backgroundColor" name="AppColorWhite"/>
+                                <constraints>
+                                    <constraint firstItem="Zup-xF-Nda" firstAttribute="leading" secondItem="mkD-x4-kUS" secondAttribute="leading" id="CeL-uo-nA0"/>
+                                    <constraint firstItem="Zup-xF-Nda" firstAttribute="top" secondItem="mkD-x4-kUS" secondAttribute="top" constant="12" id="T4K-V7-XYU"/>
+                                    <constraint firstAttribute="bottom" secondItem="Zup-xF-Nda" secondAttribute="bottom" constant="12" id="Wig-RY-pma"/>
+                                    <constraint firstAttribute="trailing" secondItem="Zup-xF-Nda" secondAttribute="trailing" constant="20" id="rpy-fL-1Xa"/>
+                                </constraints>
+                            </view>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="eG2-Mo-HuM">
+                                <rect key="frame" x="20" y="10" width="348" height="24"/>
+                                <fontDescription key="fontDescription" name="Rubik-Regular" family="Rubik" pointSize="20"/>
+                                <color key="textColor" name="AppColorBlack"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="yTQ-P2-I0a" customClass="MKButton" customModule="RippleEffect">
+                                <rect key="frame" x="0.0" y="0.0" width="428" height="44"/>
+                                <color key="backgroundColor" name="AppClearColor"/>
+                                <color key="tintColor" name="AppClearColor"/>
+                                <state key="normal" title=""/>
+                                <buttonConfiguration key="configuration" style="plain" title=""/>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="maskEnabled" value="YES"/>
+                                    <userDefinedRuntimeAttribute type="boolean" keyPath="rippleEnabled" value="YES"/>
+                                    <userDefinedRuntimeAttribute type="color" keyPath="rippleLayerColor">
+                                        <color key="value" name="AppRippleColor"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <action selector="sectionButton_Click:" destination="gaz-Zg-npc" eventType="touchUpInside" id="bGo-iW-tRp"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <color key="backgroundColor" name="AppColorWhite"/>
+                        <constraints>
+                            <constraint firstAttribute="trailing" secondItem="mkD-x4-kUS" secondAttribute="trailing" id="D5Z-4n-fft"/>
+                            <constraint firstAttribute="bottom" secondItem="yTQ-P2-I0a" secondAttribute="bottom" id="DzU-xF-HP0"/>
+                            <constraint firstItem="eG2-Mo-HuM" firstAttribute="leading" secondItem="woO-zp-doR" secondAttribute="leading" constant="20" id="MvG-pX-lXZ"/>
+                            <constraint firstItem="yTQ-P2-I0a" firstAttribute="top" secondItem="woO-zp-doR" secondAttribute="top" id="WFQ-aH-BmL"/>
+                            <constraint firstAttribute="trailing" secondItem="yTQ-P2-I0a" secondAttribute="trailing" id="XG3-lL-GxC"/>
+                            <constraint firstItem="mkD-x4-kUS" firstAttribute="top" secondItem="woO-zp-doR" secondAttribute="top" id="bK8-gU-g0t"/>
+                            <constraint firstAttribute="bottom" secondItem="mkD-x4-kUS" secondAttribute="bottom" id="lZG-Ej-EWZ"/>
+                            <constraint firstAttribute="height" constant="44" id="lrB-vs-hEr"/>
+                            <constraint firstItem="eG2-Mo-HuM" firstAttribute="centerY" secondItem="woO-zp-doR" secondAttribute="centerY" id="pVJ-t3-tft"/>
+                            <constraint firstItem="mkD-x4-kUS" firstAttribute="leading" secondItem="eG2-Mo-HuM" secondAttribute="trailing" constant="8" id="rFN-Rg-jDi"/>
+                            <constraint firstItem="yTQ-P2-I0a" firstAttribute="leading" secondItem="woO-zp-doR" secondAttribute="leading" id="x8U-TJ-Owy"/>
+                        </constraints>
+                    </view>
+                    <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="gyE-Li-2Rc">
+                        <rect key="frame" x="0.0" y="54" width="428" height="216"/>
+                        <color key="backgroundColor" name="AppColorWhite"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="216" id="s6T-GY-6kP"/>
+                        </constraints>
+                        <collectionViewFlowLayout key="collectionViewLayout" automaticEstimatedItemSize="YES" minimumLineSpacing="10" minimumInteritemSpacing="10" id="HCN-qW-Nq7">
+                            <size key="itemSize" width="147" height="216"/>
+                            <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                            <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                            <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                        </collectionViewFlowLayout>
+                        <cells/>
+                        <connections>
+                            <outlet property="dataSource" destination="-1" id="mt5-fK-wfR"/>
+                            <outlet property="delegate" destination="-1" id="KWX-AQ-gDl"/>
+                        </connections>
+                    </collectionView>
+                </subviews>
+                <color key="backgroundColor" name="AppColorWhite"/>
+                <constraints>
+                    <constraint firstItem="woO-zp-doR" firstAttribute="top" secondItem="W25-Mp-0yc" secondAttribute="top" id="1RT-Te-GWS"/>
+                    <constraint firstItem="gyE-Li-2Rc" firstAttribute="leading" secondItem="W25-Mp-0yc" secondAttribute="leading" id="5QJ-g8-eU5"/>
+                    <constraint firstAttribute="trailing" secondItem="gyE-Li-2Rc" secondAttribute="trailing" id="KtT-lV-FA0"/>
+                    <constraint firstItem="woO-zp-doR" firstAttribute="leading" secondItem="W25-Mp-0yc" secondAttribute="leading" id="LsD-Fc-BNV"/>
+                    <constraint firstAttribute="bottom" secondItem="gyE-Li-2Rc" secondAttribute="bottom" constant="10" id="Mbd-MI-Mup"/>
+                    <constraint firstItem="gyE-Li-2Rc" firstAttribute="leading" secondItem="W25-Mp-0yc" secondAttribute="leading" id="TwE-MB-mv4"/>
+                    <constraint firstAttribute="trailing" secondItem="woO-zp-doR" secondAttribute="trailing" id="rtL-8k-rI3"/>
+                    <constraint firstItem="gyE-Li-2Rc" firstAttribute="top" secondItem="woO-zp-doR" secondAttribute="bottom" constant="10" id="uuF-wX-Urq"/>
+                    <constraint firstAttribute="trailing" secondItem="gyE-Li-2Rc" secondAttribute="trailing" id="xxy-k9-feX"/>
+                </constraints>
+            </tableViewCellContentView>
+            <color key="backgroundColor" name="AppColorWhite"/>
+            <connections>
+                <outlet property="collectionView" destination="gyE-Li-2Rc" id="OYc-QB-CHS"/>
+                <outlet property="sectionButton" destination="yTQ-P2-I0a" id="ifW-yv-RFM"/>
+                <outlet property="sectionNameLabel" destination="eG2-Mo-HuM" id="8f5-vs-3lU"/>
+            </connections>
+            <point key="canvasLocation" x="-26" y="-171"/>
+        </tableViewCell>
+    </objects>
+    <designables>
+        <designable name="yTQ-P2-I0a">
+            <size key="intrinsicContentSize" width="24" height="14"/>
+        </designable>
+    </designables>
+    <resources>
+        <image name="icon_arrow_go_right_black.png" width="16" height="14"/>
+        <namedColor name="AppClearColor">
+            <color red="1" green="1" blue="1" alpha="0.0" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="AppColorBlack">
+            <color red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="AppColorWhite">
+            <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+        <namedColor name="AppRippleColor">
+            <color red="0.0" green="0.0" blue="0.0" alpha="0.14000000059604645" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
+    </resources>
+</document>

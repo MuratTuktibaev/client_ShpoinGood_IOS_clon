@@ -1,0 +1,18 @@
+/* 
+  InfoPlist.strings
+  client
+
+  Created by Nurlan Baimbetov on 10.05.2022.
+  
+*/
+"NSAppleMusicUsageDescription" = "The app needs access to load media from the library";
+"NSCalendarsUsageDescription" = "The app needs access to the calendar to define events";
+"NSCameraUsageDescription" = "The app needs access to the camera in order to take photos to send";
+"NSContactsUsageDescription" = "The app needs access to contacts for possible calls";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "The app needs access to your location on a map in order to help you determine the shipping address. You can change this address to another one at any time.";
+"NSLocationWhenInUseUsageDescription" = "The app needs access to your location on a map in order to help you determine the shipping address. You can change this address to another one at any time.";
+"NSLocationAlwaysUsageDescription" = "The app needs access to your location on a map in order to help you determine the shipping address. You can change this address to another one at any time.";
+"NSMicrophoneUsageDescription" = "The app needs access to the microphone for audio chat messages";
+"NSMotionUsageDescription" = "The app needs access to motion data to determine state";
+"NSPhotoLibraryUsageDescription" = "The app needs access to attach photos from the library to send";
+"NSSpeechRecognitionUsageDescription" = "The app needs access to speech recognition data to send text";

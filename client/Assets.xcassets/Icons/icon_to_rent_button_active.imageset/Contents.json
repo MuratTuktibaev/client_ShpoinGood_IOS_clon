@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "icon_to_rent_button_active.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

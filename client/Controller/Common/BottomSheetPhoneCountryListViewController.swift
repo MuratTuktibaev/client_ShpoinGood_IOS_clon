@@ -1,0 +1,354 @@
+//
+//  BottomSheetCountryPhoneListViewController.swift
+//  client
+//
+//  Created by Nurlan Baimbetov on 23.03.2023.
+//
+
+import UIKit
+import AVFoundation
+import RippleEffect
+import ProgressHUD
+
+class BottomSheetPhoneCountryListCheckedCell: UITableViewCell {
+    
+    @IBOutlet weak var nameCountryLabel: UILabel!
+    @IBOutlet weak var selectCountryButton: MKButton!
+    @IBAction func selectCountryButton_Click(_ sender: Any) {
+        GloVar.shared.delay(selectCountryButton.rippleDuration) {
+
+            // GloVar.shared.phone_country = self.field!
+            // self.vc?.parentVC?.changeFlag(country: self.field!)
+            self.vc?.performSegueToReturnBack()
+        }
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: BottomSheetPhoneCountryListViewController) {
+        DispatchQueue.main.async(execute: {
+            self.nameCountryLabel.text = field["name"] as? String
+        })
+        
+        self.field = field
+        self.index = index
+        self.vc = vc
+    }
+    
+    var field: [String: Any]?
+    var index: Int = -1
+    weak var vc: BottomSheetPhoneCountryListViewController?
+}
+
+class BottomSheetPhoneCountryListCell: UITableViewCell {
+    @IBOutlet weak var nameCountryLabel: UILabel!
+    @IBOutlet weak var selectCountryButton: MKButton!
+    @IBAction func selectCountryButton_Click(_ sender: Any) {
+        GloVar.shared.delay(selectCountryButton.rippleDuration) {
+            if self.vc?.parentVC is GuestViewController {
+                (self.vc?.parentVC as! GuestViewController).phone_country = self.field!
+                //(self.vc?.parentVC as! GuestViewController).getSettingsFromServer()
+                (self.vc?.parentVC as! GuestViewController).changeFlag(country: self.field!, resign: true)
+            } else if self.vc?.parentVC is PartnerCityViewController {
+                (self.vc?.parentVC as! PartnerCityViewController).phone_country = self.field!
+                //(self.vc?.parentVC as! PartnerCityViewController).getSettingsFromServer()
+                (self.vc?.parentVC as! PartnerCityViewController).changeFlag(country: self.field!, resign: true)
+            }
+            self.vc?.performSegueToReturnBack()
+        }
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: BottomSheetPhoneCountryListViewController) {
+        DispatchQueue.main.async(execute: {
+            self.nameCountryLabel.text = field["name"] as? String
+        })
+        
+        self.field = field
+        self.index = index
+        self.vc = vc
+    }
+    
+    var field: [String: Any]?
+    var index: Int = -1
+    weak var vc: BottomSheetPhoneCountryListViewController?
+}
+
+class BottomSheetPhoneCountryListViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UIScrollViewDelegate {
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+    }
+    
+    let ACTIVITY_NAME = "BottomSheetPhoneCountryListVC"
+    
+    var IS_SHOWN = false
+    
+    var parentVC: UIViewController?
+    
+    @IBOutlet weak var backView: UIView!
+    
+    var phone_country_list = Array<[String: Any]>()
+    var phone_country: [String: Any]?
+    
+    // ******************************************
+    // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
+    // ******************************************
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
+    
+        // Скрываем клавиатуру при нажатии на любое место
+        self.hideKeyboardWhenTappedAround()
+
+        // BROADCAST
+        self.registerBroadcast()
+        
+        DispatchQueue.main.async(execute: {
+            // Устанавливаем надписи элементов
+            self.setCurrentText()
+            
+            // Фон всплывающего окна
+            self.backView.layer.masksToBounds = true
+            self.backView.layer.cornerRadius = 12
+            self.backView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+        })
+    }
+        
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        
+        super.viewDidAppear(animated)
+        
+        if GloVar.shared.go_to_main_from_basket {
+            DispatchQueue.main.async(execute: {
+                self.performSegueToReturnBack()
+                if self.parentVC is GuestViewController {
+                    (self.parentVC as! GuestViewController).backFunction()
+                } else if self.parentVC is PartnerCityViewController {
+                    (self.parentVC as! PartnerCityViewController).backFunction()
+                }
+                self.parentVC = nil
+            })
+            return
+        }
+
+        IS_SHOWN = true
+        GloVar.shared.FOREGROUND_VC = self
+
+        // Список стран
+        self.showCountryList()
+    }
+    
+    override func viewWillDisappear(_ animated: Bool) {
+        IS_SHOWN = false
+        // GloVar.shared.FOREGROUND_VC = nil
+        self.parentVC = nil
+        super.viewWillDisappear(animated)
+    }
+    
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+    }
+    // ******************************************
+    // СОБЫТИЯ ФОРМЫ (КОНЕЦ)
+    // ******************************************
+
+    // ******************************************
+    // BROADCAST (НАЧАЛО)
+    // ******************************************
+    func registerBroadcast() {
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(self.closeActivity(notification:)),
+            name: Notification.Name(rawValue: BROADCAST_CLOSE_ACTIVITY),
+            object: nil
+        )
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(self.notificationResult(notification:)),
+            name: Notification.Name(rawValue: NOTIFICATION_RESULT),
+            object: nil
+        )
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(self.showNotification(notification:)),
+            name: Notification.Name(rawValue: SHOW_NOTIFICATION),
+            object: nil
+        )
+        
+        // *******************************
+        
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(self.resetLanguage(notification:)),
+            name: Notification.Name(rawValue: BROADCAST_CHANGE_LANGUAGE),
+            object: nil
+        )
+    }
+
+    // Закрытие формы
+    @objc func closeActivity(notification: NSNotification) {
+        let answer: String = notification.userInfo?["answer"] as! String
+        if answer == self.ACTIVITY_NAME {
+            self.dismiss(animated: true, completion: nil)
+        }
+    }
+
+    // Для обработки уведомлений
+    @objc func notificationResult(notification: NSNotification) {
+        /*
+        let state: UIApplication.State = UIApplication.shared.applicationState
+        if state != .active {
+            self.dismiss(animated: true, completion: nil)
+        }
+        */
+    }
+
+    // Для показа уведомлений
+    @objc func showNotification(notification: NSNotification) {
+        /*
+        let answer: String = notification.userInfo?["answer"] as! String
+        let text: String = notification.userInfo?["text"] as! String
+        
+        let notif = try! JSONSerialization.jsonObject(
+            with: answer.data(using: .utf8)!,
+            options: []
+            ) as! [String : Any]
+        
+        if self.IS_SHOWN {
+            GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
+        }
+         */
+    }
+    
+    @objc func resetLanguage(notification: NSNotification) {
+        DispatchQueue.main.async() {
+            
+            // Устанавливает тексты заново с текущим языком
+            self.setCurrentText()
+            
+            ProgressHUD.dismiss()
+        }
+    }
+    // ******************************************
+    // BROADCAST (КОНЕЦ)
+    // ******************************************
+
+    // ******************************************
+    // КНОПКИ (НАЧАЛО)
+    // ******************************************
+    // ******************************************
+    // КНОПКИ (КОНЕЦ)
+    // ******************************************
+
+    // ******************************************
+    // СПИСОК (НАЧАЛО)
+    // ******************************************
+    func setCurrentText() {
+        
+    }
+    
+    func showCountryList() {
+        self.LIST = Array<[String: Any]>()
+        if self.phone_country_list.count > 0 {
+            for i in 0...self.phone_country_list.count - 1 {
+                var item = self.phone_country_list[i]
+                item["height"] = CGFloat(50) as Any
+                if self.phone_country!["iso"] as! String == item["iso"] as! String {
+                    item["cell"] = "bottom_sheet_check_list_cell" as Any
+                } else {
+                    item["cell"] = "bottom_sheet_list_cell" as Any
+                }
+                self.LIST.append(item)
+            }
+        }
+        DispatchQueue.main.async(execute: {
+            self.table_view.reloadData()
+        })
+    }
+
+    @IBOutlet weak var table_view: UITableView!
+    var LIST = Array<[String: Any]>()
+
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 1
+    }
+    
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        return 1
+    }
+
+    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        
+        return self.LIST.count
+    }
+    
+    func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        
+        if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
+            return self.LIST[indexPath.row]["height"] as! CGFloat
+        } else {
+            return UITableView.automaticDimension
+        }
+    }
+    
+    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        
+        let row = self.LIST[indexPath.row]
+        
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: row["cell"] as! String,
+            for: indexPath
+        )
+      
+        if row["cell"] as! String == "bottom_sheet_list_cell" {
+            (cell as! BottomSheetPhoneCountryListCell).refreshField(
+                field: row,
+                index: indexPath.row,
+                vc: self
+            )
+        } else {
+            (cell as! BottomSheetPhoneCountryListCheckedCell).refreshField(
+                field: row,
+                index: indexPath.row,
+                vc: self
+            )
+        }
+        
+        return cell
+    }
+    
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+
+    }
+    // ******************************************
+    // СПИСОК (КОНЕЦ)
+    // ******************************************
+
+    // ******************************************
+    // ПОКАЗ СООБЩЕНИЙ (НАЧАЛО)
+    // ******************************************
+    func showErrorAlert(error: String) {
+        DispatchQueue.main.async(execute: {
+            let alert = UIAlertController(
+                title: setLocale(name: "WARNING"),
+                message: error,
+                preferredStyle: .alert
+            )
+            let okAction = UIAlertAction(
+                title: "OK",
+                style: .default,
+                handler: nil
+            )
+            alert.addAction(okAction)
+            self.present(alert, animated: true, completion: nil)
+        })
+    }
+    // ******************************************
+    // ПОКАЗ СООБЩЕНИЙ (КОНЕЦ)
+    // ******************************************
+}

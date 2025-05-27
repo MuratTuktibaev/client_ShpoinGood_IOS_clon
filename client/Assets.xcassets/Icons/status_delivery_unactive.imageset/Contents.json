@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "status_delivery_unactive.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

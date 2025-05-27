@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "image_main_page_bonus_modal.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
