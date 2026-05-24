@@ -40,64 +40,64 @@ class ProfilePersonalDataFieldCell: UITableViewCell {
     }
     
     func refreshField(field: [String: Any], index: Int, vc: ProfilePersonalDataViewController) {
-        
-        DispatchQueue.main.async(execute: {
-            setKeyboard(field: self.textField, keyboard: field["keyboard"] as! UIKeyboardType, capitalize: field["capitalize"] as! Bool)
             
-            self.headerLabel.text = field["label"] as? String
-            
-            self.textField.text = field["text"] as? String
-            self.textField.attributedPlaceholder = NSAttributedString(string: field["hint"] as! String, attributes: [NSAttributedString.Key.foregroundColor: COLOR_APP_TEXT_MIDDLE])
-            
-            let paddingView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: self.textField.frame.height))
-            self.textField.rightView = paddingView
-            self.textField.rightViewMode = .always
-            self.textField.leftView = paddingView
-            self.textField.leftViewMode = .always
-            self.textField.layer.cornerRadius = 12
-            self.textField.layer.masksToBounds = true
-            self.textField.clipsToBounds = true
-            
-            let hint = field["hint"] as! String
-            
-            if hint == "gender" || hint == "children" {
-                if let data = field["data"] as? [String: Any] {
-                    self.textField.addTapGesture { [weak self] in
-                        self?.vc?.showPan(data: data, selectedKey: field["key"] as? String)
-                        
-                        self?.vc?.didSelected = { [weak self] selected, key in
-                            guard let self = self else { return }
-                            self.textField.text = selected
-                            self.vc?.LIST[self.index]["text"] = selected
-                            self.vc?.LIST[self.index]["key"] = String(key)
-                            self.field?["key"] = String(key)
+            DispatchQueue.main.async(execute: {
+                setKeyboard(field: self.textField, keyboard: field["keyboard"] as! UIKeyboardType, capitalize: field["capitalize"] as! Bool)
+                
+                self.headerLabel.text = field["label"] as? String
+                
+                self.textField.text = field["text"] as? String
+                self.textField.attributedPlaceholder = NSAttributedString(string: field["hint"] as! String, attributes: [NSAttributedString.Key.foregroundColor: UIColor.appColorTextDark.withAlphaComponent(0.6)])
+                
+                let paddingView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: self.textField.frame.height))
+                self.textField.rightView = paddingView
+                self.textField.rightViewMode = .always
+                self.textField.leftView = paddingView
+                self.textField.leftViewMode = .always
+                self.textField.layer.cornerRadius = 12
+                self.textField.layer.masksToBounds = true
+                self.textField.clipsToBounds = true
+                
+                let nameHint = field["name"] as? String ?? ""
+                
+                if nameHint == "gender" || nameHint == "children" {
+                    if let data = field["data"] as? [String: Any] {
+                        self.textField.addTapGesture { [weak self] in
+                            self?.vc?.showPan(data: data, selectedKey: data["value"] as? String)
                             
-                            DispatchQueue.main.async {
-                                self.vc?.table_view.reloadData()
+                            self?.vc?.didSelected = { [weak self] selected, key in
+                                guard let self = self else { return }
+                                self.textField.text = selected
+                                self.vc?.LIST[self.index]["text"] = selected
+                                self.vc?.LIST[self.index]["key"] = String(key)
+                                self.field?["key"] = String(key)
+                                
+                                DispatchQueue.main.async {
+                                    self.vc?.table_view.reloadData()
+                                }
+                                
                             }
-                            
                         }
                     }
+                } else if nameHint == "birth_date" {
+                    let datePicker = UIDatePicker()
+                    datePicker.datePickerMode = .date
+                    datePicker.timeZone = TimeZone.current
+                    
+                    if #available(iOS 13.4, *) {
+                        datePicker.preferredDatePickerStyle = .wheels
+                    }
+                    
+                    datePicker.addTarget(self, action: #selector(self.dateChanged(_:)), for: .valueChanged)
+                    self.textField.inputView = datePicker
                 }
-            } else if hint == "birthday" {
-                let datePicker = UIDatePicker()
-                datePicker.datePickerMode = .date
-                datePicker.timeZone = TimeZone.current
                 
-                if #available(iOS 13.4, *) {
-                    datePicker.preferredDatePickerStyle = .wheels
-                }
                 
-                datePicker.addTarget(self, action: #selector(self.dateChanged(_:)), for: .valueChanged)
-                self.textField.inputView = datePicker
-            }
-            
-        })
-        
-        self.field = field
-        self.index = index
-        self.vc = vc
-    }
+                self.field = field
+                self.index = index
+                self.vc = vc
+            })
+        }
     
     @objc func dateChanged(_ sender: UIDatePicker) {
         let formatter = DateFormatter()

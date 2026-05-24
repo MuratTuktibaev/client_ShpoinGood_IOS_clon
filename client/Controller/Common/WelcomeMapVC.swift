@@ -219,11 +219,23 @@ class WelcomeMapVC: UIViewController {
                 )
                 break
             case .authorizedAlways, .authorizedWhenInUse:
+                //Мурат добавляю если нет широты и долготы
+                // Если нет широты и долготы — получаем текущее местоположение
+                if GloVar.shared.MY_LAT == 0.0 && GloVar.shared.MY_LNG == 0.0 {
+                    GloVar.shared.MY_LAT = self?.locationManager?.location?.coordinate.latitude ?? 0.0
+                    GloVar.shared.MY_LNG = self?.locationManager?.location?.coordinate.longitude ?? 0.0
+                }
+
+                
                 guard
+            
                     let self = self,
                     GloVar.shared.MY_LAT > 0.0,
                     GloVar.shared.MY_LNG > 0.0
                 else { return }
+                
+                self.isAlreadyPresentedCurrentLoc = false
+                
                     self.setMapOnPosition(
                         lat: GloVar.shared.MY_LAT,
                         lng: GloVar.shared.MY_LNG,
