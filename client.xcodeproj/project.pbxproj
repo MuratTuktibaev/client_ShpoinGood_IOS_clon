@@ -325,6 +325,7 @@
 		C7CE1C1E2B765FB800C968CF /* RealtySellOutPageActiveViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CE1C1D2B765FB800C968CF /* RealtySellOutPageActiveViewController.swift */; };
 		C7CE1C202B76601800C968CF /* RealtySellOutPageModerationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CE1C1F2B76601800C968CF /* RealtySellOutPageModerationViewController.swift */; };
 		C7CE1C222B76608D00C968CF /* RealtySellOutPageArchiveViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CE1C212B76608D00C968CF /* RealtySellOutPageArchiveViewController.swift */; };
+		E0AD113E657AE1D35307BDD9 /* PointDeliveryPickupSegmentCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5205650CCA3C635D87E330B2 /* PointDeliveryPickupSegmentCell.swift */; };
 		E5C8B68870E6BC53450FAF53 /* Pods_client.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2198B6F731A596AC9BAB4141 /* Pods_client.framework */; };
 		F46EF5672FACCAA4005B6186 /* MainPageRegisterBonusVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46EF5662FACCAA4005B6186 /* MainPageRegisterBonusVC.swift */; };
 		F46EF5692FB2F870005B6186 /* TechnicalSupportVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = F46EF5682FB2F870005B6186 /* TechnicalSupportVC.swift */; };
@@ -441,6 +442,7 @@
 		37FBA7CD2B3AC38C007F97AF /* RealtyMainPageViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = RealtyMainPageViewController.xib; sourceTree = "<group>"; };
 		37FE79742CB944FA00CDEACC /* VelosharingHistoryPenaltyPanVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VelosharingHistoryPenaltyPanVC.swift; sourceTree = "<group>"; };
 		37FE93852C0E748800F59D4E /* BottomSheetRecommendationsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BottomSheetRecommendationsVC.swift; sourceTree = "<group>"; };
+		5205650CCA3C635D87E330B2 /* PointDeliveryPickupSegmentCell.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PointDeliveryPickupSegmentCell.swift; sourceTree = "<group>"; };
 		5403C3B4287B17E800705691 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		5403C3B6287B1D6600705691 /* Device.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Device.swift; sourceTree = "<group>"; };
 		540A16092865955E008DF783 /* WelcomeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeViewController.swift; sourceTree = "<group>"; };
@@ -893,6 +895,7 @@
 				F48E0C812DD48B8E00971059 /* WelcomeMapVC.swift */,
 				F48E0C832DD48BA900971059 /* WelcomeVC.swift */,
 				540A16092865955E008DF783 /* WelcomeViewController.swift */,
+				5205650CCA3C635D87E330B2 /* PointDeliveryPickupSegmentCell.swift */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -1635,13 +1638,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-frameworks-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1656,13 +1655,9 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
-			inputPaths = (
-			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-resources-${CONFIGURATION}-output-files.xcfilelist",
-			);
-			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1993,6 +1988,7 @@
 				5486F7E028A62EF0001E676D /* Guest.swift in Sources */,
 				5403C3B7287B1D6600705691 /* Device.swift in Sources */,
 				54A9AD062A7807AA000B962E /* EstateToRentItemMapViewController.swift in Sources */,
+				E0AD113E657AE1D35307BDD9 /* PointDeliveryPickupSegmentCell.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

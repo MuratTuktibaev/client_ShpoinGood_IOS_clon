@@ -754,3 +754,9 @@ CHANGE_FROM_AMOUNT = "Сдача с суммы";
 
 QUANTITY = "Количество";
 CUTLERY = "Столовые приборы";
+GET_HERE = "Забрать здесь";
+ONLY_PICKUP = "Только самовывоз";
+PICKUP_TIME = "Время самовывоза";
+PICKUP_TIME_SELECT_ALERT = "Время самовывоза должно быть в диапазоне с {time_begin} до {time_end}";
+DELIVERY = "Доставка";
+PICKUP = "Самовывоз";

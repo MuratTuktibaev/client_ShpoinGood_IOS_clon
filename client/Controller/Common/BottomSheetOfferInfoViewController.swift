@@ -1020,6 +1020,7 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
     
     var parentVC: UIViewController?
     var sender_offer_index: Int?
+    var DELIVERY_PICKUP_METHOD: String = "delivery"
     var current_point: [String: Any]?
     var current_offer: [String: Any]?
     

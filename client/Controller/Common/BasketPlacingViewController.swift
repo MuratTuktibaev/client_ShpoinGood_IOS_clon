@@ -43,6 +43,186 @@ class BasketPlacingBonusesCell: UITableViewCell {
     weak var vc: BasketPlacingViewController?
 }
 
+
+class BasketPlacingPointNameCell: UITableViewCell {
+    private weak var nameLabel: UILabel?
+    private weak var methodLabel: UILabel?
+    private var nameBottomConstraint: NSLayoutConstraint?
+    private var methodLabelConstraints: [NSLayoutConstraint] = []
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .appColorWhite
+        selectionStyle = .none
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupUI() {
+        let name = UILabel()
+        name.font = UIFont(name: "Rubik-Medium", size: 18)
+        name.textColor = UIColor.appColorTextDark
+        name.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(name)
+
+        NSLayoutConstraint.activate([
+            name.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            name.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            name.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20)
+        ])
+        
+        let bottom = name.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12)
+        self.nameBottomConstraint = bottom
+
+        self.nameLabel = name
+    }
+
+    func refreshField(field: [String: Any], index: Int, vc: BasketPlacingViewController) {
+        self.nameLabel?.text = vc.current_order?["name"] as? String
+
+        let section = vc.current_order?["section"] as? [String: Any]
+        let sectionKey = section?["key"] as? String ?? ""
+        let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+
+        if isRestaurantOrShop {
+            nameBottomConstraint?.isActive = false
+            // method label below name
+            if self.methodLabel == nil {
+                let label = UILabel()
+                label.font = UIFont(name: "Rubik-Regular", size: 14)
+                label.textColor = UIColor.appColorTextDark
+                label.translatesAutoresizingMaskIntoConstraints = false
+                contentView.addSubview(label)
+                methodLabelConstraints = [
+                    label.leadingAnchor.constraint(equalTo: self.nameLabel!.leadingAnchor),
+                    label.trailingAnchor.constraint(equalTo: self.nameLabel!.trailingAnchor),
+                    label.topAnchor.constraint(equalTo: self.nameLabel!.bottomAnchor, constant: 6),
+                    label.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
+                ]
+                self.methodLabel = label
+            }
+            NSLayoutConstraint.activate(methodLabelConstraints)
+            self.methodLabel?.isHidden = false
+            let method = vc.current_order?["method"] as? String ?? "delivery"
+            self.methodLabel?.text = method == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
+        } else {
+            NSLayoutConstraint.deactivate(methodLabelConstraints)
+            self.methodLabel?.isHidden = true
+            self.methodLabel?.text = ""
+            nameBottomConstraint?.isActive = true
+        }
+    }
+}
+
+class BasketPlacingPickupAddressCell: UITableViewCell {
+    private weak var headerLabel: UILabel?
+    private weak var addressLabel: UILabel?
+    private weak var copyButton: UIButton?
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .appColorWhite
+        selectionStyle = .none
+        setupUI()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupUI() {
+        let header = UILabel()
+        header.font = UIFont(name: "Rubik-Regular", size: 14)
+        header.textColor = UIColor.appColorTextMiddle
+        header.text = setLocale(name: "GET_HERE")
+        header.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(header)
+
+        let address = UILabel()
+        address.font = UIFont(name: "Rubik-Regular", size: 16)
+        address.textColor = UIColor.appColorTextDark
+        address.numberOfLines = 0
+        address.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(address)
+
+        let copy = UIButton(type: .system)
+        if #available(iOS 13.0, *) {
+            copy.setImage(UIImage(named: "copy_icon")?.withTintColor(.appColorTextDark, renderingMode: .alwaysOriginal), for: .normal)
+        } else {
+            copy.setImage(UIImage(named: "copy_icon"), for: .normal)
+        }
+        copy.translatesAutoresizingMaskIntoConstraints = false
+        copy.addTarget(self, action: #selector(copyAddress), for: .touchUpInside)
+        contentView.addSubview(copy)
+
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            header.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            header.trailingAnchor.constraint(equalTo: copy.leadingAnchor, constant: -8),
+
+            address.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 2),
+            address.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            address.trailingAnchor.constraint(equalTo: copy.leadingAnchor, constant: -8),
+            address.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
+
+            copy.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            copy.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            copy.widthAnchor.constraint(equalToConstant: 28),
+            copy.heightAnchor.constraint(equalToConstant: 28)
+        ])
+
+        self.headerLabel = header
+        self.addressLabel = address
+        self.copyButton = copy
+    }
+
+    @objc private func copyAddress() {
+        guard let address = addressLabel?.text, !address.isEmpty else { return }
+
+        var fullAddress = address
+        if let vc = vc,
+           let lat = vc.current_order?["lat"],
+           let lng = vc.current_order?["lng"],
+           !(lat is NSNull),
+           !(lng is NSNull) {
+            fullAddress += ", (\(lat), \(lng))"
+        }
+
+        UIPasteboard.general.string = fullAddress
+        self.vc?.showToast(text: "Адрес скопирован")
+    }
+
+    func refreshField(field: [String: Any], index: Int, vc: BasketPlacingViewController) {
+        self.field = field
+        self.index = index
+        self.vc = vc
+
+        let city: String
+        if let cityDict = self.vc!.current_order?["city"] as? [String: Any] {
+            city = cityDict["name"] as? String ?? ""
+        } else {
+            city = self.vc!.current_order?["city"] as? String ?? ""
+        }
+        let region = self.vc!.current_order?["region"] as? String ?? ""
+        let street = self.vc!.current_order?["street"] as? String ?? ""
+        let house = self.vc!.current_order?["house"] as? String ?? ""
+        var addressString = [city, region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+        if addressString.isEmpty {
+            addressString = self.vc!.current_order?["address"] as? String ?? ""
+        }
+        self.addressLabel?.text = addressString
+        self.contentView.setNeedsLayout()
+        self.contentView.layoutIfNeeded()
+    }
+
+    var index: Int = -1
+    var field: [String: Any]?
+    weak var vc: BasketPlacingViewController?
+}
+
 class BasketPlacingAddressCell: UITableViewCell {
     @IBOutlet weak var headerLabel: UILabel!
     @IBOutlet weak var valueLabel: UILabel!
@@ -440,6 +620,9 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
             case "delivery_type":
                 self.vc!.openDeliveryTimeList()
                 break
+            case "pickup_time":
+                self.vc!.openDeliveryTimeList()
+                break
             case "payment_type":
                 self.vc!.openPaymentMethodList()
                 break
@@ -466,6 +649,23 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
                     self.valueLabel.text = setLocale(name: "BY_READINESS")
                 } else {
                     self.valueLabel.text = setLocale(name: "AT_THE_TIME")
+                }
+                
+                break
+            case "pickup_time":
+                self.headerLabel.text = setLocale(name: "PICKUP_TIME")
+                
+                let deliveryDate = self.vc!.current_order!["delivery_date"] as! String
+                let deliveryTime = self.vc!.current_order!["delivery_time"] as! String
+                if deliveryDate == "" {
+                    self.valueLabel.text = setLocale(name: "BY_READINESS")
+                    self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                } else if deliveryTime == "" {
+                    self.valueLabel.text = setLocale(name: "SELECT_TIME")
+                    self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                } else {
+                    self.valueLabel.text = deliveryDate + " " + deliveryTime
+                    self.valueLabel.textColor = COLOR_APP_TEXT_DARK
                 }
                 
                 break
@@ -708,6 +908,8 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
         self.registerBroadcast()
         
         self.table_view.register(SunatCell.self, forCellReuseIdentifier: "sunat_cell")
+        self.table_view.register(BasketPlacingPickupAddressCell.self, forCellReuseIdentifier: "pickup_address_cell")
+        self.table_view.register(BasketPlacingPointNameCell.self, forCellReuseIdentifier: "point_name_cell")
         
         DispatchQueue.main.async(execute: {
             // Устанавливаем надписи элементов
@@ -1433,8 +1635,14 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
         case "bonuses_cell":
             (cell as! BasketPlacingBonusesCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
+        case "point_name_cell":
+            (cell as! BasketPlacingPointNameCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
         case "address_cell":
             (cell as! BasketPlacingAddressCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
+        case "pickup_address_cell":
+            (cell as! BasketPlacingPickupAddressCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
         case "two_field_cell":
             (cell as! BasketPlacingTwoFieldCell).refreshField(field: row, index: indexPath.row, vc: self)
@@ -1507,6 +1715,14 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
             alert.addAction(okAction)
             self.present(alert, animated: true, completion: nil)
         })
+    }
+
+    func showToast(text: String) {
+        let alert = UIAlertController(title: nil, message: text, preferredStyle: .alert)
+        self.present(alert, animated: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            alert.dismiss(animated: true)
+        }
     }
     // ******************************************
     // ПОКАЗ СООБЩЕНИЙ (КОНЕЦ)

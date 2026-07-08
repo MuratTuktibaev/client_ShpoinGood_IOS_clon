@@ -58,10 +58,10 @@ class BottomSheetPointInfoAddressCell: UITableViewCell {
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.txtLabel.text = self.field!["text"] as? String
-            self.descLabel.text = self.field!["desc"] as? String
-        })
+        self.txtLabel.numberOfLines = 0
+        self.txtLabel.text = self.field!["text"] as? String
+        self.descLabel.numberOfLines = 0
+        self.descLabel.text = self.field!["desc"] as? String
     }
     
     var index: Int = -1

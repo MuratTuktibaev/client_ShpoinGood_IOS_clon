@@ -733,6 +733,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     @IBOutlet weak var headerlabel: UILabel!
     
     var current_point_id: Int?
+    var DELIVERY_PICKUP_METHOD: String = "delivery"
     var current_point: [String: Any]?
     var current_catalog_id: Int?
     var current_catalog_name = ""

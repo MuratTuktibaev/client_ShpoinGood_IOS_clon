@@ -41,6 +41,10 @@ class PointOneLevelMinCostDeliveryCell: UITableViewCell {
             self.minCostValueLabel.text = min_cost_text
             
             // Доставка
+            let isPickup = (self.vc?.DELIVERY_PICKUP_METHOD == "pickup")
+            self.deliveryView.isHidden = isPickup
+            self.timeView.isHidden = isPickup
+            
             if self.vc!.current_point!["has_delivery"] as! Bool {
                 if self.vc!.current_point!["zone_status"] as! String == "out" {
                     self.deliveryValueLabel.text = setLocale(name: "DELIVERY_OUT")
@@ -342,20 +346,36 @@ class PointOneLevelInfinityCatalogItemCell: UICollectionViewCell {
     @IBOutlet weak var catalogNameLabel: UILabel!
     @IBOutlet weak var catalogButton: MKButton!
     @IBAction func catalogButton_Click(_ sender: Any) {
+        guard self.vc?.can_refresh == true else { return }
+        
+        let clickedId = self.field!["id"] as! Int
+        // Если нажали на уже активную категорию — игнорируем
+        if self.vc!.current_catalog_id == clickedId {
+            return
+        }
+        
+        // Блокируем последующие нажатия ДО задержки rippleDuration, 
+        // чтобы избежать спама запросов и дублирования
+        self.vc?.can_refresh = false
+        
         GloVar.shared.delay(catalogButton.rippleDuration) {
             DispatchQueue.main.async(execute: {
-                self.vc!.current_catalog_id = self.field!["id"] as! Int
+                self.vc!.current_catalog_id = clickedId
                 self.vc!.current_catalog_name = self.field!["name"] as! String
                 // Очищаем строку поиска
                 //self.vc?.offer_name = ""
-                self.vc!.refreshPoint()
+                // Быстрая загрузка: только обновляем товары, без перезагрузки заведения/баннеров/каталога
+                self.vc!.refreshOffersOnly()
+                // Скролл к нажатой ячейке обрабатывается в refreshField InfinityCatalogCell
             })
         }
     }
     
-    func refreshField(field: [String: Any], vc: PointOneLevelViewController) {
+    func refreshField(field: [String: Any], itemIndex: Int, catalogTableCell: PointOneLevelInfinityCatalogCell, vc: PointOneLevelViewController) {
         
         self.field = field
+        self.itemIndex = itemIndex
+        self.catalogTableCell = catalogTableCell
         self.vc = vc
         
         self.catalogNameLabel.text = self.field!["name"] as? String
@@ -373,6 +393,8 @@ class PointOneLevelInfinityCatalogItemCell: UICollectionViewCell {
     }
     
     var field: [String: Any]?
+    var itemIndex: Int = 0
+    weak var catalogTableCell: PointOneLevelInfinityCatalogCell?
     weak var vc: PointOneLevelViewController?
 }
 class PointOneLevelInfinityCatalogCell: UITableViewCell, UICollectionViewDelegate, UICollectionViewDelegateFlowLayout, UIScrollViewDelegate, InfiniteScrollingBehaviourDelegate {
@@ -388,21 +410,40 @@ class PointOneLevelInfinityCatalogCell: UITableViewCell, UICollectionViewDelegat
         self.vc = vc
         
         DispatchQueue.main.async(execute: {
-            self.collectionView.delegate = self
-            self.initInfinityCatalog()
-            
-            //let configuration = CollectionViewConfiguration(layoutType: .fixedSize(sizeValue: 44, lineSpacing: 10), scrollingDirection: .horizontal)
-            let configuration = CollectionViewConfiguration(layoutType: .numberOfCellOnScreen(5), scrollingDirection: .horizontal)
-            self.infiniteScrollingBehaviour = InfiniteScrollingBehaviour(withCollectionView: self.collectionView, andData: self.CATALOG_LIST, delegate: self, configuration: configuration)
-            
-            if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-                //layout.scrollDirection = .horizontal
-                layout.estimatedItemSize = UICollectionViewFlowLayout.automaticSize
-                layout.invalidateLayout()
+            if self.infiniteScrollingBehaviour == nil {
+                self.collectionView.delegate = self
+                self.initInfinityCatalog()
+                
+                let configuration = CollectionViewConfiguration(layoutType: .numberOfCellOnScreen(5), scrollingDirection: .horizontal)
+                self.infiniteScrollingBehaviour = InfiniteScrollingBehaviour(withCollectionView: self.collectionView, andData: self.CATALOG_LIST, delegate: self, configuration: configuration)
+                
+                if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
+                    layout.estimatedItemSize = .zero
+                    layout.invalidateLayout()
+                }
+                
+                self.infiniteScrollingBehaviour.reload(withData: self.CATALOG_LIST)
+            } else {
+                // Если скролл уже инициализирован, только обновляем цвета ячеек
+                // Не вызываем reload(withData:), чтобы не сбрасывать скролл в начало
+                self.collectionView.reloadData()
             }
             
-            self.infiniteScrollingBehaviour.reload(withData: self.CATALOG_LIST)
-            //self.infiniteScrollingBehaviour.scroll(toElementAtIndex: 0)
+            // Скролл к активной категории после того как layout рассчитает размеры ячеек
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+                guard let self = self,
+                      let vc = self.vc,
+                      vc.needsCatalogScroll,
+                      let behaviour = self.infiniteScrollingBehaviour else { return }
+                
+                vc.needsCatalogScroll = false  // гарантированно сбрасываем, чтобы не дублировать
+                
+                if let selectedIndex = self.CATALOG_LIST.firstIndex(where: { ($0.field?["id"] as? Int) == vc.current_catalog_id }) {
+                    let boundaryIndex = behaviour.indexInBoundaryDataSet(forIndexInOriginalDataSet: selectedIndex)
+                    let indexPath = IndexPath(item: boundaryIndex, section: 0)
+                    self.collectionView.scrollToItem(at: indexPath, at: .left, animated: true)
+                }
+            }
         })
         
     }
@@ -449,27 +490,24 @@ class PointOneLevelInfinityCatalogCell: UITableViewCell, UICollectionViewDelegat
         
         cell?.refreshField(
             field: (data as! PointOneLevelInfiniteCatalog).field!,
+            itemIndex: originalIndex,
+            catalogTableCell: self,
             vc: self.vc!
         )
         
         return cell!
     }
     
-    /*
-     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-     
-     var index = indexPath.row
-     while index >= self.CATALOG_LIST.count {
-     index = index - self.CATALOG_LIST.count
-     }
-     let lb = UILabel()
-     lb.text = self.CATALOG_LIST[index].field!["name"] as? String
-     lb.font = UIFont.init(name: "Rubik", size: 14)
-     lb.sizeToFit()
-     let width = lb.frame.size.width + 16
-     return CGSize(width: width, height: 44)
-     }
-     */
+    func sizeForItem(atIndexPath indexPath: IndexPath, originalIndex: Int, andData data: InfiniteScollingData, inInfiniteScrollingBehaviour behaviour: InfiniteScrollingBehaviour) -> CGSize? {
+        let fieldData = (data as! PointOneLevelInfiniteCatalog).field!
+        let name = fieldData["name"] as? String ?? ""
+        let lb = UILabel()
+        lb.text = name
+        lb.font = UIFont.init(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
+        lb.sizeToFit()
+        let width = lb.frame.size.width + 44
+        return CGSize(width: width, height: 44)
+    }
 }
 
 class PointOneLevelCatalogNameCell: UITableViewCell {
@@ -506,26 +544,32 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
     @IBOutlet weak var offer_button_1: MKButton!
     @IBAction func offer_button_1_Click(_ sender: Any) {
         GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                if self.field_1!["has_variants"] as! Bool {
-                    let indexPath = IndexPath(row: self.index_1, section: 0)
-                    self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                    vc.current_point = self.vc!.current_point
-                    vc.current_offer = self.field_1
-                    self.vc!.present(
-                        vc,
-                        animated: true,
-                        completion: {
-                            ProgressHUD.dismiss()
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_1!["has_variants"] as! Bool {
+                        if self.index_1 < self.vc!.LIST.count {
+                            let indexPath = IndexPath(row: self.index_1, section: 0)
+                            self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
                         }
-                    )
-                } else {
-                    GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-                        self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_1
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
+                            }
+                        )
+                    } else {
+                        GloVar.shared.delay(self.offer_button_1.rippleDuration) {
+                            self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
+                        }
                     }
-                }
-            })
+                })
+            }
         }
     }
     @IBOutlet weak var button_1_Label: UILabel!
@@ -540,73 +584,105 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 return
             }
             
-            DispatchQueue.main.async(execute: {
-                if sender.tag == 999 {
-                    
-                    GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-                        self.vc!.openBasketVC()
-                    }
-                    return
+            if sender.tag == 999 {
+                GloVar.shared.delay(self.offer_button_1.rippleDuration) {
+                    self.vc!.openBasketVC()
                 }
-                
-                
-                if self.field_1!["variants_type"] as! String == "combo" {
-                    GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-                        self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
-                    }
-                    return
-                }
-                
-                if self.field_1!["has_variants"] as! Bool {
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                    vc.current_point = self.vc!.current_point
-                    vc.current_offer = self.field_1
-                    self.vc!.present(
-                        vc,
-                        animated: true,
-                        completion: {
-                            ProgressHUD.dismiss()
+                return
+            }
+            
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_1!["variants_type"] as! String == "combo" {
+                        GloVar.shared.delay(self.offer_button_1.rippleDuration) {
+                            self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
                         }
-                    )
-                    
-                    // Очищаем строку поиска
-                    //self.vc?.offer_name = ""
-                    //self.vc!.refreshPoint()
-                    
-                } else {
-                    var fl = self.field_1!
-                    fl.removeValue(forKey: "cell")
-                    fl.removeValue(forKey: "height")
-                    let order = Order()
-                    if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
-                        let randomIdentityForCombo = Int.random(in: 1...9999999999)
-                        fl["randomIdentityForCombo"] = randomIdentityForCombo
+                        return
                     }
                     
-                    let recommendations_type = self.field_1!["recommendations_type"] as? String ?? "add"
-                    let needToReplace = (recommendations_type != "add")
-                    
-
-                    
-                    if let recommendations = self.field_1!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
-                        let recVC = BottomSheetRecommendationsVC(recommendations)
-                        recVC.addNewProduct = { [weak self] product in
-                            guard let self = self else { return }
-                            order.addItemToBasket(
-                                activity: self.vc!,
-                                point: self.vc!.current_point!,
-                                offer: product.toDictionary()) { _ in
-                                    self.vc!.refreshBasketLine()
-                                }
+                    if self.field_1!["has_variants"] as! Bool {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_1
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
+                            }
+                        )
+                    } else {
+                        var fl = self.field_1!
+                        fl.removeValue(forKey: "cell")
+                        fl.removeValue(forKey: "height")
+                        let order = Order()
+                        if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
+                            let randomIdentityForCombo = Int.random(in: 1...9999999999)
+                            fl["randomIdentityForCombo"] = randomIdentityForCombo
                         }
                         
-                        recVC.noThanks = { [weak self] in
-                            guard let self = self else { return }
-                            if needToReplace {
+                        let recommendations_type = self.field_1!["recommendations_type"] as? String ?? "add"
+                        let needToReplace = (recommendations_type != "add")
+                        
+                        if let recommendations = self.field_1!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
+                            let recVC = BottomSheetRecommendationsVC(recommendations)
+                            recVC.addNewProduct = { [weak self] product in
+                                guard let self = self else { return }
                                 order.addItemToBasket(
                                     activity: self.vc!,
                                     point: self.vc!.current_point!,
-                                    offer: fl, completion: { button_text in
+                                    offer: product.toDictionary(), delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { _ in
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            
+                            recVC.noThanks = { [weak self] in
+                                guard let self = self else { return }
+                                if needToReplace {
+                                    order.addItemToBasket(
+                                        activity: self.vc!,
+                                        point: self.vc!.current_point!,
+                                        offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
+                                            self.button_1_Label.text = button_text
+                                            
+                                            if self.field_1!["variants_type"] as! String == "combo" {
+                                                self.button_1_Minus.isHidden = true
+                                                self.button_1_Plus.isHidden = true
+                                                self.button_1_MinusImage.isHidden = true
+                                                self.button_1_PlusImage.isHidden = true
+                                                
+                                                self.button_1.tag = 999
+                                                
+                                                self.vc!.refreshBasketLine()
+                                                
+                                                return
+                                            }
+                                            
+                                            self.button_1.tag = 111
+                                            if button_text == setLocale(name: "INTO_BASKET") {
+                                                self.button_1_Minus.isHidden = true
+                                                self.button_1_Plus.isHidden = true
+                                                self.button_1_MinusImage.isHidden = true
+                                                self.button_1_PlusImage.isHidden = true
+                                            } else {
+                                                self.button_1_Minus.isHidden = false
+                                                self.button_1_Plus.isHidden = false
+                                                self.button_1_MinusImage.isHidden = false
+                                                self.button_1_PlusImage.isHidden = false
+                                            }
+                                            
+                                            self.vc!.refreshBasketLine()
+                                        })
+                                }
+                            }
+                            
+                            if !needToReplace {
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
                                         self.button_1_Label.text = button_text
                                         
                                         if self.field_1!["variants_type"] as! String == "combo" {
@@ -638,13 +714,13 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                                         self.vc!.refreshBasketLine()
                                     })
                             }
-                        }
-                        
-                        if !needToReplace {
+                            
+                            self.vc!.presentPanModal(recVC)
+                        } else {
                             order.addItemToBasket(
                                 activity: self.vc!,
                                 point: self.vc!.current_point!,
-                                offer: fl, completion: { button_text in
+                                offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
                                     self.button_1_Label.text = button_text
                                     
                                     if self.field_1!["variants_type"] as! String == "combo" {
@@ -676,51 +752,9 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                                     self.vc!.refreshBasketLine()
                                 })
                         }
-                        
-                        self.vc!.presentPanModal(recVC)
-                    } else {
-                        
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: fl, completion: { button_text in
-                                self.button_1_Label.text = button_text
-                                
-                                if self.field_1!["variants_type"] as! String == "combo" {
-                                    self.button_1_Minus.isHidden = true
-                                    self.button_1_Plus.isHidden = true
-                                    self.button_1_MinusImage.isHidden = true
-                                    self.button_1_PlusImage.isHidden = true
-                                    
-                                    self.button_1.tag = 999
-                                    
-                                    self.vc!.refreshBasketLine()
-                                    
-                                    return
-                                }
-                                
-                                self.button_1.tag = 111
-                                if button_text == setLocale(name: "INTO_BASKET") {
-                                    self.button_1_Minus.isHidden = true
-                                    self.button_1_Plus.isHidden = true
-                                    self.button_1_MinusImage.isHidden = true
-                                    self.button_1_PlusImage.isHidden = true
-                                } else {
-                                    self.button_1_Minus.isHidden = false
-                                    self.button_1_Plus.isHidden = false
-                                    self.button_1_MinusImage.isHidden = false
-                                    self.button_1_PlusImage.isHidden = false
-                                }
-                                
-                                self.vc!.refreshBasketLine()
-                            })
-                        
                     }
-                    
-                    
-                }
-            })
-            
+                })
+            }
         }
     }
     @IBOutlet weak var button_1_MinusImage: UIImageView!
@@ -766,7 +800,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 order.addItemToBasket(
                     activity: self.vc!,
                     point: self.vc!.current_point!,
-                    offer: fl, completion: { button_text in
+                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
                         self.button_1_Label.text = button_text
                         
                         self.vc!.refreshBasketLine()
@@ -888,26 +922,32 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
     @IBOutlet weak var offer_button_2: MKButton!
     @IBAction func offer_button_2_Click(_ sender: Any) {
         GloVar.shared.delay(self.button_2.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                if self.field_2!["has_variants"] as! Bool {
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                    vc.current_point = self.vc!.current_point
-                    vc.current_offer = self.field_2
-                    self.vc!.present(
-                        vc,
-                        animated: true,
-                        completion: {
-                            ProgressHUD.dismiss()
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_2!["has_variants"] as! Bool {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_2
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
+                            }
+                        )
+                    } else {
+                        if self.index_2 < self.vc!.LIST.count {
+                            let indexPath = IndexPath(row: self.index_2, section: 0)
+                            self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
                         }
-                    )
-                } else {
-                    let indexPath = IndexPath(row: self.index_2, section: 0)
-                    self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
-                    GloVar.shared.delay(self.button_2.rippleDuration) {
-                        self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
+                        GloVar.shared.delay(self.button_2.rippleDuration) {
+                            self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
+                        }
                     }
-                }
-            })
+                })
+            }
         }
     }
     @IBOutlet weak var button_2_Label: UILabel!
@@ -921,74 +961,107 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 self.vc!.showErrorAlert(error: setLocale(name: "DELIVERY_OUT"))
                 return
             }
-            DispatchQueue.main.async(execute: {
-                if sender.tag == 999 {
-                    GloVar.shared.delay(self.offer_button_2.rippleDuration) {
-                        self.vc!.openBasketVC()
-                    }
-                    return
+            
+            if sender.tag == 999 {
+                GloVar.shared.delay(self.offer_button_2.rippleDuration) {
+                    self.vc!.openBasketVC()
                 }
-                
-                if self.field_2!["variants_type"] as! String == "combo" {
-                    GloVar.shared.delay(self.offer_button_2.rippleDuration) {
-                        self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
-                    }
-                    return
-                }
-                
-                
-                if self.field_2!["has_variants"] as! Bool {
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                    vc.current_point = self.vc!.current_point
-                    vc.current_offer = self.field_2
-                    self.vc!.present(
-                        vc,
-                        animated: true,
-                        completion: {
-                            ProgressHUD.dismiss()
+                return
+            }
+            
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_2!["variants_type"] as! String == "combo" {
+                        GloVar.shared.delay(self.offer_button_2.rippleDuration) {
+                            self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
                         }
-                    )
-                    
-                    // Очищаем строку поиска
-                    //self.vc?.offer_name = ""
-                    //self.vc!.refreshPoint()
-                    
-                } else {
-                    var fl = self.field_2!
-                    fl.removeValue(forKey: "cell")
-                    fl.removeValue(forKey: "height")
-                    let order = Order()
-                    if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
-                        let randomIdentityForCombo = Int.random(in: 1...9999999999)
-                        fl["randomIdentityForCombo"] = randomIdentityForCombo
+                        return
                     }
                     
-                    
-                    let recommendations_type = self.field_2!["recommendations_type"] as? String ?? "add"
-                    let needToReplace = (recommendations_type != "add")
-                    
-
-                    if let recommendations = self.field_2!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
-                        let recVC = BottomSheetRecommendationsVC(recommendations)
-                        recVC.addNewProduct = { [weak self] product in
-                            guard let self = self else { return }
-                            order.addItemToBasket(
-                                activity: self.vc!,
-                                point: self.vc!.current_point!,
-                                offer: product.toDictionary()) { _ in
-                                    self.vc!.refreshBasketLine()
-                                }
+                    if self.field_2!["has_variants"] as! Bool {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_2
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
+                            }
+                        )
+                    } else {
+                        var fl = self.field_2!
+                        fl.removeValue(forKey: "cell")
+                        fl.removeValue(forKey: "height")
+                        let order = Order()
+                        if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
+                            let randomIdentityForCombo = Int.random(in: 1...9999999999)
+                            fl["randomIdentityForCombo"] = randomIdentityForCombo
                         }
                         
-                        recVC.noThanks = { [weak self] in
-                            guard let self = self else { return }
-                            if needToReplace {
+                        let recommendations_type = self.field_2!["recommendations_type"] as? String ?? "add"
+                        let needToReplace = (recommendations_type != "add")
+                        
+                        if let recommendations = self.field_2!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
+                            let recVC = BottomSheetRecommendationsVC(recommendations)
+                            recVC.addNewProduct = { [weak self] product in
+                                guard let self = self else { return }
                                 order.addItemToBasket(
                                     activity: self.vc!,
                                     point: self.vc!.current_point!,
-                                    offer: fl, completion: { button_text in
+                                    offer: product.toDictionary(), delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { _ in
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            
+                            recVC.noThanks = { [weak self] in
+                                guard let self = self else { return }
+                                if needToReplace {
+                                    order.addItemToBasket(
+                                        activity: self.vc!,
+                                        point: self.vc!.current_point!,
+                                        offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
+                                            self.button_2_Label.text = button_text
+                                            
+                                            if self.field_2!["variants_type"] as! String == "combo" {
+                                                self.button_2_Minus.isHidden = true
+                                                self.button_2_Plus.isHidden = true
+                                                self.button_2_MinusImage.isHidden = true
+                                                self.button_2_PlusImage.isHidden = true
+                                                
+                                                self.button_2.tag = 999
+                                                
+                                                self.vc!.refreshBasketLine()
+                                                
+                                                return
+                                            }
+                                            
+                                            self.button_2.tag = 111
+                                            if button_text == setLocale(name: "INTO_BASKET") {
+                                                self.button_2_Minus.isHidden = true
+                                                self.button_2_Plus.isHidden = true
+                                                self.button_2_MinusImage.isHidden = true
+                                                self.button_2_PlusImage.isHidden = true
+                                            } else {
+                                                self.button_2_Minus.isHidden = false
+                                                self.button_2_Plus.isHidden = false
+                                                self.button_2_MinusImage.isHidden = false
+                                                self.button_2_PlusImage.isHidden = false
+                                            }
+                                            
+                                            self.vc!.refreshBasketLine()
+                                        })
+                                }
+                            }
+                            
+                            if !needToReplace {
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
                                         self.button_2_Label.text = button_text
-                                        
                                         
                                         if self.field_2!["variants_type"] as! String == "combo" {
                                             self.button_2_Minus.isHidden = true
@@ -1019,15 +1092,14 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                                         self.vc!.refreshBasketLine()
                                     })
                             }
-                        }
-                        
-                        if !needToReplace {
+                            
+                            self.vc!.presentPanModal(recVC)
+                        } else {
                             order.addItemToBasket(
                                 activity: self.vc!,
                                 point: self.vc!.current_point!,
-                                offer: fl, completion: { button_text in
+                                offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD, completion: { button_text in
                                     self.button_2_Label.text = button_text
-                                    
                                     
                                     if self.field_2!["variants_type"] as! String == "combo" {
                                         self.button_2_Minus.isHidden = true
@@ -1058,53 +1130,9 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                                     self.vc!.refreshBasketLine()
                                 })
                         }
-                        
-                        
-                        self.vc!.presentPanModal(recVC)
-                    } else {
-                        
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: fl, completion: { button_text in
-                                self.button_2_Label.text = button_text
-                                
-                                
-                                if self.field_2!["variants_type"] as! String == "combo" {
-                                    self.button_2_Minus.isHidden = true
-                                    self.button_2_Plus.isHidden = true
-                                    self.button_2_MinusImage.isHidden = true
-                                    self.button_2_PlusImage.isHidden = true
-                                    
-                                    self.button_2.tag = 999
-                                    
-                                    self.vc!.refreshBasketLine()
-                                    
-                                    return
-                                }
-                                
-                                self.button_2.tag = 111
-                                if button_text == setLocale(name: "INTO_BASKET") {
-                                    self.button_2_Minus.isHidden = true
-                                    self.button_2_Plus.isHidden = true
-                                    self.button_2_MinusImage.isHidden = true
-                                    self.button_2_PlusImage.isHidden = true
-                                } else {
-                                    self.button_2_Minus.isHidden = false
-                                    self.button_2_Plus.isHidden = false
-                                    self.button_2_MinusImage.isHidden = false
-                                    self.button_2_PlusImage.isHidden = false
-                                }
-                                
-                                self.vc!.refreshBasketLine()
-                            })
-                        
                     }
-                    
-                    
-                }
-            })
-            
+                })
+            }
         }
     }
     @IBOutlet weak var button_2_MinusImage: UIImageView!
@@ -1150,7 +1178,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 order.addItemToBasket(
                     activity: self.vc!,
                     point: self.vc!.current_point!,
-                    offer: fl) { button_text in
+                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                         self.button_2_Label.text = button_text
                         self.vc!.refreshBasketLine()
                     }
@@ -1291,8 +1319,18 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     var sort = ""
     
     var can_refresh = true
+    /// Флаг: нужно прокрутить каталог к выбранной категории при следующем reloadData
+    /// Сбрасывается после первого срабатывания, чтобы анимация не дублировалась
+    var needsCatalogScroll = false
     
     var point_in_basket = false
+    
+    var DELIVERY_PICKUP_VIEW: String = "delivery"
+    var DELIVERY_PICKUP_METHOD: String = "delivery"
+    
+    // Сегментный контейнер над поиском
+    var segmentContainerView: UIView?
+    var segmentCell: PointDeliveryPickupSegmentCell?
     
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
@@ -1309,10 +1347,15 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
         self.registerBroadcast()
         
         self.table_view.register(PointSortCell.self, forCellReuseIdentifier: "sort_cell")
+        self.table_view.register(PointDeliveryPickupSegmentCell.self, forCellReuseIdentifier: "delivery_pickup_segment_cell")
         
         DispatchQueue.main.async(execute: {
             // Устанавливаем надписи элементов
             self.setCurrentText()
+            
+            // Hide the old share button
+            self.shareLinkFloatView?.isHidden = true
+            self.shareLinkFloatButton?.isHidden = true
             
             // Обновление списка
             if #available(iOS 10.0, *) {
@@ -1329,17 +1372,196 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             self.textField.text = self.offer_name
             self.textField.attributedPlaceholder = NSAttributedString(string: setLocale(name: "WHAT_YOU_LOOKING_FOR"), attributes: [NSAttributedString.Key.foregroundColor: COLOR_APP_TEXT_MIDDLE])
             
-            let paddingLeftView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: self.textField.frame.height))
-            let paddingRightView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 80, height: self.textField.frame.height))
+            let paddingLeftView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: 48))
+            let paddingRightView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 112, height: 48))
+            paddingRightView.isUserInteractionEnabled = false // Allow touches to pass through
             self.textField.rightView = paddingRightView
             self.textField.rightViewMode = .always
             self.textField.leftView = paddingLeftView
             self.textField.leftViewMode = .always
-            self.textField.layer.cornerRadius = 12
-            self.textField.layer.masksToBounds = true
-            self.textField.clipsToBounds = true
+            
+            self.textField.borderStyle = .none
+            self.textField.backgroundColor = .clear // Transparent text field
+            
+            // Add custom gray background inside the text field, stopping 48pt short to leave room for the share button
+            let customBgView = UIView()
+            customBgView.backgroundColor = UIColor(red: 245/255, green: 245/255, blue: 245/255, alpha: 1)
+            customBgView.layer.cornerRadius = 12
+            customBgView.layer.masksToBounds = true
+            customBgView.isUserInteractionEnabled = false
+            self.textField.insertSubview(customBgView, at: 0)
+            customBgView.snp.makeConstraints { make in
+                make.leading.top.bottom.equalToSuperview()
+                make.trailing.equalToSuperview().inset(40) // leaving 48pt of transparency
+            }
+            
+            self.searchTextFieldButton?.isHidden = true
+            self.clearTextFieldButton?.isHidden = true
+            
+            let shareButton = UIButton(type: .custom)
+            if #available(iOS 13.0, *) {
+                shareButton.setImage(UIImage(named: "share_icon_black")?.withTintColor(.appColorTextDark), for: .normal)
+            } else {
+                shareButton.setImage(UIImage(named: "share_icon_black"), for: .normal)
+            }
+            shareButton.addTarget(self, action: #selector(self.shareLinkFloatButton_Click(_:)), for: .touchUpInside)
+            self.textField.addSubview(shareButton)
+            
+            let searchButton = UIButton(type: .custom)
+            if #available(iOS 13.0, *) {
+                searchButton.setImage(UIImage(named: "search_view_icon")?.withTintColor(.appColorTextDark), for: .normal)
+            } else {
+                searchButton.setImage(UIImage(named: "search_view_icon"), for: .normal)
+            }
+            if #available(iOS 15.0, *) {
+                searchButton.configuration?.contentInsets = .init(top: 8, leading: 8, bottom: 8, trailing: 8)
+            } else {
+                searchButton.contentEdgeInsets = .init(top: 8, left: 8, bottom: 8, right: 8)
+            }
+            searchButton.addTarget(self, action: #selector(self.searchTextFieldButton_Click(_:)), for: .touchUpInside)
+            self.textField.addSubview(searchButton)
+            
+            let clearButton = UIButton(type: .custom)
+            if #available(iOS 13.0, *) {
+                clearButton.setImage(UIImage(named: "icon_close_black")?.withTintColor(.appColorTextDark), for: .normal)
+            } else {
+                clearButton.setImage(UIImage(named: "icon_close_black"), for: .normal)
+            }
+            if #available(iOS 15.0, *) {
+                clearButton.configuration?.contentInsets = .init(top: 8, leading: 8, bottom: 8, trailing: 8)
+            } else {
+                clearButton.contentEdgeInsets = .init(top: 8, left: 8, bottom: 8, right: 8)
+            }
+            clearButton.addTarget(self, action: #selector(self.clearTextFieldButton_Click(_:)), for: .touchUpInside)
+            self.textField.addSubview(clearButton)
+            
+            shareButton.snp.makeConstraints {
+                $0.centerY.equalToSuperview()
+                $0.trailing.equalToSuperview()
+                $0.size.equalTo(24)
+            }
+            
+            searchButton.snp.makeConstraints {
+                $0.centerY.equalToSuperview()
+                $0.trailing.equalTo(shareButton.snp.leading).offset(-20) // gap between share and search
+                $0.size.equalTo(24)
+            }
+            
+            clearButton.snp.makeConstraints {
+                $0.centerY.equalToSuperview()
+                $0.trailing.equalTo(searchButton.snp.leading).offset(-8)
+                $0.size.equalTo(24)
+            }
             self.textField.returnKeyType = .search
             self.textField.delegate = self
+            
+            // Сегмент выше поиска (программно)
+            guard let searchSuperView = self.textField.superview, let mainView = searchSuperView.superview else { return }
+            
+            let container = UIView()
+            container.backgroundColor = .clear
+            container.isHidden = true
+            container.snp.makeConstraints { make in
+                make.height.equalTo(56)
+            }
+            
+            let searchWrapper = UIView()
+            searchWrapper.backgroundColor = searchSuperView.backgroundColor
+            searchSuperView.backgroundColor = .clear
+            searchWrapper.snp.makeConstraints { make in
+                make.height.equalTo(50)
+            }
+            
+            self.textField.removeFromSuperview()
+            searchWrapper.addSubview(self.textField)
+            self.textField.snp.makeConstraints { make in
+                make.edges.equalToSuperview().inset(UIEdgeInsets(top: 6, left: 20, bottom: 6, right: 20))
+            }
+            
+            let stackView = UIStackView(arrangedSubviews: [container, searchWrapper])
+            stackView.axis = .vertical
+            stackView.spacing = 0
+            
+            mainView.addSubview(stackView)
+            stackView.snp.makeConstraints { make in
+                make.leading.trailing.equalTo(mainView)
+                make.top.equalTo(searchSuperView.snp.top)
+            }
+            
+            let seg = PointDeliveryPickupSegmentCell(style: .default, reuseIdentifier: nil)
+            seg.onMethodChanged = { [weak self] method in
+                guard let self = self else { return }
+                let order = Order()
+                let basket_list = order.getBasketOrderList()
+                if basket_list.count > 0 {
+                    let basket_delivery_pickup_method = (basket_list[0]["method"] as? String) ?? "delivery"
+                    if basket_delivery_pickup_method != method {
+                        if order.isBasketCompatible(with: method) {
+                            var mutable_basket = basket_list
+                            for i in 0...mutable_basket.count - 1 {
+                                mutable_basket[i]["method"] = method
+                            }
+                            order.saveBasketOrderList(basket_list: mutable_basket)
+                            self.refreshBasketLine()
+                            self.refreshOffreListFromBasket()
+                            self.DELIVERY_PICKUP_METHOD = method
+                            self.refreshAll()
+                            return
+                        }
+                        
+                        let alert = UIAlertController(
+                            title: setLocale(name: "WARNING"),
+                            message: setLocale(name: "ALERT_HAVE_NOT_COMPLETE_ORDER"),
+                            preferredStyle: .alert
+                        )
+                        let clearBasketAction = UIAlertAction(
+                            title: setLocale(name: "CLEAR_BASKET"),
+                            style: .default,
+                            handler: { [weak self] _ in
+                                guard let self = self else { return }
+                                order.clearBasket()
+                                self.refreshBasketLine()
+                                self.refreshOffreListFromBasket()
+                                self.DELIVERY_PICKUP_METHOD = method
+                                self.refreshAll()
+                            }
+                        )
+                        let okAction = UIAlertAction(
+                            title: "OK",
+                            style: .default,
+                            handler: { [weak self] _ in
+                                guard let self = self else { return }
+                                let order = Order()
+                                var basket_list = order.getBasketOrderList()
+                                if basket_list.count > 0 {
+                                    for i in 0...basket_list.count - 1 {
+                                        basket_list[i]["method"] = method
+                                    }
+                                    order.saveBasketOrderList(basket_list: basket_list)
+                                }
+                                self.refreshBasketLine()
+                                self.refreshOffreListFromBasket()
+                                self.DELIVERY_PICKUP_METHOD = method
+                                self.refreshAll()
+                            }
+                        )
+                        alert.addAction(clearBasketAction)
+                        alert.addAction(okAction)
+                        self.present(alert, animated: true, completion: nil)
+                        
+                        seg.configure(selectedMethod: basket_delivery_pickup_method)
+                        return
+                    }
+                }
+                self.DELIVERY_PICKUP_METHOD = method
+                self.refreshAll()
+            }
+            container.addSubview(seg.contentView)
+            seg.contentView.snp.makeConstraints { make in
+                make.edges.equalToSuperview()
+            }
+            self.segmentContainerView = container
+            self.segmentCell = seg
         })
     }
     
@@ -1654,6 +1876,14 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             })
         }
     }
+    
+    @IBAction func shareLinkFloatButton_Click(_ sender: Any) {
+        if let currentPoint = self.current_point, let shareLink = currentPoint["share_link"] as? String {
+            let items = [shareLink]
+            let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            self.present(activity, animated: true, completion: nil)
+        }
+    }
     // ******************************************
     // КНОПКИ (КОНЕЦ)
     // ******************************************
@@ -1663,6 +1893,41 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     // ******************************************
     func setCurrentText() {
         
+    }
+    
+    /// Быстрая загрузка при смене категории — перезагружает только список товаров
+    /// Баннеры, данные заведения и каталог уже отображены — не перезапрашиваем
+    func refreshOffersOnly() {
+        self.can_refresh = false
+        self.needsCatalogScroll = true  // разрешаем один скролл к выбранной категории
+        
+        // Удаляем из LIST только строки с товарами (оставляем заголовок, баннер, каталог)
+        let offerCellTypes: Set<String> = ["two_offer_cell", "one_offer_cell"]
+        self.LIST.removeAll { item in
+            let cellType = item["cell"] as? String ?? ""
+            return offerCellTypes.contains(cellType)
+        }
+        self.OFFER_LIST = Array<[String: Any]>()
+        self.offer_total_count = 0
+        self.offer_page_count = 0
+        self.offer_page_current = 1
+        self.offer_page_size = OFFER_LIST_CNT
+        
+        // Обновляем название каталога в существующей ячейке
+        if let nameIdx = self.LIST.firstIndex(where: { ($0["cell"] as? String) == "catalog_name_cell" }) {
+            var updatedRow = self.LIST[nameIdx]
+            updatedRow["_updated"] = Date().timeIntervalSince1970
+            self.LIST[nameIdx] = updatedRow
+        }
+        
+        // Обновляем таблицу без тряски (баннер и каталог остаются)
+        self.table_view.reloadData()
+        if !self.LIST.isEmpty {
+            self.table_view.scrollToRow(at: IndexPath(row: 0, section: 0), at: .top, animated: true)
+        }
+        
+        // Загружаем только товары
+        self.refreshOfferList(clear: true)
     }
     
     func refreshPoint() {
@@ -1681,9 +1946,29 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             success: {point_data in
                 self.current_point = point_data
                 
-                DispatchQueue.main.async {
-                    self.shareLinkFloatView.isHidden = !((point_data["share_link"] as? String ?? "") != "")
+                let section = point_data["section"] as? [String: Any]
+                let sectionKey = section?["key"] as? String ?? ""
+                let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+                
+                let has_pickup = (point_data["has_pickup"] as? Bool ?? false)
+                let has_delivery = point_data["has_delivery"] as? Bool ?? false
+                
+                if has_pickup && has_delivery {
+                    self.DELIVERY_PICKUP_VIEW = "both"
+                    if self.DELIVERY_PICKUP_METHOD != "pickup" && self.DELIVERY_PICKUP_METHOD != "delivery" {
+                        self.DELIVERY_PICKUP_METHOD = "delivery"
+                    }
+                } else if has_pickup {
+                    self.DELIVERY_PICKUP_VIEW = "pickup"
+                    self.DELIVERY_PICKUP_METHOD = "pickup"
+                } else {
+                    self.DELIVERY_PICKUP_VIEW = "delivery"
+                    self.DELIVERY_PICKUP_METHOD = "delivery"
                 }
+                
+//                DispatchQueue.main.async {
+//                    self.shareLinkFloatView.isHidden = !((point_data["share_link"] as? String ?? "") != "")
+//                }
                 
                 self.refreshBasketLine()
                 DispatchQueue.main.async(execute: {
@@ -1728,9 +2013,8 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
         self.LIST = Array<[String: Any]>()
         self.BANNER_LIST = Array<[String: Any]>()
         self.OFFER_LIST = Array<[String: Any]>()
-        DispatchQueue.main.async(execute: {
-            self.table_view.reloadData()
-        })
+        // Немедленно сбрасываем таблицу, так как мы уже на главном потоке
+        self.table_view.reloadData()
         //APP_IMAGE_CACHE.removeAllObjects()
         
         /*
@@ -1744,6 +2028,18 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
          ] as! [String: Any]
          self.LIST.append(search_offer_row)
          */
+        
+        if self.DELIVERY_PICKUP_VIEW == "both" {
+            self.segmentContainerView?.isHidden = false
+            self.segmentCell?.configure(selectedMethod: self.DELIVERY_PICKUP_METHOD)
+            self.table_view.contentInset = UIEdgeInsets(top: 56, left: 0, bottom: 0, right: 0)
+            self.table_view.scrollIndicatorInsets = UIEdgeInsets(top: 56, left: 0, bottom: 0, right: 0)
+            // delivery_pickup_segment_cell добавляется как view выше поиска, не в таблицу
+        } else {
+            self.segmentContainerView?.isHidden = true
+            self.table_view.contentInset = .zero
+            self.table_view.scrollIndicatorInsets = .zero
+        }
         
         // Минимальная стоимость заказа и доставка
         let point_min_cost_delivery_cell = [
@@ -1816,10 +2112,18 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
         var params = [String: Any]()
         params["point_id"] = self.current_point!["id"] as! Int
         params["name"] = ""
+        params["method"] = self.DELIVERY_PICKUP_METHOD
         catalog.getCatalogListFromServer(
             activity: self,
             params: params,
             success: { catalog_data in
+                // Фиксируем текущее количество элементов до добавления блоков каталога
+                // чтобы убедиться, что мы не дублируем их при повторных вызовах
+                let alreadyHasCatalogCell = self.LIST.contains(where: { ($0["cell"] as? String) == "catalog_cell" })
+                guard !alreadyHasCatalogCell else {
+                    self.refreshOfferList(clear: true)
+                    return
+                }
                 
                 if catalog_data.count > 0 {
                     // Разделы (бесконечный скролл)
@@ -1894,6 +2198,11 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
         params["page"] = self.offer_page_current
         params["page_size"] = self.offer_page_size
         params["sort"] = self.sort
+        if let section = self.current_point?["section"] as? [String: Any], let key = section["key"] as? String {
+            if key == "restaurant" || key == "shop" {
+                params["method"] = self.DELIVERY_PICKUP_METHOD
+            }
+        }
         offer.getOfferListFromServer(
             activity: self,
             params: params,
@@ -1936,6 +2245,14 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     
     func openBasketVC() {
         DispatchQueue.main.async(execute: {
+            let order = Order()
+            var basket_list = order.getBasketOrderList()
+            if basket_list.count > 0 {
+                for i in 0...basket_list.count - 1 {
+                    basket_list[i]["method"] = self.DELIVERY_PICKUP_METHOD
+                }
+                order.saveBasketOrderList(basket_list: basket_list)
+            }
             let vc = self.storyboard?.instantiateViewController(withIdentifier: "BasketPageVC") as! BasketPageViewController
             vc.is_float = true
             self.present(
@@ -1974,16 +2291,21 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
+            return 0
+        }
         
-        if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
-            return self.LIST[indexPath.row]["height"] as! CGFloat
+        if let height = self.LIST[indexPath.row]["height"] as? CGFloat, height > 0 {
+            return height
         } else {
             return UITableView.automaticDimension
         }
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        
+        guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
+            return UITableViewCell()
+        }
         let row = self.LIST[indexPath.row]
         
         let cell = tableView.dequeueReusableCell(
@@ -1992,6 +2314,77 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
         )
         
         switch row["cell"] as! String {
+        case "delivery_pickup_segment_cell":
+            let segmentCell = cell as! PointDeliveryPickupSegmentCell
+            segmentCell.configure(selectedMethod: self.DELIVERY_PICKUP_METHOD)
+            segmentCell.onMethodChanged = { [weak self] method in
+                guard let self = self else { return }
+                let order = Order()
+                let basket_list = order.getBasketOrderList()
+                if basket_list.count > 0 {
+                    let basket_delivery_pickup_method = (basket_list[0]["method"] as? String) ?? "delivery"
+                    if basket_delivery_pickup_method != method {
+                        if order.isBasketCompatible(with: method) {
+                            var mutable_basket = basket_list
+                            for i in 0...mutable_basket.count - 1 {
+                                mutable_basket[i]["method"] = method
+                            }
+                            order.saveBasketOrderList(basket_list: mutable_basket)
+                            self.refreshBasketLine()
+                            self.refreshOffreListFromBasket()
+                            self.DELIVERY_PICKUP_METHOD = method
+                            self.refreshAll()
+                            return
+                        }
+                        
+                        let alert = UIAlertController(
+                            title: setLocale(name: "WARNING"),
+                            message: setLocale(name: "ALERT_HAVE_NOT_COMPLETE_ORDER"),
+                            preferredStyle: .alert
+                        )
+                        let clearBasketAction = UIAlertAction(
+                            title: setLocale(name: "CLEAR_BASKET"),
+                            style: .default,
+                            handler: { [weak self] _ in
+                                guard let self = self else { return }
+                                order.clearBasket()
+                                self.refreshBasketLine()
+                                self.refreshOffreListFromBasket()
+                                self.DELIVERY_PICKUP_METHOD = method
+                                self.refreshAll()
+                            }
+                        )
+                        let okAction = UIAlertAction(
+                            title: "OK",
+                            style: .default,
+                            handler: { [weak self] _ in
+                                guard let self = self else { return }
+                                let order = Order()
+                                var basket_list = order.getBasketOrderList()
+                                if basket_list.count > 0 {
+                                    for i in 0...basket_list.count - 1 {
+                                        basket_list[i]["method"] = method
+                                    }
+                                    order.saveBasketOrderList(basket_list: basket_list)
+                                }
+                                self.refreshBasketLine()
+                                self.refreshOffreListFromBasket()
+                                self.DELIVERY_PICKUP_METHOD = method
+                                self.refreshAll()
+                            }
+                        )
+                        alert.addAction(clearBasketAction)
+                        alert.addAction(okAction)
+                        self.present(alert, animated: true, completion: nil)
+                        
+                        segmentCell.configure(selectedMethod: basket_delivery_pickup_method)
+                        return
+                    }
+                }
+                self.DELIVERY_PICKUP_METHOD = method
+                self.refreshAll()
+            }
+            break
         case "point_min_cost_delivery_cell":
             (cell as! PointOneLevelMinCostDeliveryCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
@@ -2014,6 +2407,11 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             let before_rows = self.LIST.count - self.OFFER_LIST.count
             let index_1 = (indexPath.row - before_rows) * 2
             var index_2 = (indexPath.row - before_rows) * 2 + 1
+            
+            guard index_1 >= 0 && index_1 < self.OFFER_LIST.count else {
+                return cell
+            }
+            
             if index_2 >= self.OFFER_LIST.count {
                 index_2 = -1
             }

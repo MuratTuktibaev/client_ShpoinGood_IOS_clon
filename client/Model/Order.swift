@@ -145,7 +145,7 @@ public class Order {
         return button_text
     }
     
-    private func calculateCombo(mainProperties: [[String: Any]], point: [String : Any], offer: [String: Any], activity: UIViewController, completion: @escaping (_ text: String) -> Void) {
+    private func calculateCombo(mainProperties: [[String: Any]], point: [String : Any], offer: [String: Any], activity: UIViewController, delivery_pickup_method: String, completion: @escaping (_ text: String) -> Void) {
         
         let point_id = point["id"] as! Int
         
@@ -162,13 +162,13 @@ public class Order {
         let offerReq = Offer()
         offerReq.getOfferItemPriceFromServer(activity: activity, offer_id: offer["id"] as! Int, params: params, success: { result in
             comboPrice = Double(result["price"] as! Int)
-            completion(self.addComboItem(point, offer, activity, point_id, resultIndex, comboPrice))
+            completion(self.addComboItem(point, offer, activity, point_id, resultIndex, comboPrice, delivery_pickup_method: delivery_pickup_method))
         }, error: { _ in
-            completion(self.addComboItem(point, offer, activity, point_id, resultIndex, comboPrice))
+            completion(self.addComboItem(point, offer, activity, point_id, resultIndex, comboPrice, delivery_pickup_method: delivery_pickup_method))
         })
     }
     
-    private func addItem(_ point: [String : Any], _ offer: [String : Any], _ activity: UIViewController, _ point_id: Int) -> String {
+    private func addItem(_ point: [String : Any], _ offer: [String : Any], _ activity: UIViewController, _ point_id: Int, delivery_pickup_method: String) -> String {
         var button_text = setLocale(name: "INTO_BASKET")
         
         let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
@@ -178,6 +178,7 @@ public class Order {
             
             // Добавляем новый заказ
             var new_order = point
+            new_order["method"] = delivery_pickup_method
             var new_offer = offer
             new_offer["count"] = 1
             var items = Array<[String: Any]>()
@@ -264,7 +265,7 @@ public class Order {
         return button_text
     }
     
-    private func addComboItem(_ point: [String : Any], _ offer: [String : Any], _ activity: UIViewController, _ point_id: Int, _ comboIndex: String,  _ comboPrice: Double) -> String {
+    private func addComboItem(_ point: [String : Any], _ offer: [String : Any], _ activity: UIViewController, _ point_id: Int, _ comboIndex: String,  _ comboPrice: Double, delivery_pickup_method: String) -> String {
         var button_text = setLocale(name: "INTO_BASKET")
         
         let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
@@ -273,6 +274,7 @@ public class Order {
         if basket_list.count == 0 {
             // Добавляем новый заказ
             var new_order = point
+            new_order["method"] = delivery_pickup_method
             var new_offer = offer
             new_offer["count"] = 1
             new_offer["combo_index"] = comboIndex
@@ -411,6 +413,7 @@ public class Order {
         activity: UIViewController,
         point: [String: Any],
         offer: [String: Any],
+        delivery_pickup_method: String = "delivery",
         completion: @escaping (String) -> Void) {
             var button_text = setLocale(name: "INTO_BASKET")
             
@@ -425,7 +428,7 @@ public class Order {
                 if let variantsType = offer["variants_type"] as? String,
                    variantsType == "combo",
                    let mainProperties = offer["properties"] as? [[String: Any]] {
-                    self.calculateCombo(mainProperties: mainProperties, point: point, offer: offer, activity: activity) { text in
+                    self.calculateCombo(mainProperties: mainProperties, point: point, offer: offer, activity: activity, delivery_pickup_method: delivery_pickup_method) { text in
                         
                         DispatchQueue.main.async {
                             button_text = text
@@ -435,7 +438,7 @@ public class Order {
                     
                 } else {
                     DispatchQueue.main.async {
-                        button_text = self.addItem(point, offer, activity, point_id)
+                        button_text = self.addItem(point, offer, activity, point_id, delivery_pickup_method: delivery_pickup_method)
                         completion(button_text)
                     }
                 }
@@ -486,7 +489,8 @@ public class Order {
         offer: [String: Any],
         select_time: String,
         select_date: String,
-        time_list: Array<[String: Any]>
+        time_list: Array<[String: Any]>,
+        delivery_pickup_method: String = "delivery"
     ) {
         var alert_text = ""
         let point_id = point["id"] as! Int
@@ -555,6 +559,9 @@ public class Order {
                         if basket_list[i]["id"] as! Int == point_id {
                             
                             var new_order = basket_list[i]
+                            if new_order["method"] as? String == nil {
+                                new_order["method"] = delivery_pickup_method
+                            }
                             
                             var selected_time = [String: Any]()
                             selected_time["error"] = true
@@ -922,5 +929,149 @@ public class Order {
                 }
             }
         )
+    }
+
+    private func getBoolValue(from dict: [String: Any], key: String) -> Bool? {
+        if let val = dict[key] as? Bool {
+            return val
+        }
+        if let val = dict[key] as? Int {
+            return val != 0
+        }
+        if let val = dict[key] as? Double {
+            return val != 0.0
+        }
+        if let val = dict[key] as? String {
+            let lower = val.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+            return lower == "true" || lower == "1" || lower == "yes"
+        }
+        return nil
+    }
+
+    public func isBasketCompatible(with method: String) -> Bool {
+        let basket_list = self.getBasketOrderList()
+        if basket_list.count > 0 {
+            for order in basket_list {
+                if let items = order["items"] as? [Any] {
+                    for itemObj in items {
+                        if let item = itemObj as? [String: Any] {
+                            if method == "delivery" {
+                                let hasDelivery = getBoolValue(from: item, key: "has_delivery")
+                                let hasPickup = getBoolValue(from: item, key: "has_pickup")
+                                
+                                var isCompatible = true
+                                if let hd = hasDelivery {
+                                    isCompatible = hd
+                                } else if hasPickup != nil {
+                                    isCompatible = false
+                                }
+                                
+                                if !isCompatible {
+                                    return false
+                                }
+                            } else if method == "pickup" {
+                                let hasDelivery = getBoolValue(from: item, key: "has_delivery")
+                                let hasPickup = getBoolValue(from: item, key: "has_pickup")
+                                
+                                var isCompatible = true
+                                if let hp = hasPickup {
+                                    isCompatible = hp
+                                } else if hasDelivery != nil {
+                                    isCompatible = false
+                                }
+                                
+                                if !isCompatible {
+                                    return false
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    public func checkBasketDeliveryMethod(
+        activity: UIViewController,
+        delivery_pickup_method: String,
+        onSuccess: @escaping () -> Void
+    ) {
+        let basket_list = self.getBasketOrderList()
+        if basket_list.count > 0 {
+            let basket_delivery_pickup_method = (basket_list[0]["method"] as? String) ?? "delivery"
+            if basket_delivery_pickup_method != delivery_pickup_method {
+                if self.isBasketCompatible(with: delivery_pickup_method) {
+                    var mutable_basket = basket_list
+                    for i in 0...mutable_basket.count - 1 {
+                        mutable_basket[i]["method"] = delivery_pickup_method
+                    }
+                    self.saveBasketOrderList(basket_list: mutable_basket)
+                    
+                    if let oneVC = activity as? PointOneLevelViewController {
+                        oneVC.refreshBasketLine()
+                        oneVC.refreshOffreListFromBasket()
+                        oneVC.refreshAll()
+                    } else if let twoVC = activity as? PointTwoLevelViewController {
+                        twoVC.refreshBasketLine()
+                        twoVC.refreshOffreListFromBasket()
+                        twoVC.refreshAll()
+                    } else if let childVC = activity as? PointTwoLevelChildrenViewController {
+                        childVC.refreshBasketLine()
+                        childVC.refreshOffreListFromBasket()
+                        childVC.refreshAll()
+                    }
+                    onSuccess()
+                    return
+                }
+                
+                let alert_text = setLocale(name: "ALERT_HAVE_NOT_COMPLETE_ORDER")
+                DispatchQueue.main.async(execute: {
+                    let alert = UIAlertController(
+                        title: setLocale(name: "WARNING"),
+                        message: alert_text,
+                        preferredStyle: .alert
+                    )
+                    let clearBasketAction = UIAlertAction(
+                        title: setLocale(name: "CLEAR_BASKET"),
+                        style: .default,
+                        handler: { _ in
+                            let order = Order()
+                            order.clearBasket()
+                            if let oneVC = activity as? PointOneLevelViewController {
+                                oneVC.refreshBasketLine()
+                                oneVC.refreshOffreListFromBasket()
+                                oneVC.refreshAll()
+                            } else if let twoVC = activity as? PointTwoLevelViewController {
+                                twoVC.refreshBasketLine()
+                                twoVC.refreshOffreListFromBasket()
+                                twoVC.refreshAll()
+                            } else if let childVC = activity as? PointTwoLevelChildrenViewController {
+                                childVC.refreshBasketLine()
+                                childVC.refreshOffreListFromBasket()
+                                childVC.refreshAll()
+                            } else if let couponVC = activity as? PointOneLevelCouponViewController {
+                                couponVC.refreshAll()
+                            }
+                            onSuccess()
+                        }
+                    )
+                    let okAction = UIAlertAction(
+                        title: "OK",
+                        style: .default,
+                        handler: nil
+                    )
+                    alert.addAction(clearBasketAction)
+                    alert.addAction(okAction)
+                    activity.present(
+                        alert,
+                        animated: true,
+                        completion: nil
+                    )
+                })
+                return
+            }
+        }
+        onSuccess()
     }
 }

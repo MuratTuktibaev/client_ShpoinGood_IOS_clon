@@ -229,9 +229,13 @@ class BasketPlacingDeliveryViewController: UIViewController {
 
             var begin_date: Date?
             if self.dateFieldLabel.text == setLocale(name: "SELECT_DATE") {
-                begin_date = Date()
+                begin_date = self.getNextWorkingDate(from: Date(), skipTodayIfClosed: true)
             } else {
                 begin_date = getDateFromFormatString(date_str: self.dateFieldLabel.text!, format_string: "dd.MM.yyyy")
+            }
+            
+            if let bd = begin_date {
+                begin_date = self.getNextWorkingDate(from: bd, skipTodayIfClosed: false)
             }
             
             let date_str = getFormatStringFromDate(date: begin_date!, format_string: "dd.MM.yyyy")
@@ -257,6 +261,7 @@ class BasketPlacingDeliveryViewController: UIViewController {
             self.datePicker.datePickerMode = .date
             self.datePicker.locale = Locale(identifier: GloVar.shared.getCurrentLocale())
             self.datePicker.date = begin_date!
+            self.datePicker.minimumDate = self.getNextWorkingDate(from: Date(), skipTodayIfClosed: true)
             self.datePicker.addTarget(
                 self,
                 action: #selector(self.dateChanged(_:)),
@@ -310,9 +315,13 @@ class BasketPlacingDeliveryViewController: UIViewController {
     }
     @objc func dateChanged(_ sender: UIDatePicker?) {
         if let date = sender?.date {
-            let date_str = getFormatStringFromDate(date: date, format_string: "dd.MM.yyyy")
+            let correctedDate = self.getNextWorkingDate(from: date, skipTodayIfClosed: false)
+            if correctedDate != date {
+                sender?.setDate(correctedDate, animated: true)
+            }
+            let date_str = getFormatStringFromDate(date: correctedDate, format_string: "dd.MM.yyyy")
             self.dateFieldLabel.text = date_str
-            let week_day_str = getFormatStringFromDate(date: date, format_string: "EEEE")
+            let week_day_str = getFormatStringFromDate(date: correctedDate, format_string: "EEEE")
             self.toolBarLabel.title = week_day_str
         }
     }
@@ -613,4 +622,76 @@ class BasketPlacingDeliveryViewController: UIViewController {
     // ******************************************
     // ПОКАЗ СООБЩЕНИЙ (КОНЕЦ)
     // ******************************************
+}
+
+extension BasketPlacingDeliveryViewController {
+    func getNextWorkingDate(from date: Date, skipTodayIfClosed: Bool) -> Date {
+        let calendar = Calendar.current
+        var targetDate = date
+        
+        if skipTodayIfClosed {
+            let nowPlus60 = calendar.date(byAdding: .minute, value: 60, to: Date()) ?? Date()
+            var isBeyondWorkingHours = false
+            
+            if let wDates = self.getWorkingDates(for: targetDate) {
+                if nowPlus60 > wDates.to {
+                    isBeyondWorkingHours = true
+                }
+            } else {
+                isBeyondWorkingHours = true
+            }
+            
+            if isBeyondWorkingHours {
+                targetDate = calendar.date(byAdding: .day, value: 1, to: targetDate) ?? targetDate
+            }
+        }
+        
+        // Skip weekends (1 = Sunday, 7 = Saturday)
+        while true {
+            let weekday = calendar.component(.weekday, from: targetDate)
+            if weekday == 1 || weekday == 7 {
+                targetDate = calendar.date(byAdding: .day, value: 1, to: targetDate) ?? targetDate
+            } else {
+                break
+            }
+        }
+        
+        return targetDate
+    }
+    
+    func getWorkingDates(for date: Date) -> (from: Date, to: Date)? {
+        let working_from = self.current_order?["working_from"] as? String ?? ""
+        let working_to = self.current_order?["working_to"] as? String ?? ""
+        if working_from == "" || working_to == "" { return nil }
+        
+        let calendar = Calendar.current
+        var fromComponents = calendar.dateComponents([.year, .month, .day], from: date)
+        var toComponents = fromComponents
+        
+        let fromParts = working_from.split(separator: ":").map { String($0) }
+        let toParts = working_to.split(separator: ":").map { String($0) }
+        
+        if fromParts.count == 2, toParts.count == 2,
+           let fH = Int(fromParts[0]), let fM = Int(fromParts[1]),
+           let tH = Int(toParts[0]), let tM = Int(toParts[1]) {
+            
+            fromComponents.hour = fH
+            fromComponents.minute = fM
+            
+            toComponents.hour = tH
+            toComponents.minute = tM
+            
+            if let fromDate = calendar.date(from: fromComponents),
+               var toDate = calendar.date(from: toComponents) {
+                
+                // If closing time is less than opening time (e.g. open till 04:00 AM)
+                if toDate <= fromDate {
+                    toDate = calendar.date(byAdding: .day, value: 1, to: toDate) ?? toDate
+                }
+                
+                return (from: fromDate, to: toDate)
+            }
+        }
+        return nil
+    }
 }
