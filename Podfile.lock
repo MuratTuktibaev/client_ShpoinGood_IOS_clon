@@ -141,7 +141,6 @@ PODS:
   - InfiniteScrolling (1.0.3)
   - IQKeyboardManagerSwift (6.5.16)
   - Kingfisher (7.12.0)
-  - maskedTextField (0.1.2)
   - nanopb (2.30909.1):
     - nanopb/decode (= 2.30909.1)
     - nanopb/encode (= 2.30909.1)
@@ -175,7 +174,6 @@ DEPENDENCIES:
   - InfiniteScrolling
   - IQKeyboardManagerSwift
   - Kingfisher
-  - maskedTextField
   - PanModal
   - ProgressHUD
   - RippleEffect
@@ -212,7 +210,6 @@ SPEC REPOS:
     - InfiniteScrolling
     - IQKeyboardManagerSwift
     - Kingfisher
-    - maskedTextField
     - nanopb
     - PanModal
     - ProgressHUD
@@ -260,7 +257,6 @@ SPEC CHECKSUMS:
   InfiniteScrolling: aca1f26b01e52834d874ff805b1a248c59e1fdd3
   IQKeyboardManagerSwift: 12d89768845bb77b55cc092ecc2b1f9370f06b76
   Kingfisher: 53a10ea35051a436b5fb626ca2dd8f3144d755e9
-  maskedTextField: bb19d4693b5156ca4e6776acb61aa21c1a7f01a7
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   PanModal: 3e16ead1a907fb06f4df3f13492fd00149fa4974
   ProgressHUD: e603e8b8622c47d8818b9fb38b3cfe9d3e7ca421
@@ -272,6 +268,6 @@ SPEC CHECKSUMS:
   SwiftyGif: 706c60cf65fa2bc5ee0313beece843c8eb8194d4
   XLPagerTabStrip: 27f3bfe23c53b4251c6481b06b1c289458a3fc1d
 
-PODFILE CHECKSUM: d207ac2e06b385c77102c2c5ddaaec5ce493849b
+PODFILE CHECKSUM: 6a2e7e5958e0a99f7143d824336dec9515a21c8d
 
 COCOAPODS: 1.16.2

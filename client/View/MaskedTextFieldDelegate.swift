@@ -1,15 +1,9 @@
-# client_yaberry_IOS
-client_yaberry_IOS
-
-Нужно поменять в Pods maskedTextField
-
 //
-//  maskedTextFieldDelegate.swift
-//  maskedTextField
+//  MaskedTextFieldDelegate.swift
+//  client
 //
-//  Created by Юрий Гущин on 20.09.2018.
+//  Created by Ualikhan Sabden on 02.07.2026.
 //
-
 
 import Foundation
 import UIKit
@@ -494,4 +488,3 @@ public class MaskedTextFieldDelegate : NSObject, UITextFieldDelegate {
         return 0
     }
 }
-

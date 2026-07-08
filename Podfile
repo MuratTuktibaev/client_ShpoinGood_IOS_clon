@@ -35,9 +35,7 @@ target 'client' do
   # Шифрование/Дешифрование (NO ASSERTION)
   # pod 'CryptoSwift'
   # Листание страниц типа TabLayout (MIT)
-  pod 'XLPagerTabStrip'
-  # Маска для поля ввода (MIT)
-  pod 'maskedTextField'
+  pod 'XLPagerTabStrip' 
   #pod 'JMMaskTextField-Swift'
   # Ripple Effect (MIT)
   pod 'RippleEffect'
@@ -89,18 +87,85 @@ target 'client' do
 end
 
 post_install do |installer|
-    installer.generated_projects.each do |project|
-          project.targets.each do |target|
-              target.build_configurations.each do |config|
-                  config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '12.0'
-                  config.build_settings['CODE_SIGN_STYLE'] = "Automatic"
-                  config.build_settings['DEVELOPMENT_TEAM'] = 'P4F4ZP88LF'
-                  #config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
-                  #config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
-               end
-          end
-   end
-   installer.pods_project.build_configurations.each do |config|
-          config.build_settings["EXCLUDED_ARCHS[sdk=iphonesimulator*]"] = "arm64"
+  installer.generated_projects.each do |project|
+    project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+        config.build_settings['CODE_SIGN_STYLE'] = "Automatic"
+        config.build_settings['DEVELOPMENT_TEAM'] = 'P4F4ZP88LF'
+      end
     end
+  end
+  
+  # Disable bitcode for all frameworks to fix App Store validation
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['ENABLE_BITCODE'] = 'NO'
+      
+      # Fix Swift coroutines linker error for specific targets
+      if target.name.start_with?('FB') || target.name.start_with?('FBAudienceNetwork')
+        config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
+        config.build_settings['SWIFT_EMIT_LOC_STRINGS'] = 'NO'
+        config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-Onone'
+        config.build_settings['SWIFT_VERSION'] = '5.0'
+        config.build_settings['LIBRARY_SEARCH_PATHS'] = '$(inherited)'
+        config.build_settings['OTHER_LDFLAGS'] = '$(inherited) -lc++'
+      end
+    end
+    
+    # Patch PanModal to persist changes across pod installs
+    puts "Patching PanModal..."
+    
+    # Fix 1: PanContainerView frame check in PanModalPresentationController
+    controller_path = "Pods/PanModal/PanModal/Controller/PanModalPresentationController.swift"
+    if File.exist?(controller_path)
+      content = File.read(controller_path)
+      patch = "        if self.panContainerView.frame == .zero {\n            self.adjustPresentedViewFrame()\n        }"
+      unless content.include?("if self.panContainerView.frame == .zero")
+        target_str = "guard let containerView = containerView\n            else { return }"
+        if content.include?(target_str)
+          content = content.sub(target_str, "#{target_str}\n\n#{patch}")
+          require 'fileutils'
+          FileUtils.chmod("+w", controller_path)
+          File.write(controller_path, content)
+          puts "Patched PanModalPresentationController.swift"
+        else
+          puts "Warning: Could not find insertion point in PanModalPresentationController.swift"
+        end
+      else
+        puts "PanModalPresentationController.swift already patched"
+      end
+    end
+    
+    # Fix 2: Ensure delegate is set in PanModalPresentationDelegate
+    delegate_path = "Pods/PanModal/PanModal/Delegate/PanModalPresentationDelegate.swift"
+    if File.exist?(delegate_path)
+      content = File.read(delegate_path)
+      unless content.include?("controller.delegate = self")
+        target_str = "return controller"
+        if content.include?(target_str)
+          content = content.sub(target_str, "controller.delegate = self\n        return controller")
+          require 'fileutils'
+          FileUtils.chmod("+w", delegate_path)
+          File.write(delegate_path, content)
+          puts "Patched PanModalPresentationDelegate.swift"
+        else
+          puts "Warning: Could not find return statement in PanModalPresentationDelegate.swift"
+        end
+      else
+        puts "PanModalPresentationDelegate.swift already has delegate set"
+      end
+    end
+  end
+
+  # Patch InfiniteScrolling
+  puts "Patching InfiniteScrolling..."
+  patch_file = "InfiniteScrollingBehaviour_Patch.swift"
+  target_file = "Pods/InfiniteScrolling/InfiniteScrolling/Classes/InfiniteScrollingBehaviour.swift"
+  if File.exist?(patch_file) && File.exist?(target_file)
+    require 'fileutils'
+    FileUtils.chmod("+w", target_file)
+    FileUtils.cp(patch_file, target_file)
+    puts "Patched InfiniteScrollingBehaviour.swift from local patch file"
+  end
 end

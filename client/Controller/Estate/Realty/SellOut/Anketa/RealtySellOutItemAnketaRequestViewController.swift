@@ -9,7 +9,6 @@ import UIKit
 import AVFoundation
 import RippleEffect
 import ProgressHUD
-import maskedTextField
 import BonsaiController
 
 class RealtySellOutItemAnketaRequestDictionaryCell: UITableViewCell {

@@ -51,6 +51,7 @@
 		37890D632B6974BA003544C8 /* RealtySellOutPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37890D622B6974BA003544C8 /* RealtySellOutPageViewController.swift */; };
 		3790F3CA2BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3790F3C92BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift */; };
 		3790F3CC2BCC9D7B007AE34B /* RealtySellOutItemAnketaSelectMethodViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3790F3CB2BCC9D7B007AE34B /* RealtySellOutItemAnketaSelectMethodViewController.swift */; };
+		3798BC3B2FFE2A1C006CD368 /* MaskedTextFieldDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3798BC3A2FFE2A1C006CD368 /* MaskedTextFieldDelegate.swift */; };
 		37AC306A2B76277D0038FD6E /* RealtyProfilePageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37AC30692B76277D0038FD6E /* RealtyProfilePageViewController.swift */; };
 		37ACECD62CB99A1F004E723B /* VelosharingVerification.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37ACECD52CB99A1F004E723B /* VelosharingVerification.swift */; };
 		37C2AEF02B70FF8000AF2150 /* RealtyToBuyItemMapViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37C2AEEF2B70FF8000AF2150 /* RealtyToBuyItemMapViewController.swift */; };
@@ -395,6 +396,7 @@
 		37890D622B6974BA003544C8 /* RealtySellOutPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutPageViewController.swift; sourceTree = "<group>"; };
 		3790F3C92BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemAddPaymentValueViewController.swift; sourceTree = "<group>"; };
 		3790F3CB2BCC9D7B007AE34B /* RealtySellOutItemAnketaSelectMethodViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemAnketaSelectMethodViewController.swift; sourceTree = "<group>"; };
+		3798BC3A2FFE2A1C006CD368 /* MaskedTextFieldDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaskedTextFieldDelegate.swift; sourceTree = "<group>"; };
 		37AC30692B76277D0038FD6E /* RealtyProfilePageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtyProfilePageViewController.swift; sourceTree = "<group>"; };
 		37ACECD52CB99A1F004E723B /* VelosharingVerification.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VelosharingVerification.swift; sourceTree = "<group>"; };
 		37C2AEEF2B70FF8000AF2150 /* RealtyToBuyItemMapViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtyToBuyItemMapViewController.swift; sourceTree = "<group>"; };
@@ -1339,6 +1341,7 @@
 				54AF0EB929CEC1C9003630AF /* NBKMaskTextField.swift */,
 				54446E2B282A7F2100EB8FAB /* PaddingUILabel.swift */,
 				54446E2C282A7F2100EB8FAB /* RoundedUIButton.swift */,
+				3798BC3A2FFE2A1C006CD368 /* MaskedTextFieldDelegate.swift */,
 				54859E7828BA36C9007BC100 /* DownloadableImageView.swift */,
 				373403202CA03B8E0042ECC9 /* SwiftUI+Extension.swift */,
 			);
@@ -1638,9 +1641,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-frameworks-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Embed Pods Frameworks";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-frameworks-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1655,9 +1662,13 @@
 			inputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-resources-${CONFIGURATION}-input-files.xcfilelist",
 			);
+			inputPaths = (
+			);
 			name = "[CP] Copy Pods Resources";
 			outputFileListPaths = (
 				"${PODS_ROOT}/Target Support Files/Pods-client/Pods-client-resources-${CONFIGURATION}-output-files.xcfilelist",
+			);
+			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -1870,6 +1881,7 @@
 				54A0B3112A7AD6C6002A60FA /* EstateToRentMyBookingViewController.swift in Sources */,
 				54AB47682A508DD200DD4E47 /* EstateGuestConfirmViewController.swift in Sources */,
 				37D425602B7E2D89002FDF07 /* RealtyToBuyMyBookingItemViewController.swift in Sources */,
+				3798BC3B2FFE2A1C006CD368 /* MaskedTextFieldDelegate.swift in Sources */,
 				54AB47582A50803E00DD4E47 /* EstateProfileRemovedViewController.swift in Sources */,
 				5485F1DE281FF2370094AD89 /* SceneDelegate.swift in Sources */,
 				54A0B3172A7AF080002A60FA /* EstateToRentMyBookingCompleteViewController.swift in Sources */,
