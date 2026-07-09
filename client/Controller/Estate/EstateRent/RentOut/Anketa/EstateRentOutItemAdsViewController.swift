@@ -506,7 +506,7 @@ class EstateRentOutItemAdsArchiveButtonCell: UITableViewCell {
                     handler: { _ in
                         alert.dismiss(animated: true)
                         
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Estate()
                         estate.sendRentOutItemToArchiveOnServer(
                             activity: self.vc!,
@@ -582,7 +582,7 @@ class EstateRentOutItemAdsPublishButtonCell: UITableViewCell {
                     handler: { _ in
                         alert.dismiss(animated: true)
                         
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Estate()
                         estate.sendRentOutItemToActiveOnServer(
                             activity: self.vc!,
@@ -800,7 +800,7 @@ class EstateRentOutItemAdsViewController: UIViewController, UITableViewDataSourc
     }
     
     func refreshItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         self.LIST = Array<[String: Any]>()
         

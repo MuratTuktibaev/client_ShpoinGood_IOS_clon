@@ -77,7 +77,7 @@ class EstateWebPaymentViewController: UIViewController, WKNavigationDelegate {
         IS_SHOWN = true
         GloVar.shared.FOREGROUND_VC = self
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         let url = URL(string: self.payment_url)!
         self.webView.load(URLRequest(url: url))
     }

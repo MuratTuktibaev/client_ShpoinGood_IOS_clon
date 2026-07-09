@@ -1221,7 +1221,7 @@ class EstateRentOutItemAnketaViewController: UIViewController, UITableViewDataSo
     @IBAction func saveButton_Click(_ sender: Any) {
         GloVar.shared.delay(saveButton.rippleDuration) {
             
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             if self.item_id == nil {
                 self.addNewRentOutItem()
@@ -1270,7 +1270,7 @@ class EstateRentOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func addNewRentOutItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         let estate = Estate()
         estate.setRentOutCreateOnServer(
             activity: self,
@@ -1351,7 +1351,7 @@ class EstateRentOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func editRentOutItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         let estate = Estate()
         estate.setRentOutEditOnServer(
             activity: self,
@@ -1459,7 +1459,7 @@ class EstateRentOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func refreshAnketa() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let estate = Estate()
         if self.item_id == nil {

@@ -55,7 +55,7 @@ class MapDeliveryViewController: UIViewController, CLLocationManagerDelegate, GM
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     

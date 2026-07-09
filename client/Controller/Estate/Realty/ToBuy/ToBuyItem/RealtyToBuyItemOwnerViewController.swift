@@ -436,7 +436,7 @@ class RealtyToBuyItemOwnerViewController: UIViewController, UITableViewDataSourc
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         

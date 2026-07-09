@@ -15,7 +15,7 @@ import FirebaseMessaging
 //import MBProgressHUD
 //import YandexMobileMetrica
 import FBSDKCoreKit
-import FBAudienceNetwork
+//import FBAudienceNetwork
 import AppTrackingTransparency
 
 let CHECK_TOKEN_ANSWER = APP_BUNDLE + "_CHECK_TOKEN_ANSWER"
@@ -162,13 +162,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
         }
 
         
-        // Facebook
-        if #available(iOS 14.0, *) {
-            FBAdSettings.setAdvertiserTrackingEnabled(true)
-        } else {
-            
-        }
-        
+        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
         // RTL
         UIView.appearance().semanticContentAttribute = .forceLeftToRight
 

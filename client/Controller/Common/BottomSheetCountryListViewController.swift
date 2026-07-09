@@ -56,7 +56,7 @@ class BottomSheetCountryListCell: UITableViewCell {
                             for i in 0...country_data.count - 1 {
                                 if self.field!["iso"] as! String == country_data[i]["iso"] as! String {
                                     
-                                    ProgressHUD.show()
+                                    ProgressHUD.animate()
                                     
                                     let current_country = self.field!
                                     

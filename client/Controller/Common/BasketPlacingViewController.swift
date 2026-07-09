@@ -895,9 +895,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
+
 
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     
@@ -1061,7 +1059,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 return
             }
             
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var params = [String: Any]()
             params["address"] = self.current_default_delivery_address!["address"]
@@ -1184,7 +1182,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
     }
     
     func refreshAddress() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let geo = Geo()
         self.current_delivery_address_list = geo.getDeliveryAddressList()

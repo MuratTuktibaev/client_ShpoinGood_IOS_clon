@@ -129,11 +129,11 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES" />
                         <subviews>
                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="logo1" translatesAutoresizingMaskIntoConstraints="NO" id="UeD-fH-pWR">
-                                <rect key="frame" x="20" y="416.66666666666669" width="390" height="99.000000000000057" />
+                                <rect key="frame" x="20" y="417" width="390" height="98"/>
                             </imageView>
                             <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="dY9-72-s5c" customClass="MKButton" customModule="RippleEffect">
-                                <rect key="frame" x="50" y="415.66666666666669" width="330" height="44" />
-                                <color key="backgroundColor" name="AppColorPurple" />
+                                <rect key="frame" x="50" y="415" width="330" height="44"/>
+                                <color key="backgroundColor" name="AppColorPurple"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="llq-75-Y5b" />
                                 </constraints>
@@ -5539,10 +5539,10 @@
                                             <autoresizingMask key="autoresizingMask" />
                                             <subviews>
                                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="pgh-bD-j5g" customClass="RoundedUIView" customModule="client" customModuleProvider="target">
-                                                    <rect key="frame" x="20" y="8" width="56" height="36" />
+                                                    <rect key="frame" x="20" y="8" width="56" height="40"/>
                                                     <subviews>
                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="0" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="alg-ox-LkA">
-                                                            <rect key="frame" x="10" y="9.6666666666666679" width="10" height="17" />
+                                                            <rect key="frame" x="10" y="11.666666666666668" width="10" height="17"/>
                                                             <constraints>
                                                                 <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="10" id="dwd-LT-lK0" />
                                                             </constraints>
@@ -5551,7 +5551,7 @@
                                                             <nil key="highlightedColor" />
                                                         </label>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_coin.png" translatesAutoresizingMaskIntoConstraints="NO" id="YFZ-rE-ukc">
-                                                            <rect key="frame" x="26" y="8" width="20" height="20" />
+                                                            <rect key="frame" x="26" y="10" width="20" height="20"/>
                                                             <constraints>
                                                                 <constraint firstAttribute="height" constant="20" id="UWJ-MR-sXE" />
                                                                 <constraint firstAttribute="width" constant="20" id="afE-pc-gcN" />
@@ -5574,21 +5574,21 @@
                                                     </userDefinedRuntimeAttributes>
                                                 </view>
                                                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="F4z-3F-T9E">
-                                                    <rect key="frame" x="370" y="0.0" width="60" height="52" />
+                                                    <rect key="frame" x="370" y="0.0" width="60" height="56"/>
                                                     <subviews>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_bell_unactive_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="Z2W-0h-hcr">
-                                                            <rect key="frame" x="17.666666666666686" y="13.666666666666664" width="25" height="25" />
+                                                            <rect key="frame" x="17.666666666666686" y="15.666666666666664" width="25" height="25"/>
                                                             <constraints>
                                                                 <constraint firstAttribute="height" constant="25" id="NQe-jy-Sa0" />
                                                                 <constraint firstAttribute="width" constant="25" id="WRC-M4-8iD" />
                                                             </constraints>
                                                         </imageView>
                                                         <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="5hK-cK-ZI1" customClass="MKButton" customModule="RippleEffect">
-                                                            <rect key="frame" x="0.0" y="0.0" width="60" height="52" />
-                                                            <color key="backgroundColor" name="AppClearColor" />
-                                                            <color key="tintColor" name="AppClearColor" />
-                                                            <state key="normal" title="" />
-                                                            <buttonConfiguration key="configuration" style="plain" title="" />
+                                                            <rect key="frame" x="0.0" y="0.0" width="60" height="56"/>
+                                                            <color key="backgroundColor" name="AppClearColor"/>
+                                                            <color key="tintColor" name="AppClearColor"/>
+                                                            <state key="normal" title=""/>
+                                                            <buttonConfiguration key="configuration" style="plain" title=""/>
                                                             <userDefinedRuntimeAttributes>
                                                                 <userDefinedRuntimeAttribute type="boolean" keyPath="maskEnabled" value="YES" />
                                                                 <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
@@ -8743,31 +8743,31 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="promo_code_cell" id="iOU-hB-oZF" customClass="BasketPagePromoCodeCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="682.33333587646484" width="430" height="52" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="682.33333587646484" width="430" height="132"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="iOU-hB-oZF" id="AVj-a9-e4P">
-                                                    <rect key="frame" x="0.0" y="0.0" width="430" height="52" />
-                                                    <autoresizingMask key="autoresizingMask" />
+                                                    <rect key="frame" x="0.0" y="0.0" width="430" height="132"/>
+                                                    <autoresizingMask key="autoresizingMask"/>
                                                     <subviews>
                                                         <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="hW5-0D-PLa">
-                                                            <rect key="frame" x="20" y="0.0" width="390" height="0.0" />
+                                                            <rect key="frame" x="20" y="0.0" width="390" height="50"/>
                                                             <subviews>
                                                                 <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_radio_unactive.png" translatesAutoresizingMaskIntoConstraints="NO" id="v4m-fH-104">
-                                                                    <rect key="frame" x="360" y="10" width="30" height="0.0" />
+                                                                    <rect key="frame" x="360" y="10" width="30" height="30"/>
                                                                     <constraints>
                                                                         <constraint firstAttribute="width" constant="30" id="FvK-P3-xb4" />
                                                                         <constraint firstAttribute="height" constant="30" id="OPb-jD-6CL" />
                                                                     </constraints>
                                                                 </imageView>
                                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="ckr-v1-KW6">
-                                                                    <rect key="frame" x="0.0" y="16.666666666666668" width="350" height="0.0" />
-                                                                    <fontDescription key="fontDescription" name="Rubik-Regular" family="Rubik" pointSize="14" />
-                                                                    <color key="textColor" name="AppColorTextDark" />
-                                                                    <nil key="highlightedColor" />
+                                                                    <rect key="frame" x="0.0" y="16.666666666666664" width="350" height="16.666666666666664"/>
+                                                                    <fontDescription key="fontDescription" name="Rubik-Regular" family="Rubik" pointSize="14"/>
+                                                                    <color key="textColor" name="AppColorTextDark"/>
+                                                                    <nil key="highlightedColor"/>
                                                                 </label>
                                                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vvz-VH-F4Q" customClass="MKButton" customModule="RippleEffect">
-                                                                    <rect key="frame" x="360" y="-15" width="30" height="30" />
-                                                                    <color key="backgroundColor" name="AppClearColor" />
+                                                                    <rect key="frame" x="360" y="10" width="30" height="30"/>
+                                                                    <color key="backgroundColor" name="AppClearColor"/>
                                                                     <constraints>
                                                                         <constraint firstAttribute="width" constant="30" id="1HY-21-PKT" />
                                                                         <constraint firstAttribute="height" constant="30" id="Qdl-bD-YOj" />
@@ -8807,27 +8807,27 @@
                                                             </constraints>
                                                         </view>
                                                         <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="40s-e2-E1g" customClass="RoundedUIView" customModule="client" customModuleProvider="target">
-                                                            <rect key="frame" x="20" y="10" width="390" height="16" />
+                                                            <rect key="frame" x="20" y="60" width="390" height="46"/>
                                                             <subviews>
                                                                 <imageView hidden="YES" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_check_green.png" translatesAutoresizingMaskIntoConstraints="NO" id="6Oo-0b-09X">
-                                                                    <rect key="frame" x="352" y="8" width="30" height="0.0" />
+                                                                    <rect key="frame" x="352" y="8" width="30" height="30"/>
                                                                     <constraints>
                                                                         <constraint firstAttribute="height" constant="30" id="QhX-al-ohg" />
                                                                         <constraint firstAttribute="width" constant="30" id="mxW-HF-gBL" />
                                                                     </constraints>
                                                                 </imageView>
                                                                 <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="rzJ-8M-3aO">
-                                                                    <rect key="frame" x="8" y="-1.3333333333333339" width="336" height="19" />
-                                                                    <fontDescription key="fontDescription" name="Rubik-Regular" family="Rubik" pointSize="16" />
-                                                                    <color key="textColor" name="AppColorTextDark" />
-                                                                    <nil key="highlightedColor" />
+                                                                    <rect key="frame" x="8" y="13.666666666666671" width="336" height="19"/>
+                                                                    <fontDescription key="fontDescription" name="Rubik-Regular" family="Rubik" pointSize="16"/>
+                                                                    <color key="textColor" name="AppColorTextDark"/>
+                                                                    <nil key="highlightedColor"/>
                                                                 </label>
                                                                 <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Ivy-bf-tA2" customClass="MKButton" customModule="RippleEffect">
-                                                                    <rect key="frame" x="0.0" y="0.0" width="390" height="16" />
-                                                                    <color key="backgroundColor" name="AppClearColor" />
-                                                                    <color key="tintColor" name="AppClearColor" />
-                                                                    <state key="normal" title="" />
-                                                                    <buttonConfiguration key="configuration" style="plain" title="" />
+                                                                    <rect key="frame" x="0.0" y="0.0" width="390" height="46"/>
+                                                                    <color key="backgroundColor" name="AppClearColor"/>
+                                                                    <color key="tintColor" name="AppClearColor"/>
+                                                                    <state key="normal" title=""/>
+                                                                    <buttonConfiguration key="configuration" style="plain" title=""/>
                                                                     <userDefinedRuntimeAttributes>
                                                                         <userDefinedRuntimeAttribute type="boolean" keyPath="maskEnabled" value="YES" />
                                                                         <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
@@ -8895,8 +8895,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="offer_event_gift_cell" id="r5M-J4-Khw" customClass="BasketPageOfferEventGiftCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="734.33333587646484" width="430" height="139" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="814.33333587646484" width="430" height="139"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="r5M-J4-Khw" id="EWN-vN-6yE">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="139" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9051,8 +9051,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="offer_event_variant_gift_cell" id="wRl-ju-I5g" customClass="BasketPageOfferEventVariantGiftCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="873.33333587646484" width="430" height="52" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="953.33333587646484" width="430" height="52"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="wRl-ju-I5g" id="rRS-ns-0CV">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="52" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9150,8 +9150,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="offer_event_variant_cell" id="ikq-Lp-pCU" customClass="BasketPageOfferEventVariantCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="925.33333587646484" width="430" height="52" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1005.3333358764648" width="430" height="52"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="ikq-Lp-pCU" id="IEf-nG-zp9">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="52" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9342,8 +9342,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="offer_product_cell" id="lkK-8P-CdO" customClass="BasketPageOfferProductCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="977.33333587646484" width="430" height="52" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1057.3333358764648" width="430" height="52"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="lkK-8P-CdO" id="ALJ-1X-fw5">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="52" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9686,8 +9686,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="offer_service_cell" id="SFb-XH-KGY" customClass="BasketPageOfferServiceCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="1029.3333358764648" width="430" height="44" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1109.3333358764648" width="430" height="44"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="SFb-XH-KGY" id="1iL-vF-NMX">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="44" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9885,8 +9885,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="itogo_cell" id="zd2-Vp-WOX" customClass="BasketPageItogoCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="1073.3333358764648" width="430" height="44" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1153.3333358764648" width="430" height="44"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="zd2-Vp-WOX" id="jsF-Me-DRI">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="44" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -9945,8 +9945,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="two_text_cell" id="Dkw-RG-bRN" customClass="BasketPageTwoTextCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="1117.3333358764648" width="430" height="44" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1197.3333358764648" width="430" height="44"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="Dkw-RG-bRN" id="7K1-2r-31g">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="44" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -10006,8 +10006,8 @@
                                                 </connections>
                                             </tableViewCell>
                                             <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" selectionStyle="blue" hidesAccessoryWhenEditing="NO" indentationLevel="1" indentationWidth="0.0" reuseIdentifier="point_name_cell" id="P5g-pS-0rz" customClass="BasketPagePointNameCell" customModule="client" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="1161.3333358764648" width="430" height="44" />
-                                                <autoresizingMask key="autoresizingMask" />
+                                                <rect key="frame" x="0.0" y="1241.3333358764648" width="430" height="44"/>
+                                                <autoresizingMask key="autoresizingMask"/>
                                                 <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="P5g-pS-0rz" id="Zi9-wv-qp2">
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="44" />
                                                     <autoresizingMask key="autoresizingMask" />
@@ -40301,10 +40301,10 @@
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="50" />
                                                     <subviews>
                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="KRt-9Z-Ii1">
-                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="18.999999999999993" />
-                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16" />
-                                                            <color key="textColor" name="AppColorTextDark" />
-                                                            <nil key="highlightedColor" />
+                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="19"/>
+                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                                            <color key="textColor" name="AppColorTextDark"/>
+                                                            <nil key="highlightedColor"/>
                                                         </label>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_arrow_go_right_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="h6t-z8-fY5">
                                                             <rect key="frame" x="390" y="15" width="20" height="20" />
@@ -50390,10 +50390,10 @@
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="50" />
                                                     <subviews>
                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DWe-3e-pCv">
-                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="18.999999999999993" />
-                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16" />
-                                                            <color key="textColor" name="AppColorTextDark" />
-                                                            <nil key="highlightedColor" />
+                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="19"/>
+                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                                            <color key="textColor" name="AppColorTextDark"/>
+                                                            <nil key="highlightedColor"/>
                                                         </label>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_arrow_go_right_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="NXM-fC-tVx">
                                                             <rect key="frame" x="390" y="15" width="20" height="20" />
@@ -58928,10 +58928,10 @@
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="50" />
                                                     <subviews>
                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="weg-g6-XyP">
-                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="18.999999999999993" />
-                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16" />
-                                                            <color key="textColor" name="AppColorTextDark" />
-                                                            <nil key="highlightedColor" />
+                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="19"/>
+                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                                            <color key="textColor" name="AppColorTextDark"/>
+                                                            <nil key="highlightedColor"/>
                                                         </label>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_arrow_go_right_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="DB2-4f-EAO">
                                                             <rect key="frame" x="390" y="15" width="20" height="20" />
@@ -72157,10 +72157,10 @@
                                                     <rect key="frame" x="0.0" y="0.0" width="430" height="50" />
                                                     <subviews>
                                                         <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Label" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="bJV-Tt-qXX">
-                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="18.999999999999993" />
-                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16" />
-                                                            <color key="textColor" name="AppColorTextDark" />
-                                                            <nil key="highlightedColor" />
+                                                            <rect key="frame" x="20" y="15.666666666666664" width="350" height="19"/>
+                                                            <fontDescription key="fontDescription" name="Rubik-Medium" family="Rubik" pointSize="16"/>
+                                                            <color key="textColor" name="AppColorTextDark"/>
+                                                            <nil key="highlightedColor"/>
                                                         </label>
                                                         <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="icon_arrow_go_right_black.png" translatesAutoresizingMaskIntoConstraints="NO" id="WQo-wO-le5">
                                                             <rect key="frame" x="390" y="15" width="20" height="20" />
@@ -76159,7 +76159,7 @@
         <image name="icon_catalog_button_unactive.png" width="80" height="80" />
         <image name="icon_check_disable" width="96" height="96" />
         <image name="icon_check_green.png" width="24" height="24" />
-        <image name="icon_checked_purple" width="57" height="41" />
+        <image name="icon_checked_purple" width="30" height="22" />
         <image name="icon_checked_purple.png" width="15" height="11" />
         <image name="icon_checked_reasons" width="24" height="24" />
         <image name="icon_clock_black.png" width="24" height="24" />
@@ -76211,7 +76211,7 @@
         <image name="image_no_point_estate.png" width="335" height="168" />
         <image name="image_referral_coins.png" width="451" height="468" />
         <image name="image_referral_page.png" width="258" height="263.25" />
-        <image name="logo1" width="307" height="99" />
+        <image name="logo1" width="335" height="98" />
         <image name="map_gradient_bottom.png" width="375" height="24" />
         <image name="marker.png" width="48" height="48" />
         <image name="more_icon_edit" width="24" height="24" />
@@ -76256,7 +76256,7 @@
             <color red="0.79607843137254897" green="0.79607843137254897" blue="0.79607843137254897" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
         <namedColor name="AppColorPurple">
-            <color red="1" green="0.50196078431372548" blue="0.082352941176470587" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
+        <color red="1" green="0.50196078431372548" blue="0.082352941176470587" alpha="1" colorSpace="custom" customColorSpace="sRGB" />
         </namedColor>
         <namedColor name="AppColorPurpleLight">
             <color red="0.89411764705882357" green="0.792156862745098" blue="0.94117647058823528" alpha="1" colorSpace="custom" customColorSpace="sRGB" />

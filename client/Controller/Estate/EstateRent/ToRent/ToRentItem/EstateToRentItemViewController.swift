@@ -992,7 +992,7 @@ class EstateToRentItemViewController: UIViewController, UITableViewDataSource, U
     }
     
     func refreshItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let estate = Estate()
         estate.getToRentItemFromServer(

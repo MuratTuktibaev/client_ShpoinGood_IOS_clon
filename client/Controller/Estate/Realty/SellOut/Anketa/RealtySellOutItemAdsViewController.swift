@@ -538,7 +538,7 @@ class RealtySellOutItemAdsArchiveButtonCell: UITableViewCell {
                     handler: { _ in
                         alert.dismiss(animated: true)
                         
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Realty()
                         estate.sendSellOutItemToArchiveOnServer(
                             activity: self.vc!,
@@ -614,7 +614,7 @@ class RealtySellOutItemAdsPublishButtonCell: UITableViewCell {
                     handler: { _ in
                         alert.dismiss(animated: true)
                         
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Realty()
                         estate.sendSellOutItemToActiveOnServer(
                             activity: self.vc!,
@@ -832,7 +832,7 @@ class RealtySellOutItemAdsViewController: UIViewController, UITableViewDataSourc
     }
     
     func refreshItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         self.LIST = Array<[String: Any]>()
         

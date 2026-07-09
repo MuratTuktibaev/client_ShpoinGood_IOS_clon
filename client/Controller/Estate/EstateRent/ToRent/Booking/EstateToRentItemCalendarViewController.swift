@@ -765,7 +765,7 @@ class EstateToRentItemCalendarViewController: UIViewController, UITableViewDataS
     }
     
     func freeEditDates() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         self.edit_dates = Array<String>()
         self.click_day_count = 0
         self.edit_mode = ""
@@ -841,7 +841,7 @@ class EstateToRentItemCalendarViewController: UIViewController, UITableViewDataS
     }
     
     func addEditDates(day_block: [String: Any]) {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let language = Language()
         let locale = Locale(identifier: language.getCurrentLanguage(default_language: DEFAULT_LOCALE))
@@ -884,7 +884,7 @@ class EstateToRentItemCalendarViewController: UIViewController, UITableViewDataS
     
     @IBOutlet weak var monthCountOkButton: UIButton!
     @IBAction func monthCountOkButton_Click(_ sender: Any) {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         self.monthCountContainer.isHidden = true
         self.view.endEditing(true)
         
@@ -1109,7 +1109,7 @@ class EstateToRentItemCalendarViewController: UIViewController, UITableViewDataS
         }
         self.can_refresh = false
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let now = Date()
         

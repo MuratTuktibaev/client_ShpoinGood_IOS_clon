@@ -402,7 +402,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     }
 
     func refreshPage() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         // Текущие выбранный адрес доставки
         let geo = Geo()

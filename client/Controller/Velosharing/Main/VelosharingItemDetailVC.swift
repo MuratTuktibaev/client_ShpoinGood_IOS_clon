@@ -51,7 +51,7 @@ class VelosharingItemDetailVC: UIViewController {
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleSelectMap))
         stockContainer.addGestureRecognizer(tapGesture)
         rentButton.addAction { [weak self] in
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             guard let self = self else { return }
             let profile = Profile()

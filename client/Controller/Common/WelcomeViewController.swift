@@ -46,9 +46,6 @@ class WelcomeViewControllerOLD: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
-        
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
         
         // Скрываем клавиатуру при нажатии на любое место
@@ -306,7 +303,7 @@ class WelcomeViewControllerOLD: UIViewController {
                             title: setLocale(name: "POINTS_BUTTON"),
                             style: .default,
                             handler: { _ in
-                                ProgressHUD.show()
+                                ProgressHUD.animate()
                                 
                                 DispatchQueue.main.async(execute: {
                                     //if CLLocationManager.locationServicesEnabled() {
@@ -333,7 +330,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.show()
+                                                ProgressHUD.animate()
                                                 
                                                 
                                                 let alert = UIAlertController(
@@ -437,7 +434,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.show()
+                                                ProgressHUD.animate()
                                                 
                                                 DispatchQueue.main.async(execute: {
                                                     let vc = self.storyboard?.instantiateViewController(withIdentifier: "MapAddressVC") as! MapAddressViewControllerOLD
@@ -538,7 +535,7 @@ class WelcomeViewControllerOLD: UIViewController {
                             title: setLocale(name: "POINTS_BUTTON"),
                             style: .default,
                             handler: { _ in
-                                ProgressHUD.show()
+                                ProgressHUD.animate()
                                 
                                 DispatchQueue.main.async(execute: {
                                     //if CLLocationManager.locationServicesEnabled() {
@@ -565,7 +562,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.show()
+                                                ProgressHUD.animate()
                                                 
                                                 
                                                 let alert = UIAlertController(
@@ -669,7 +666,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.show()
+                                                ProgressHUD.animate()
                                                 
                                                 DispatchQueue.main.async(execute: {
                                                     let vc = self.storyboard?.instantiateViewController(withIdentifier: "MapAddressVC") as! MapAddressViewControllerOLD
@@ -778,7 +775,7 @@ class WelcomeViewControllerOLD: UIViewController {
     // СПИСОК (НАЧАЛО)
     // ******************************************
     func reloadWelcome() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let country = Country()
         self.current_country = country.getCurrentCountry()

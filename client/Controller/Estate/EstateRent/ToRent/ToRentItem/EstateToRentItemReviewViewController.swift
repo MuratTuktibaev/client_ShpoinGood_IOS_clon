@@ -274,7 +274,7 @@ class EstateToRentItemReviewViewController: UIViewController, UITableViewDataSou
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         

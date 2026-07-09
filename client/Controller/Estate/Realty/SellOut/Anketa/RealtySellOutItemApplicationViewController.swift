@@ -263,7 +263,7 @@ class RealtySellOutItemApplicationCancelBookingButtonCell: UITableViewCell {
                             smallVC.orderId = self.field!["id"] as! Int
                             self.vc!.present(smallVC, animated: true, completion: nil)
 //                            let id = self.field!["id"] as! Int
-//                            ProgressHUD.show()
+//                            ProgressHUD.animate()
 //                            let estate = Realty()
 //                            estate.sendSellOutItemToPayRequestApplicationOnServer(
 //                                activity: self.vc!,
@@ -309,7 +309,7 @@ class RealtySellOutItemApplicationCancelBookingButtonCell: UITableViewCell {
                             alert.dismiss(animated: true)
                             
                             let id = self.field!["id"] as! Int
-                            ProgressHUD.show()
+                            ProgressHUD.animate()
                             let estate = Realty()
                             estate.sendSellOutItemToConfirmApplicationOnServer(
                                 activity: self.vc!,
@@ -362,7 +362,7 @@ class RealtySellOutItemApplicationCancelBookingButtonCell: UITableViewCell {
 //                            alert.dismiss(animated: true)
                             
                             let id = self.field!["id"] as! Int
-                            ProgressHUD.show()
+                            ProgressHUD.animate()
                             let estate = Realty()
                             estate.sendSellOutItemToCancelPaymentApplicationOnServer(
                                 activity: self.vc!,
@@ -408,7 +408,7 @@ class RealtySellOutItemApplicationCancelBookingButtonCell: UITableViewCell {
                             alert.dismiss(animated: true)
                             
                             let id = self.field!["id"] as! Int
-                            ProgressHUD.show()
+                            ProgressHUD.animate()
                             let estate = Realty()
                             estate.sendSellOutItemToFinishApplicationOnServer(
                                 activity: self.vc!,

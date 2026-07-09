@@ -436,7 +436,7 @@ class EstateToRentItemOwnerViewController: UIViewController, UITableViewDataSour
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         

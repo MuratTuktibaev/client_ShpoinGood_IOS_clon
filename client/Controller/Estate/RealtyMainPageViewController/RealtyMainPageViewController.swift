@@ -41,9 +41,6 @@ class RealtyMainPageViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
-        
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
         
         // Скрываем клавиатуру при нажатии на любое место
@@ -272,7 +269,7 @@ class RealtyMainPageViewController: UIViewController {
         self.LIST.append(realty_select_kind_cell)
         
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         let realty = Realty()
         
         realty.getMainFromServer(activity: self,

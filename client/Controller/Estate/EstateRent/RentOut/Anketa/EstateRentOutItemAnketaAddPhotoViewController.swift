@@ -432,7 +432,7 @@ class EstateRentOutItemAnketaAddPhotoViewController:  UIViewController, UITableV
     }
     
     func refreshImageList() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         self.LIST = Array<[String: Any]>()
         

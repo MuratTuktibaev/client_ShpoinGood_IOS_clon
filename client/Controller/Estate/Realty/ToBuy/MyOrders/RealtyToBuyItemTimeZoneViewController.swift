@@ -287,7 +287,7 @@ class RealtyToBuyItemTimeZoneViewController: UIViewController, UITableViewDataSo
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         

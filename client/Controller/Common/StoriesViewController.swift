@@ -42,7 +42,7 @@ class StoriesViewController: UIViewController, WKNavigationDelegate, WKScriptMes
         // Устанавливаем надписи элементов
         self.setCurrentText()
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let config = WKWebViewConfiguration()
         config.userContentController = WKUserContentController()

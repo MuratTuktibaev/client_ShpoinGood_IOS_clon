@@ -21,15 +21,26 @@ class BasketPageBonusCell: UITableViewCell {
     @IBOutlet weak var bonusSelectButton: MKButton!
     @IBAction func bonusSelectButtom_Click(_ sender: Any) {
         GloVar.shared.delay(bonusSelectButton.rippleDuration) {
+            // Отключаем промокод при выборе бонусов
             self.vc!.current_order!["promo_selected"] = false
             self.vc!.current_order!["promo_code"] = ""
             self.vc!.current_order!["promotion_id"] = ""
             self.vc!.current_order!["discount"] = 0.0
-            self.vc!.current_order!["bonus_selected"] = true
+            
+            let was_selected = self.vc!.current_order!["bonus_selected"] as! Bool
+            self.vc!.current_order!["bonus_selected"] = !was_selected
+            
+            // Если включаем бонусы, устанавливаем максимальное значение
+            if !was_selected {
+                self.vc!.bonuses = self.vc!.bonus_current
+                self.vc!.current_order!["bonus"] = self.vc!.bonus_current
+            } else {
+                self.vc!.bonuses = 0.0
+                self.vc!.current_order!["bonus"] = 0.0
+            }
             
             DispatchQueue.main.async(execute: {
                 self.vc!.table_view.reloadData()
-                self.layoutIfNeeded()
             })
         }
     }
@@ -105,7 +116,7 @@ class BasketPageBonusCell: UITableViewCell {
                 // self.vc!.current_order!["promo_code"] = ""
                 // self.vc!.current_order!["promotion_id"] = ""
                 // self.vc!.current_order!["discount"] = 0.0
-                self.vc!.current_order!["bonus_selected"] = true
+//                self.vc!.current_order!["bonus_selected"] = true
 //                self.bottomConstraint?.isActive = false
                 
             }
@@ -114,12 +125,12 @@ class BasketPageBonusCell: UITableViewCell {
                 self.bonusRadioImage.image = UIImage(named: "icon_radio_active.png")
                 self.bonusContentView.isHidden = false
 //                self.bottomConstraint?.isActive = false
-//                self.bonusContentViewHeight.constant = 96.67
+                self.bonusContentViewHeight.constant = 96.67
             } else {
                 self.bonusRadioImage.image = UIImage(named: "icon_radio_unactive.png")
                 self.bonusContentView.isHidden = true
 //                self.bottomConstraint?.isActive = true
-//                self.bonusContentViewHeight.constant = 0
+                self.bonusContentViewHeight.constant = 0
             }
             
             self.bonusFieldHeaderLabel.text = setLocale(name: "WRITE_OFF")
@@ -129,6 +140,7 @@ class BasketPageBonusCell: UITableViewCell {
             
             let paddingLeftView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: self.bonusField.frame.height))
             let paddingRightView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 40, height: self.bonusField.frame.height))
+            
             self.bonusField.leftView = paddingLeftView
             self.bonusField.leftViewMode = .always
             self.bonusField.rightView = paddingRightView
@@ -137,15 +149,23 @@ class BasketPageBonusCell: UITableViewCell {
             self.bonusField.layer.borderWidth = 1
             if self.vc!.bonuses > self.vc!.bonus_current {
                 self.bonusField.layer.borderColor = COLOR_APP_RED.cgColor
+                self.bonusField.textColor = COLOR_APP_RED
             } else {
                 self.bonusField.layer.borderColor = COLOR_APP_BACK.cgColor
+                self.bonusField.textColor = COLOR_APP_BLACK
             }
             self.bonusField.layer.masksToBounds = true
             self.bonusField.clipsToBounds = true
             
-            self.bonusFieldDescLabel.text = setLocale(name: "CAN_USE_BONUSES_DESC")
-            self.layoutIfNeeded()
-            self.vc!.table_view.layoutIfNeeded()
+            self.bonusFieldDescLabel.text = setLocale(name: "CAN_USE_BONUSES_DESC_NEW").replacingOccurrences(of: "{number}", with: String(Int(self.vc!.bonus_current)))
+            
+            self.contentView.setNeedsLayout()
+            self.contentView.layoutIfNeeded()
+            // Обновление высоты ячейки в таблице
+            UIView.performWithoutAnimation {
+                self.vc?.table_view.beginUpdates()
+                self.vc?.table_view.endUpdates()
+            }
         })
     }
     
@@ -205,17 +225,17 @@ class BasketPagePromoCodeCell: UITableViewCell {
     @IBOutlet weak var bottomConstraint: NSLayoutConstraint?
     @IBAction func promoSelectButtom_Click(_ sender: Any) {
         GloVar.shared.delay(promoSelectButton.rippleDuration) {
-            self.vc!.current_order!["promo_selected"] = true
+            self.vc!.current_order!["promo_selected"] = !((self.vc!.current_order?["promo_selected"] as? Bool) ?? false)
             self.vc!.current_order!["promo_code"] = ""
             self.vc!.current_order!["promotion_id"] = ""
             self.vc!.current_order!["discount"] = 0.0
+            // Отключаем бонусы при выборе промокода
             self.vc!.current_order!["bonus_selected"] = false
             self.vc!.bonuses = 0.0
             self.vc!.current_order!["bonus"] = self.vc!.bonuses
             
             DispatchQueue.main.async(execute: {
                 self.vc!.table_view.reloadData()
-                self.layoutIfNeeded()
             })
         }
     }
@@ -247,13 +267,13 @@ class BasketPagePromoCodeCell: UITableViewCell {
             if self.vc!.current_order!["promo_selected"] as! Bool {
                 self.promoRadioImage.image = UIImage(named: "icon_radio_active.png")
                 self.promoField.isHidden = false
-//                self.bottomConstraint?.isActive = false
-//                self.promoFieldHeight.constant = 46
+                self.bottomConstraint?.isActive = false
+                self.promoFieldHeight.constant = 46
             } else {
                 self.promoRadioImage.image = UIImage(named: "icon_radio_unactive.png")
                 self.promoField.isHidden = true
-//                self.bottomConstraint?.isActive = true
-//                self.promoFieldHeight.constant = 0
+                self.bottomConstraint?.isActive = true
+                self.promoFieldHeight.constant = 0
             }
             
             let promotions = self.vc!.current_order!["promotions"] as! Array<[String: Any]>
@@ -268,9 +288,13 @@ class BasketPagePromoCodeCell: UITableViewCell {
 //                self.promoRadioImage.isHidden = false
 //                self.promoSelectButton.isHidden = false
             }
-            
-            self.layoutIfNeeded()
-            self.vc!.table_view.layoutIfNeeded()
+            self.contentView.setNeedsLayout()
+            self.contentView.layoutIfNeeded()
+            // Обновление высоты ячейки в таблице
+            UIView.performWithoutAnimation {
+                self.vc?.table_view.beginUpdates()
+                self.vc?.table_view.endUpdates()
+            }
         })
     }
     
@@ -295,14 +319,34 @@ class BasketPageTwoTextCell: UITableViewCell {
             self.headerLabel.text = self.field!["label"] as? String
             switch self.field!["label"] as? String {
             case setLocale(name: "DISCOUNT"):
-                self.valueLabel.text = String(format: "%.0f", self.vc!.current_order!["discount"] as! Double) + symbol
+                self.valueLabel.text = String(format: "%g", self.vc!.current_order!["discount"] as! Double) + symbol
                 break
             case setLocale(name: "DELIVERY"):
                 if self.vc!.current_order!["delivery_cost"] as! Double == 0 {
                     self.valueLabel.text = setLocale(name: "FREE")
                 } else {
-                    self.valueLabel.text = String(format: "%.0f", self.vc!.current_order!["delivery_cost"] as! Double) + symbol
+                    self.valueLabel.text = String(format: "%g", self.vc!.current_order!["delivery_cost"] as! Double) + symbol
                 }
+                break
+            case setLocale(name: "SERVICE_COST"):
+                if self.vc!.current_order!["service_cost"] as! Double == 0 {
+                    self.valueLabel.text = setLocale(name: "FREE")
+                } else {
+                    self.valueLabel.text = String(format: "%g", self.vc!.current_order!["service_cost"] as! Double) + symbol
+                }
+                break
+            // Доставка/Самовывоз метод
+            case setLocale(name: "DELIVERY_TYPE"):
+                let method = self.vc!.current_order?["method"] as? String ?? "delivery"
+                self.valueLabel.text = method == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
+                break
+            // Адрес самовывоза
+            case setLocale(name: "GET_HERE"):
+                let city = (self.vc!.current_order?["city"] as? [String: Any])?["name"] as? String ?? ""
+                let region = self.vc!.current_order?["region"] as? String ?? ""
+                let street = self.vc!.current_order?["street"] as? String ?? ""
+                let house  = self.vc!.current_order?["house"]  as? String ?? ""
+                self.valueLabel.text = [city, region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
                 break
             default:
                 break
@@ -496,7 +540,7 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var order_index = -1
             var offer_index = -1
@@ -565,7 +609,7 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var order_index = -1
             
@@ -690,6 +734,200 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
     weak var vc: BasketPageViewController?
 }
 
+class BasketPageSwitchCulteryCell: UITableViewCell, UIViewControllerTransitioningDelegate {
+   
+    private weak var titleLabel: UILabel!
+    private weak var switchButton: UISwitch!
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .appColorWhite
+        makeTitleLabel()
+        makeSwichButton()
+        
+        switchButton.addTarget(self, action: #selector(switcherHandler), for: .valueChanged)
+    }
+    
+    @objc func switcherHandler() {
+        self.vc?.need_cultery = self.switchButton.isOn
+        if !self.switchButton.isOn {
+            self.vc?.current_order!["cultery_count"] = nil
+        }
+        self.vc?.refreshBasket()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: BasketPageViewController) {
+        self.field = field
+        self.index = index
+        self.vc = vc
+        self.switchButton.isOn = vc.need_cultery
+    }
+     
+    func makeTitleLabel() {
+        let titleLabel = UILabel()
+        titleLabel.font = UIFont.init(name: "Rubik-Regular", size: 16)
+        titleLabel.textColor = UIColor.appColorTextDark
+        titleLabel.text = setLocale(name: "CUTLERY")
+        titleLabel.textAlignment = .left
+        
+        contentView.addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.top.bottom.equalToSuperview().inset(16)
+            make.leading.equalToSuperview().inset(20)
+            make.trailing.equalToSuperview().inset(130)
+        }
+        
+        self.titleLabel = titleLabel
+    }
+    
+    private func makeSwichButton() {
+        let switchButton = UISwitch()
+        switchButton.isOn = false
+        switchButton.onTintColor = UIColor.appColorPurple
+        
+        contentView.addSubview(switchButton)
+        switchButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(20)
+            make.centerY.equalTo(titleLabel.snp.centerY)
+        }
+        
+        self.switchButton = switchButton
+    }
+    
+    var index: Int = -1
+    var field: [String: Any]?
+    weak var vc: BasketPageViewController?
+}
+
+
+class BasketPageCulteryCell: UITableViewCell, UIViewControllerTransitioningDelegate {
+    private weak var titleLabel: UILabel!
+    private weak var basketContainerView: UIView!
+    private weak var minusButton: UIButton!
+    private weak var countLabel: UILabel!
+    private weak var plusButton: UIButton!
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .appColorWhite
+        makeRightButtons()
+        makeTitleLabel()
+        
+        minusButton.addAction { [weak self] in guard let self = self else { return }
+            if let vc = vc {
+                if vc.cultery_count > 1 {
+                    vc.cultery_count -= 1
+                } else {
+                    vc.cultery_count = 1
+                }
+                countLabel.text = String(vc.cultery_count)
+                vc.current_order!["cultery_count"] = String(vc.cultery_count)
+            }
+            
+        }
+        
+        plusButton.addAction { [weak self] in guard let self = self else { return }
+            if let vc = vc {
+                vc.cultery_count += 1
+                countLabel.text = String(vc.cultery_count)
+                vc.current_order!["cultery_count"] = String(vc.cultery_count)
+            }
+        }
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: BasketPageViewController) {
+        self.countLabel.text = String(vc.cultery_count)
+        
+        self.field = field
+        self.index = index
+        self.vc = vc
+    }
+     
+   
+    private func makeRightButtons() {
+        let basketContainerView = UIView()
+        basketContainerView.backgroundColor = .clear
+        
+        contentView.addSubview(basketContainerView)
+        basketContainerView.snp.makeConstraints {
+            $0.top.equalToSuperview()
+            $0.bottom.equalToSuperview().offset(-16)
+            $0.trailing.equalToSuperview().offset(-20)
+            $0.height.equalTo(28)
+            $0.width.greaterThanOrEqualTo(98)
+        }
+        
+        let minusButton = UIButton(type: .system)
+        minusButton.backgroundColor = .appColorWhite
+        minusButton.setImage(UIImage(resource: .basketMinusIcon).withRenderingMode(.alwaysOriginal), for: .normal)
+        
+        basketContainerView.addSubview(minusButton)
+        minusButton.snp.makeConstraints {
+            $0.leading.top.bottom.equalToSuperview()
+            $0.size.equalTo(28)
+        }
+        
+        let countLabel = UILabel()
+        countLabel.font = UIFont.init(name: "Rubik-Regular", size: 16)
+        countLabel.textColor = UIColor.appColorTextDark
+        countLabel.text = "1"
+        countLabel.textAlignment = .center
+        countLabel.numberOfLines = 1
+        
+        basketContainerView.addSubview(countLabel)
+        countLabel.snp.makeConstraints { make in
+            make.centerY.equalToSuperview()
+            make.leading.equalTo(minusButton.snp.trailing).offset(5)
+        }
+        
+        let plusButton = UIButton(type: .system)
+        plusButton.backgroundColor = .appColorWhite
+        plusButton.setImage(UIImage(resource: .basketPlusIcon).withRenderingMode(.alwaysOriginal), for: .normal)
+        
+        basketContainerView.addSubview(plusButton)
+        plusButton.snp.makeConstraints {
+            $0.trailing.top.bottom.equalToSuperview()
+            $0.leading.equalTo(countLabel.snp.trailing).offset(5)
+            $0.size.equalTo(28)
+        }
+        
+        self.basketContainerView = basketContainerView
+        self.minusButton = minusButton
+        self.countLabel = countLabel
+        self.plusButton = plusButton
+    }
+    
+    func makeTitleLabel() {
+        let titleLabel = UILabel()
+        titleLabel.font = UIFont.init(name: "Rubik-Regular", size: 14)
+        titleLabel.textColor = UIColor.appColorTextDark
+        titleLabel.text = setLocale(name: "QUANTITY")
+        titleLabel.textAlignment = .left
+        
+        contentView.addSubview(titleLabel)
+        titleLabel.snp.makeConstraints { make in
+            make.centerY.equalTo(basketContainerView.snp.centerY)
+            make.leading.equalToSuperview().inset(20)
+            make.trailing.lessThanOrEqualTo(basketContainerView.snp.leading)
+        }
+        
+        self.titleLabel = titleLabel
+    }
+    
+    var index: Int = -1
+    var field: [String: Any]?
+    weak var vc: BasketPageViewController?
+  
+}
+
+
 class BasketPageOfferProductGiftCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
@@ -790,7 +1028,7 @@ class BasketPageOfferServiceCell: UITableViewCell {
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var order_index = -1
             var offer_index = -1
@@ -860,7 +1098,7 @@ class BasketPageOfferServiceCell: UITableViewCell {
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var order_index = -1
             
@@ -1090,7 +1328,7 @@ class BasketPageOfferEventVariantCell: UITableViewCell {
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             var order_index = -1
             var offer_index = -1
@@ -1155,7 +1393,7 @@ class BasketPageOfferEventVariantCell: UITableViewCell {
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             if self.vc!.basket_order_list!.count > 0 {
                 for i in 0...self.vc!.basket_order_list!.count - 1 {
@@ -1330,6 +1568,111 @@ class BasketPageOfferEventVariantGiftCell: UITableViewCell {
 }
 
 // ****************************************
+class BasketPagePickupAddressCell: UITableViewCell {
+    
+    private weak var headerLabel: UILabel?
+    private weak var addressLabel: UILabel?
+    private weak var copyButton: UIButton?
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .appColorWhite
+        selectionStyle = .none
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func setupUI() {
+        let header = UILabel()
+        header.font = UIFont(name: "Rubik-Regular", size: 14)
+        header.textColor = UIColor.appColorTextMiddle
+        header.text = setLocale(name: "ADDRESS")
+        header.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(header)
+        
+        let address = UILabel()
+        address.font = UIFont(name: "Rubik-Regular", size: 16)
+        address.textColor = UIColor.appColorTextDark
+        address.numberOfLines = 0
+        address.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(address)
+        
+        let copy = UIButton(type: .system)
+        copy.setImage(UIImage(named: "copy_icon")?.withTintColor(.appColorTextDark, renderingMode: .alwaysOriginal), for: .normal)
+        copy.translatesAutoresizingMaskIntoConstraints = false
+        copy.addTarget(self, action: #selector(copyAddress), for: .touchUpInside)
+        contentView.addSubview(copy)
+        
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            header.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            header.trailingAnchor.constraint(equalTo: copy.leadingAnchor, constant: -8),
+            
+            address.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 2),
+            address.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            address.trailingAnchor.constraint(equalTo: copy.leadingAnchor, constant: -8),
+            address.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
+            
+            copy.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            copy.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            copy.widthAnchor.constraint(equalToConstant: 28),
+            copy.heightAnchor.constraint(equalToConstant: 28)
+        ])
+        
+        self.headerLabel = header
+        self.addressLabel = address
+        self.copyButton = copy
+    }
+    
+    @objc private func copyAddress() {
+        guard let address = addressLabel?.text, !address.isEmpty else { return }
+        
+        // Копируем адрес с координатами (как на Android)
+        var fullAddress = address
+        if let vc = vc,
+           let lat = vc.current_order?["lat"],
+           let lng = vc.current_order?["lng"],
+           !(lat is NSNull), !(lng is NSNull) {
+            fullAddress += ", (\(lat), \(lng))"
+        }
+        
+        UIPasteboard.general.string = fullAddress
+        
+        // Показываем кратковременный фидбэк как toast (не меняем иконку)
+        self.vc?.showToast(text: "Адрес скопирован")
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: BasketPageViewController) {
+        self.field = field
+        self.index = index
+        self.vc = vc
+        
+        let city: String
+        if let cityDict = self.vc!.current_order?["city"] as? [String: Any] {
+            city = cityDict["name"] as? String ?? ""
+        } else {
+            city = self.vc!.current_order?["city"] as? String ?? ""
+        }
+        let region = self.vc!.current_order?["region"] as? String ?? ""
+        let street = self.vc!.current_order?["street"] as? String ?? ""
+        let house  = self.vc!.current_order?["house"]  as? String ?? ""
+        var addressString = [city, region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+        if addressString.isEmpty {
+            addressString = self.vc!.current_order?["address"] as? String ?? ""
+        }
+        self.addressLabel?.text = addressString
+        self.contentView.setNeedsLayout()
+        self.contentView.layoutIfNeeded()
+    }
+    
+    var index: Int = -1
+    var field: [String: Any]?
+    weak var vc: BasketPageViewController?
+}
+
 
 class BasketPageViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UIScrollViewDelegate {
     
@@ -1366,6 +1709,8 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
     var bonus_current = 0.0
     var bonuses = 0.0
     var cashback = 0.0
+    var need_cultery: Bool = false
+    var cultery_count = 1
     
     var refresh_after_text = false
     
@@ -1374,10 +1719,14 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
-        
+        view.backgroundColor = .appColorWhite
+        table_view.backgroundColor = .appColorWhite
+        table_view.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 110, right: 0)
+        table_view.contentOffset = CGPoint(x: 0, y: 0)
+        if #available(iOS 15.0, *) {
+            table_view.sectionHeaderTopPadding = 0
+        }
+         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
         
         // Скрываем клавиатуру при нажатии на любое место
@@ -1387,6 +1736,9 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
         self.registerBroadcast()
         
         self.table_view.register(RecommendationsCell.self, forCellReuseIdentifier: "recommendations_cell")
+        self.table_view.register(BasketPageSwitchCulteryCell.self, forCellReuseIdentifier: "switch_cutlery_cell")
+        self.table_view.register(BasketPageCulteryCell.self, forCellReuseIdentifier: "cutlery_cell")
+        self.table_view.register(BasketPagePickupAddressCell.self, forCellReuseIdentifier: "pickup_address_cell")
         
         DispatchQueue.main.async(execute: {
             // Устанавливаем надписи элементов
@@ -1398,6 +1750,14 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             } else {
                 self.headerLabelLeftConstraint.constant = 20
                 self.backButtonView.isHidden = true
+            }
+            self.placeOrderButton.isHidden = false
+            
+            // Устанавливаем начальное состояние minCostTextView и констрейнта
+            self.minCostTextView.isHidden = true
+            self.tableViewTopConstraint.constant = 0
+            UIView.animate(withDuration: 0) {
+                self.view.layoutIfNeeded()
             }
         })
     }
@@ -1532,6 +1892,14 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
          GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
          }
          */
+    }
+    
+    func showToast(text: String) {
+        let alert = UIAlertController(title: nil, message: text, preferredStyle: .alert)
+        self.present(alert, animated: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            alert.dismiss(animated: true)
+        }
     }
     
     @objc func resetLanguage(notification: NSNotification) {
@@ -1815,7 +2183,7 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             self.tableViewTopConstraint.constant = 0
         })
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         // Получение профиля
         if GloVar.shared.getPref(key: PREF_CABINET_TOKEN, def: "") == "" {
@@ -2591,5 +2959,11 @@ extension BasketPageViewController: BonsaiControllerDelegate {
         
         // or Bubble animation initiated from a view
         //return BonsaiController(fromView: yourOriginView, blurEffectStyle: .dark,  presentedViewController: presented, delegate: self)
+    }
+}
+
+extension String {
+    func removingWhitespaces() -> String {
+        return components(separatedBy: .whitespaces).joined()
     }
 }

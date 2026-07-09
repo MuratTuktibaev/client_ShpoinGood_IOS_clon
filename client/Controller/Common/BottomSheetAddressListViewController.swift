@@ -124,9 +124,6 @@ class BottomSheetAddressListViewController: UIViewController, UITableViewDataSou
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
 
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     

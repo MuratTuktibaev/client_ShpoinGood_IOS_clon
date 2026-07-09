@@ -54,7 +54,7 @@ class ProfileMyAddressEditAddressCell: UITableViewCell {
                     return
                 }
                 
-                ProgressHUD.show()
+                ProgressHUD.animate()
                 
                 let locationManager = CLLocationManager()
                 
@@ -271,9 +271,6 @@ class ProfileMyAddressEditViewController: UIViewController, UITableViewDataSourc
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
-        
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
 
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     

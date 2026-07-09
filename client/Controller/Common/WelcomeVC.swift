@@ -52,9 +52,6 @@ class WelcomeVC: UIViewController {
         setupUIForView()
         hideKeyboardWhenTappedAround()
         
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
-        
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
         
         // BROADCAST
@@ -280,7 +277,7 @@ extension WelcomeVC {
     
     func getLanguageListFromServer() {
         DispatchQueue.main.async {
-            ProgressHUD.show()
+            ProgressHUD.animate()
         }
         let language = Language()
         language.getLanguageListFromServer(

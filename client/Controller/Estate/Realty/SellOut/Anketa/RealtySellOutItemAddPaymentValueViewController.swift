@@ -222,7 +222,7 @@ class RealtySellOutItemAddPaymentValueViewController: UIViewController, UITextVi
                 guard let cost = self.addCostTextField.text, cost.count > 0 else { return }
                 var params = [String: Any]()
                 params["cost"] = cost
-                ProgressHUD.show()
+                ProgressHUD.animate()
                 let estate = Realty()
                 estate.sendSellOutItemToPayRequestApplicationOnServer(
                     activity: self.parentVC!,

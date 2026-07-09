@@ -698,7 +698,7 @@ class RealtySellOutItemAnketaRequestViewController: UIViewController, UITableVie
     @IBAction func saveButton_Click(_ sender: Any) {
         GloVar.shared.delay(saveButton.rippleDuration) {
             
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             let estate = Realty()
             estate.createNewAdItemAnketaFromServer(
@@ -797,7 +797,7 @@ class RealtySellOutItemAnketaRequestViewController: UIViewController, UITableVie
     
     func refreshAnketa() {
         DispatchQueue.main.async {
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             let estate = Realty()
             estate.createNewAdPrepareItemAnketaFromServer(
@@ -872,7 +872,7 @@ class RealtySellOutItemAnketaRequestViewController: UIViewController, UITableVie
                 return
             }
             
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             self.can_refresh = false
             

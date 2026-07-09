@@ -35,7 +35,7 @@ target 'client' do
   # Шифрование/Дешифрование (NO ASSERTION)
   # pod 'CryptoSwift'
   # Листание страниц типа TabLayout (MIT)
-  pod 'XLPagerTabStrip' 
+  pod 'XLPagerTabStrip'
   #pod 'JMMaskTextField-Swift'
   # Ripple Effect (MIT)
   pod 'RippleEffect'

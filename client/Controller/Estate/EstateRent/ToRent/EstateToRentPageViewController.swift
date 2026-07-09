@@ -1146,7 +1146,7 @@ class EstateToRentPageViewController: UIViewController, UITableViewDataSource, U
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         if self.filterIsToggled {

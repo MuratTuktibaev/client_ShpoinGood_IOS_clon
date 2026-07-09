@@ -195,7 +195,7 @@ class EstateRentOutItemBookingApplyBookingButtonCell: UITableViewCell {
                         alert.dismiss(animated: true)
                         
                         let id = self.field!["id"] as! Int
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Estate()
                         estate.sendRentOutItemToApplyBookingOnServer(
                             activity: self.vc!,
@@ -264,7 +264,7 @@ class EstateRentOutItemBookingCancelBookingButtonCell: UITableViewCell {
                         alert.dismiss(animated: true)
                         
                         let id = self.field!["id"] as! Int
-                        ProgressHUD.show()
+                        ProgressHUD.animate()
                         let estate = Estate()
                         estate.sendRentOutItemToCancelBookingOnServer(
                             activity: self.vc!,

@@ -355,7 +355,7 @@ class EstateFavoritePageViewController: UIViewController, UITableViewDataSource,
     }
 
     func refreshPage() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         // Ищем все избранные заведения этого города и страны
         var ids = Array<Int>()

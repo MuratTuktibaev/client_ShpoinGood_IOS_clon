@@ -305,7 +305,7 @@ class EstateToRentFilterSearchCityViewController: UIViewController, UITableViewD
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
         

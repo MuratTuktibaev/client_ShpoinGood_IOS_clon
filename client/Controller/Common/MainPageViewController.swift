@@ -139,7 +139,7 @@ class MainNothingEstateCell: UITableViewCell {
                         let lang_str = language.getCurrentLanguageJson(default_language: DEFAULT_LOCALE)
                         let lang = try json_str_to_object(string: lang_str)
                         let languageEstate = Language()
-                        language.setCurrentLanguage(language_json: lang)
+                        languageEstate.setCurrentLanguage(language_json: lang)
                     } catch {
                         return
                     }
@@ -382,20 +382,63 @@ class MainSearchTagsCell: UITableViewCell {
     weak var vc: MainPageViewController?
 }
 
-class MainBannerItemCell: UICollectionViewCell {
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        self.bannerImage.cancelLoadingImage()
+class MainBannerItemCell: FSPagerViewCell {
+    
+    var bannerImage: DownloadableImageView!
+    var bannerButton: MKButton!
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
     }
     
-    @IBOutlet weak var bannerImage: DownloadableImageView!
-    @IBOutlet weak var bannerButton: MKButton!
-    @IBAction func bannerButton_Click(_ sender: Any) {
-        GloVar.shared.delay(bannerButton.rippleDuration) {
-            if self.field!["point"] is NSNull {
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupUI()
+    }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        // Отменяем загрузку изображения при reuse чтобы избежать бликов
+        // НЕ сбрасываем image в nil - это вызывает блики
+        // Вместо этого сразу загружаем новое изображение в refreshField
+        bannerImage.cancelLoadingImage()
+    }
+    
+    private func setupUI() {
+        contentView.backgroundColor = .clear
+        contentView.layer.shadowColor = nil
+        contentView.layer.shadowRadius = 0
+        contentView.layer.shadowOpacity = 0
+        contentView.layer.shadowOffset = .zero
+        
+        bannerImage = DownloadableImageView()
+        bannerImage.contentMode = .scaleAspectFill
+        bannerImage.clipsToBounds = true
+        bannerImage.layer.cornerRadius = 12
+        bannerImage.layer.masksToBounds = true
+        contentView.addSubview(bannerImage)
+        bannerImage.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        bannerButton = MKButton()
+        bannerButton.backgroundColor = .clear
+        bannerButton.addTarget(self, action: #selector(bannerButton_Click(_:)), for: .touchUpInside)
+        contentView.addSubview(bannerButton)
+        bannerButton.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+    
+    @objc func bannerButton_Click(_ sender: Any) {
+        GloVar.shared.delay(bannerButton.rippleDuration) { [weak self] in
+            guard let self = self, let field = self.field else { return }
+            
+            if field["point"] is NSNull {
                 if (
-                    self.field!["type_key"] as! String == "referral" &&
-                    self.vc!.bonus_enabled
+                    field["type_key"] as? String == "referral" &&
+                    self.vc?.bonus_enabled == true
                 ) {
                     let profile = Profile()
                     if profile.getCabinetToken() != "" {
@@ -411,15 +454,19 @@ class MainBannerItemCell: UICollectionViewCell {
                         })
                     }
                 }
+                
+                if let link = field["link"] as? String, let linkURL = URL(string: link) {
+                    UIApplication.shared.open(linkURL)
+                }
                 return
             }
-            let banner_point = self.field!["point"] as! [String: Any]
+            let banner_point = field["point"] as! [String: Any]
             let point_id = banner_point["id"] as! Int
             if banner_point["level"] as! Int == 1 {
-//                if (
-//                    banner_point["offers_type"] as! String == "products" ||
-//                    banner_point["offers_type"] as! String == "events"
-//                ) {
+                if (
+                    banner_point["offers_type"] as! String == "products" ||
+                    banner_point["offers_type"] as! String == "events"
+                ) {
                     DispatchQueue.main.async(execute: {
                         let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOneLevelVC") as! PointOneLevelViewController
                         vc.point_id = point_id
@@ -431,19 +478,19 @@ class MainBannerItemCell: UICollectionViewCell {
                             }
                         )
                     })
-//                } else {
-//                    DispatchQueue.main.async(execute: {
-//                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOneLevelCouponVC") as! PointOneLevelCouponViewController
-//                        vc.point_id = point_id
-//                        self.vc!.present(
-//                            vc,
-//                            animated: true,
-//                            completion: {
-//                                ProgressHUD.dismiss()
-//                            }
-//                        )
-//                    })
-//                }
+                } else {
+                    DispatchQueue.main.async(execute: {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOneLevelCouponVC") as! PointOneLevelCouponViewController
+                        vc.point_id = point_id
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
+                            }
+                        )
+                    })
+                }
             } else {
                 DispatchQueue.main.async(execute: {
                     let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointTwoLevelVC") as! PointTwoLevelViewController
@@ -461,60 +508,131 @@ class MainBannerItemCell: UICollectionViewCell {
     }
     
     func refreshField(field: [String: Any], index: Int, vc: MainPageViewController) {
+        self.index = index
+        self.field = field
+        self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.bannerImage.layer.cornerRadius = 12
-            self.bannerImage.layer.masksToBounds = true
-            
-            self.index = index
-            self.field = field
-            self.vc = vc
-            
-            self.prepareForReuse()
-            let frame = CGRect(x: 10, y: 0, width: 360, height: 180)
-            //let frame = self.bannerImage.frame
-            self.bannerImage.downloadToCollectionView(
-                at: self,
-                urlStr: self.vc!.BANNER_LIST[self.index]["image"] as! String,
-                contentMode: .scaleAspectFill,
-                no_photo: "no_photo_banner.png",
-                image_frame: frame
-            )
-        })
+        // Убран DispatchQueue.main.async - вызов и так на главном потоке
+        // это уменьшает блики при скролле
+        let horizontalPadding: CGFloat = 16
+        let bannerWidth = UIScreen.main.bounds.width - (horizontalPadding * 2)
+        let frame = CGRect(x: 0, y: 0, width: bannerWidth, height: 180)
+        self.bannerImage.downloadToCollectionView(
+            at: self,
+            urlStr: vc.BANNER_LIST[index]["image"] as! String,
+            contentMode: .scaleAspectFill,
+            no_photo: "no_photo_banner.png",
+            image_frame: frame
+        )
+        
+        // Принудительно обновляем layout для немедленного отображения
+        self.contentView.setNeedsLayout()
+        self.contentView.layoutIfNeeded()
     }
     
     var index: Int = -1
     var field: [String: Any]?
     weak var vc: MainPageViewController?
 }
-class MainBannerCell: UITableViewCell, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIScrollViewDelegate {
+class MainBannerCell: UITableViewCell, FSPagerViewDelegate, FSPagerViewDataSource {
+    
     // Dummy property to satisfy Storyboard KVC compliance (stale outlet reference)
-    @IBOutlet weak var collectionView: UICollectionView!
+    @IBOutlet var collectionView: UICollectionView?
     
     var pagerView: FSPagerView!
     
-    func refreshField(field: [String: Any], index: Int, vc: MainPageViewController) {
-
-        DispatchQueue.main.async(execute: {
-            self.collectionView.delegate = self
-            self.collectionView.dataSource = self
-            if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-                layout.scrollDirection = .horizontal
-            }
-            
-            self.field = field
-            self.index = index
-            self.vc = vc
-
-            self.banner_page_current = 1
-            
-            self.banner_total_count = field["total_count"] as! Int
-            self.banner_page_count = field["page_count"] as! Int
-            self.banner_page_current = field["page_current"] as! Int
-            self.banner_page_size = field["page_size"] as! Int
+    private var isRefreshing = false
+    private var lastBannerData: String = ""
+    private var hasConfigured = false
     
-            self.collectionView.reloadData()
-        })
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+    
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        // Сбрасываем флаг конфигурации при reuse ячейки
+        hasConfigured = false
+        // Останавливаем автоскролл чтобы избежать бликов
+        pagerView.automaticSlidingInterval = 0
+    }
+    
+    private func setupUI() {
+        contentView.backgroundColor = .appColorWhite
+        backgroundColor = .appColorWhite
+        
+        contentView.layer.shadowColor = nil
+        contentView.layer.shadowRadius = 0
+        contentView.layer.shadowOpacity = 0
+        contentView.layer.shadowOffset = .zero
+        
+        pagerView = FSPagerView()
+        pagerView.delegate = self
+        pagerView.dataSource = self
+        pagerView.register(MainBannerItemCell.self, forCellWithReuseIdentifier: "banner_item_cell")
+        pagerView.itemSize = CGSize(width: UIScreen.main.bounds.width - 32, height: 180)
+        pagerView.interitemSpacing = 16
+        // isInfinite включается только когда все страницы загружены
+        pagerView.isInfinite = false
+        // automaticSlidingInterval включается только если баннеров больше одного
+        pagerView.automaticSlidingInterval = 0
+        pagerView.contentMode = .center
+        pagerView.layer.shadowColor = nil
+        pagerView.layer.shadowOpacity = 0
+        pagerView.layer.shadowRadius = 0
+        pagerView.layer.shadowOffset = .zero
+        contentView.addSubview(pagerView)
+        
+        pagerView.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(8)
+            make.leading.trailing.equalToSuperview()
+            make.height.equalTo(180)
+            make.bottom.equalToSuperview().offset(-8)
+        }
+        
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: MainPageViewController) {
+        if isRefreshing {
+            return
+        }
+        
+        // Проверяем, нужно ли обновлять - если данные те же и уже сконфигурировано
+        let currentData = "\(field["total_count"] as? Int ?? 0)-\(field["page_current"] as? Int ?? 1)-\(vc.BANNER_LIST.count)"
+        if hasConfigured && currentData == lastBannerData {
+            return
+        }
+        
+        lastBannerData = currentData
+        isRefreshing = true
+        
+        self.field = field
+        self.index = index
+        self.vc = vc
+        
+        self.banner_page_current = 1
+        
+        self.banner_total_count = field["total_count"] as! Int
+        self.banner_page_count = field["page_count"] as! Int
+        self.banner_page_current = field["page_current"] as! Int
+        self.banner_page_size = field["page_size"] as! Int
+         
+        self.pagerView.reloadData()
+        
+        // Включаем автоскролл только если баннеров больше одного
+        let bannerCount = vc.BANNER_LIST.count
+        self.pagerView.automaticSlidingInterval = bannerCount > 1 ? 5.0 : 0
+        // Включаем бесконечный скролл только если баннеров больше одного и все страницы загружены
+        self.pagerView.isInfinite = (bannerCount > 1 && banner_page_current >= banner_page_count)
+        
+        hasConfigured = true
+        isRefreshing = false
     }
     
     var banner_total_count = 0
@@ -541,85 +659,71 @@ class MainBannerCell: UITableViewCell, UICollectionViewDelegate, UICollectionVie
         banner.getBannerListFromServer(
             activity: self.vc!,
             params: params,
-            success: { banner_data in
+            success: { [weak self] banner_data in
                 DispatchQueue.main.async(execute: {
+                    guard let self = self else { return }
                     let banner_list = banner_data["items"] as! Array<[String: Any]>
                     
                     if banner_list.count > 0 {
                         for i in 0...banner_list.count - 1 {
-                            
                             let item = banner_list[i]
                             self.vc!.BANNER_LIST.append(item)
-                            
-                            let indexPath = IndexPath(row: self.vc!.BANNER_LIST.count - 1, section: 0)
-                            self.collectionView.performBatchUpdates({
-                                    self.collectionView.insertItems(at: [indexPath])
-                                }, completion: { result in
-                                    self.collectionView.reloadItems(at: [indexPath])
-                                }
-                            )
                         }
+                        self.pagerView.reloadData()
+                        // Включаем автоскролл только если баннеров больше одного
+                        let bannerCount = self.vc?.BANNER_LIST.count ?? 0
+                        self.pagerView.automaticSlidingInterval = bannerCount > 1 ? 5.0 : 0
                     }
                     self.can_refresh = true
                 })
             },
-            error: { error in
-                self.vc?.showErrorAlert(error: error)
-                self.can_refresh = true
+            error: { [weak self] error in
+                self?.vc?.showErrorAlert(error: error)
+                self?.can_refresh = true
             }
         )
     }
     
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return self.vc!.BANNER_LIST.count
+    func numberOfItems(in pagerView: FSPagerView) -> Int {
+        return self.vc?.BANNER_LIST.count ?? 0
     }
     
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        return CGSize(width: 380, height: 180)
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        
-        let cell = self.collectionView.dequeueReusableCell(withReuseIdentifier: "banner_item_cell", for: indexPath) as! MainBannerItemCell
-        
-        DispatchQueue.main.async(execute: {
-            cell.refreshField(
-                field: self.vc!.BANNER_LIST[indexPath.row],
-                index: indexPath.row,
-                vc: self.vc!
-            )
-            
-            /*
-            cell.prepareForReuse()
-            let frame = CGRect(x: 10, y: 0, width: 360, height: 180)
-            cell.bannerImage.downloadWithUrlSession(
-                at: cell,
-                urlStr: self.vc!.BANNER_LIST[indexPath.row]["image"] as! String,
-                contentMode: .scaleAspectFill,
-                no_photo: "no_photo_banner.png",
-                image_frame: frame
-            )
-            */
-        })
-
+    func pagerView(_ pagerView: FSPagerView, cellForItemAt index: Int) -> FSPagerViewCell {
+        let cell = pagerView.dequeueReusableCell(withReuseIdentifier: "banner_item_cell", at: index) as! MainBannerItemCell
+        if let vc = self.vc, index < vc.BANNER_LIST.count {
+            cell.refreshField(field: vc.BANNER_LIST[index], index: index, vc: vc)
+        }
         return cell
     }
     
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if self.can_refresh == false {
-            return
-        }
-        let currentOffset = self.collectionView.contentOffset.x
-        let maximumOffset = self.collectionView.contentSize.width - self.collectionView.frame.size.width
-        let deltaOffset = maximumOffset - currentOffset
+    func pagerView(_ pagerView: FSPagerView, willDisplay cell: FSPagerViewCell, forItemAt index: Int) {
+        guard let vc = self.vc else { return }
+        let totalLoaded = vc.BANNER_LIST.count
+        let isLastItem = index == totalLoaded - 1
         
-        if deltaOffset <= 0 && self.collectionView.contentOffset.x > 0 {
-            if self.banner_page_current < self.banner_page_count {
-                self.banner_page_current = self.banner_page_current + 1
-                self.refreshBanner()
-            }
+        // Если дошли до последнего загруженного баннера и есть ещё страницы
+        if isLastItem && can_refresh && banner_page_current < banner_page_count {
+            banner_page_current += 1
+            refreshBanner()
+        }
+        
+        // Когда все страницы загружены — включаем бесконечный скролл только если баннеров больше одного
+        if banner_page_current >= banner_page_count && !pagerView.isInfinite {
+            let bannerCount = vc.BANNER_LIST.count
+            pagerView.isInfinite = bannerCount > 1
         }
     }
+    
+    func pagerView(_ pagerView: FSPagerView, didSelectItemAt index: Int) {
+        pagerView.deselectItem(at: index, animated: true)
+        pagerView.scrollToItem(at: index, animated: true)
+        
+        guard let vc = self.vc, index < vc.BANNER_LIST.count else { return }
+        if let link = vc.BANNER_LIST[index]["link"] as? String, let linkURL = URL(string: link) {
+            UIApplication.shared.open(linkURL)
+        }
+    }
+    
 }
 
 struct MainInfiniteSection {
@@ -1196,16 +1300,26 @@ class MainSectionWithPointCell: UITableViewCell, UICollectionViewDelegate, UICol
     
     @IBOutlet weak var collectionView: UICollectionView!
     
+    // Добавляем флаги для предотвращения множественных обновлений
+    private var isRefreshing = false
+    private var lastRefreshTime: TimeInterval = 0
+    private let refreshTimeout: TimeInterval = 0.5 // 500ms между обновлениями
+    private var lastSectionData: String = ""
+    
     @IBOutlet weak var sectionNameLabel: UILabel!
     @IBOutlet weak var sectionButton: MKButton!
     @IBAction func sectionButton_Click(_ sender: Any) {
         GloVar.shared.delay(sectionButton.rippleDuration) {
-            if self.field!["tags_count"] as! Int == 0 {
+            guard let field = self.field else { return }
+            let tags_section = field["section"] as? [String: Any]
+            let tagsCount = tags_section?["tags_count"] as? Int ?? 0  //section
+            if tagsCount == 0 {
                 DispatchQueue.main.async(execute: {
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointListFilterVC") as! PointListFilterViewController
-                    vc.current_section = self.field
-                    self.vc!.present(
-                        vc,
+                    guard let vc = self.vc else { return }
+                    let vc2 = vc.storyboard?.instantiateViewController(withIdentifier: "PointListFilterVC") as! PointListFilterViewController
+                    vc2.current_section = tags_section
+                    vc.present(
+                        vc2,
                         animated: true,
                         completion: {
                             ProgressHUD.dismiss()
@@ -1213,13 +1327,14 @@ class MainSectionWithPointCell: UITableViewCell, UICollectionViewDelegate, UICol
                     )
                 })
             } else {
-                if self.field!["tags_type"] as! String == "with_points" {
+                let tagsType = tags_section?["tags_type"] as? String ?? ""
+                if tagsType == "with_points" {
                     DispatchQueue.main.async(execute: {
-                        // Поиск тега
-                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "SectionTagsWithPointsVC") as! SectionTagsWithPointsViewController
-                        vc.current_section = self.field
-                        self.vc!.present(
-                            vc,
+                        guard let vc = self.vc else { return }
+                        let vc2 = vc.storyboard?.instantiateViewController(withIdentifier: "SectionTagsWithPointsVC") as! SectionTagsWithPointsViewController
+                        vc2.current_section = tags_section
+                        vc.present(
+                            vc2,
                             animated: true,
                             completion: {
                                 ProgressHUD.dismiss()
@@ -1228,11 +1343,11 @@ class MainSectionWithPointCell: UITableViewCell, UICollectionViewDelegate, UICol
                     })
                 } else {
                     DispatchQueue.main.async(execute: {
-                        // Поиск тега
-                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "SectionTagVC") as! SectionTagViewController
-                        vc.current_section = self.field
-                        self.vc!.present(
-                            vc,
+                        guard let vc = self.vc else { return }
+                        let vc2 = vc.storyboard?.instantiateViewController(withIdentifier: "SectionTagVC") as! SectionTagViewController
+                        vc2.current_section = tags_section
+                        vc.present(
+                            vc2,
                             animated: true,
                             completion: {
                                 ProgressHUD.dismiss()
@@ -1246,18 +1361,41 @@ class MainSectionWithPointCell: UITableViewCell, UICollectionViewDelegate, UICol
 
     func refreshField(field: [String: Any], index: Int, vc: MainPageViewController) {
 
+        // Проверяем таймаут между обновлениями
+        let currentTime = Date().timeIntervalSince1970
+        if currentTime - lastRefreshTime < refreshTimeout {
+            return
+        }
+        
+        // Проверяем, не обновляется ли ячейка
+        if isRefreshing {
+            return
+        }
+        
+        // Проверяем, изменились ли данные
+        guard let sectionData = field["section"] as? [String: Any] else { return }
+        let currentData = "\(sectionData["id"] as? Int ?? 0)-\(sectionData["name"] as? String ?? "")-\(field["total_count"] as? Int ?? 0)"
+        if currentData == lastSectionData && !collectionView.isHidden {
+            return // Данные не изменились
+        }
+        
+        lastSectionData = currentData
+        lastRefreshTime = currentTime
+        
         DispatchQueue.main.async(execute: {
+            self.isRefreshing = true
+            
             self.collectionView.delegate = self
             self.collectionView.dataSource = self
             if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
                 layout.scrollDirection = .horizontal
             }
             
-            self.field = field["section"] as? [String : Any]
+            self.field = field
             self.index = index
             self.vc = vc
             
-            self.sectionNameLabel.text = self.field!["name"] as? String
+            self.sectionNameLabel.text = sectionData["name"] as? String
             
             self.point_page_current = 1
             
@@ -1266,8 +1404,13 @@ class MainSectionWithPointCell: UITableViewCell, UICollectionViewDelegate, UICol
             self.point_page_count = field["page_count"] as! Int
             self.point_page_current = field["page_current"] as! Int
             self.point_page_size = field["page_size"] as! Int
-        
+            
             self.collectionView.reloadData()
+            
+            // Небольшая задержка для завершения обновления
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.isRefreshing = false
+            }
         })
     }
     
@@ -1501,6 +1644,119 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
     var can_refresh = true
     var bonus_enabled = false
     var referral_available = false
+    var currentBalance: Double = 0.0
+    
+    // TableView переменные
+//    @IBOutlet weak var table_view: UITableView!
+//    var LIST = Array<[String: Any]>()
+    var BANNER_LIST = Array<[String: Any]>()
+    var ACTIVE_EVENTS_LIST = Array<[String: Any]>()
+//    let refresh_control = UIRefreshControl()
+    
+    // Переменные для отслеживания асинхронной загрузки
+    private var asyncLoadOperations = 0
+    private var activeEventsSessionId: Int = 0
+    
+    // Serial queue for thread-safe LIST modifications (targets main queue for UIKit consistency)
+    private let listUpdateQueue = DispatchQueue(label: "com.yaberry.mainpage.listupdates", target: DispatchQueue.main)
+    
+    // MARK: - State management for MainInfinitySectionCell
+    private var infinitySectionCellStates: [String: CellState] = [:]
+    
+    private struct CellState {
+        var isRefreshing: Bool = false
+        var lastRefreshTime: TimeInterval = 0
+        var lastSectionCount: Int = 0
+        var lastSectionIds: String = ""
+        let refreshTimeout: TimeInterval = 0.5
+    }
+    
+    // MARK: - Helper methods for MainInfinitySectionCell state management
+    
+    private func getCellState(for indexPath: IndexPath) -> CellState {
+        let key = "\(indexPath.section)-\(indexPath.row)"
+        return infinitySectionCellStates[key] ?? CellState()
+    }
+    
+    private func updateCellState(for indexPath: IndexPath, state: CellState) {
+        let key = "\(indexPath.section)-\(indexPath.row)"
+        infinitySectionCellStates[key] = state
+    }
+    
+    func resetCellState(for indexPath: IndexPath) {
+        let key = "\(indexPath.section)-\(indexPath.row)"
+        infinitySectionCellStates.removeValue(forKey: key)
+    }
+    
+    func shouldRefreshCell(for indexPath: IndexPath, field: [String: Any]) -> Bool {
+        let state = getCellState(for: indexPath)
+        let currentTime = Date().timeIntervalSince1970
+        
+        // Проверяем таймаут между обновлениями
+        if currentTime - state.lastRefreshTime < state.refreshTimeout {
+            return false
+        }
+        
+        // Проверяем, не обновляется ли ячейка
+        if state.isRefreshing {
+            return false
+        }
+        
+        // Проверяем, изменились ли данные section_list
+        if let sectionList = field["section_list"] as? Array<[String: Any]> {
+            let currentCount = sectionList.count
+            let currentIds = sectionList.compactMap { $0["id"] as? Int }.sorted().map(String.init).joined(separator: ",")
+            
+            if currentCount == state.lastSectionCount && currentIds == state.lastSectionIds {
+                return false // Данные не изменились
+            }
+        }
+        
+        return true
+    }
+    
+    func updateCellStateBeforeRefresh(for indexPath: IndexPath, field: [String: Any]) {
+        var state = getCellState(for: indexPath)
+        
+        if let sectionList = field["section_list"] as? Array<[String: Any]> {
+            state.lastSectionCount = sectionList.count
+            state.lastSectionIds = sectionList.compactMap { $0["id"] as? Int }.sorted().map(String.init).joined(separator: ",")
+        }
+        
+        state.lastRefreshTime = Date().timeIntervalSince1970
+        state.isRefreshing = true
+        
+        updateCellState(for: indexPath, state: state)
+    }
+    
+    func resetCellStateAfterRefresh(for indexPath: IndexPath) {
+        var state = getCellState(for: indexPath)
+        state.isRefreshing = false
+        updateCellState(for: indexPath, state: state)
+    }
+    
+    // MARK: - Методы для управления асинхронной загрузкой
+    
+    private func startAsyncOperation() {
+        asyncLoadOperations += 1
+    }
+    
+    private func completeAsyncOperation() {
+        asyncLoadOperations -= 1
+        checkAndReloadTable()
+    }
+    
+    private func checkAndReloadTable() {
+        // Обновляем таблицу только когда все операции завершены
+        if asyncLoadOperations == 0 {
+            DispatchQueue.main.async {
+                self.table_view.reloadData()
+                self.refresh_control.endRefreshing()
+                self.can_refresh = true
+                ProgressHUD.dismiss()
+            }
+        }
+    }
     
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
@@ -1508,8 +1764,20 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.colorSpinner(COLOR_APP_PURPLE)
-        ProgressHUD.colorHUD(COLOR_APP_PURPLE_LIGHT)
+        view.backgroundColor = .appColorWhite
+        table_view.backgroundColor = .appColorWhite
+        table_view.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 110, right: 0)
+        table_view.contentOffset = CGPoint(x: 0, y: 0)
+        table_view.register(UITableViewCell.self, forCellReuseIdentifier: "nothing_space_cell")
+        
+        if #available(iOS 11.0, *) {
+            table_view.contentInsetAdjustmentBehavior = .never
+        }
+        
+//        self.table_view.register(MainNavAddressCell.self, forCellReuseIdentifier: "change_address_cell")
+//        self.table_view.register(MainTechnicalSupportCell.self, forCellReuseIdentifier: "technical_support_cell")
+//        self.table_view.register(MainActiveEventsCell.self, forCellReuseIdentifier: "active_events_cell")
+        
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     
@@ -1724,7 +1992,7 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
         // Проверяем на обновление
         self.checkAppVersion()
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         self.view.frame = GloVar.shared.main_frame!
         DispatchQueue.main.async(execute: {
             self.view.layoutIfNeeded()
@@ -2199,9 +2467,11 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
             
             self.LIST = Array<[String: Any]>()
             self.BANNER_LIST = Array<[String: Any]>()
+            self.ACTIVE_EVENTS_LIST = Array<[String: Any]>()
             //APP_IMAGE_CACHE.removeAllObjects()
             
             self.table_view.reloadData()
+            self.sendDevice()
             
             // Бонусы и уведомления
             self.loadBonusNotification()
@@ -2271,6 +2541,9 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                         self.table_view.reloadData()
                         self.refresh_control.endRefreshing()
                         self.can_refresh = true
+                        // Загружаем активные события ПОСЛЕ reloadData, чтобы избежать краша
+                        // (performBatchUpdates/insertRows должны видеть актуальное состояние tableView)
+                        self.loadActiveEvents()
                     })
                 } else {
                     DispatchQueue.main.async(execute: {
@@ -2278,6 +2551,8 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                         self.table_view.reloadData()
                         self.refresh_control.endRefreshing()
                         self.can_refresh = true
+                        // Загружаем активные события ПОСЛЕ reloadData, чтобы избежать краша
+                        self.loadActiveEvents()
                     })
                 }
             },
@@ -2297,6 +2572,15 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
         // Проверка разрешения показа
         let profile = Profile()
         if profile.getCabinetToken() == "" {
+            self.bonus_enabled = false
+            self.currentBalance = 0.0
+            //Сделать пустую строку Мурат
+            let nothing_row = [
+                "cell": "nothing_space_cell",
+                "height": CGFloat(0)
+            ] as! [String: Any]
+            self.LIST.append(nothing_row)
+            //Сделать пустую строку Мурат
             self.loadLater()
         } else {
             profile.getProfilePersonalDataFromServer(
@@ -2306,27 +2590,40 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                     self.bonus_enabled = personal_data["bonus_enabled"] as! Bool
                     self.referral_available = personal_data["referral_available"] as! Bool
                     
+                    self.bonus_enabled = false
+                    self.currentBalance = 0.0
+                    //Сделать пустую строку Мурат
+                    let nothing_row = [
+                        "cell": "nothing_space_cell",
+                        "height": CGFloat(0)
+                    ] as! [String: Any]
+                    self.LIST.append(nothing_row)
+                    //Сделать пустую строку Мурат
+                    
                     if self.bonus_enabled {
                         profile.getProfileBonusFromServer(
                             activity: self,
                             params: "",
                             success: { bonus_data in
-                                let balance = bonus_data["balance"] as! [String: Any]
-                                let bonus_row = [
-                                    "cell": "bonus_notification_cell",
-                                    "height": CGFloat(0),
-                                    "bonus": balance["current"] as! Double
+                                let balance = bonus_data["balance"] as? [String: Any] ?? [:]
+                                self.currentBalance = balance["current"] as? Double ?? 0.0
+                                //Сделать пустую строку Мурат
+                                let nothing_row = [
+                                    "cell": "nothing_space_cell",
+                                    "height": CGFloat(0)
                                 ] as! [String: Any]
-                                self.LIST.append(bonus_row)
-                                
+                                self.LIST.append(nothing_row)
+                                //Сделать пустую строку Мурат
+                               
                                 self.loadLater()
                             },
                             error: { error in
                                 self.showErrorAlert(error: error)
                                 self.can_refresh = true
+                                self.loadLater()
                             }
                         )
-
+                        
                     } else {
                         self.loadLater()
                     }
@@ -2637,81 +2934,187 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
             "height": CGFloat(0),
             "label": setLocale(name: "DELIVERY_ADDRESS_LABEL"),
             "flag": self.current_country["flag"] as! String,
-            "address": current_address_text
+            "address": current_address_text,
+            "bonus_enabled": self.bonus_enabled,
+            "currentBalance": self.currentBalance
         ] as! [String: Any]
-        self.LIST.append(change_address_row)
-        
-        if GloVar.shared.getPref(key: PREF_SHOW_ADDRESS_ALERT, def: "") == "1" {
-            
-            GloVar.shared.setPref(key: PREF_SHOW_ADDRESS_ALERT, value: "")
-            
-            var alert_text = setLocale(name: "MAIN_ADDRESS_ALERT")
-            let current_city_text = self.current_default_delivery_address["city"] as! String
-            let address_text = current_city_text + ",\n" + (current_address_text ?? "")
-            alert_text = alert_text.replacingOccurrences(of: "{address}", with: address_text)
-            
-            DispatchQueue.main.async(execute: {
-                let alert = UIAlertController(
-                    title: setLocale(name: "WARNING"),
-                    message: alert_text,
-                    preferredStyle: .alert
-                )
-                let addressAction = UIAlertAction(
-                    title: setLocale(name: "NEW_ADDRESS"),
-                    style: .default,
-                    handler: {_ in
-                        
-                        DispatchQueue.main.async(execute: {
-                            let order = Order()
-                            let basket_order_list = order.getBasketOrderList()
-                            if basket_order_list.count > 0 {
-                                
-                                let alert = UIAlertController(
-                                    title: setLocale(name: "WARNING"),
-                                    message: setLocale(name: "ALERT_NO_EMPTY_BASKET"),
-                                    preferredStyle: .alert
-                                )
-                                let cancelAction = UIAlertAction(
-                                    title: setLocale(name: "CANCEL"),
-                                    style: .default,
-                                    handler: nil
-                                )
-                                let clearBasketAction = UIAlertAction(
-                                    title: setLocale(name: "CLEAR_BASKET"),
-                                    style: .default,
-                                    handler: {_ in
-                                        order.clearBasket()
-                                    }
-                                )
-                                alert.addAction(cancelAction)
-                                alert.addAction(clearBasketAction)
-                                self.present(alert, animated: true, completion: nil)
-                                
-                                return
-                            }
-                            self.showAddressBottomSheet()
-                        })
-                    }
-                )
-                let okAction = UIAlertAction(
-                    title: "OK",
-                    style: .default,
-                    handler: nil
-                )
-                alert.addAction(addressAction)
-                alert.addAction(okAction)
-                self.present(alert, animated: true, completion: nil)
-            })
+        // Все модификации LIST через serial queue для потокобезопасности
+        self.listUpdateQueue.async {
+            self.LIST.append(change_address_row)
         }
+        
+        DispatchQueue.main.async(execute: {
+            if firstAppearBonusRegister {
+                firstAppearBonusRegister = false
+                self.registerBonus()
+            }
+        })
+        
+//        if GloVar.shared.getPref(key: PREF_SHOW_ADDRESS_ALERT, def: "") == "1" {
+//            
+//            GloVar.shared.setPref(key: PREF_SHOW_ADDRESS_ALERT, value: "")
+//            
+//            var alert_text = setLocale(name: "MAIN_ADDRESS_ALERT")
+//            let current_city_text = self.current_default_delivery_address["city"] as! String
+//            let address_text = current_city_text + ",\n" + (current_address_text ?? "")
+//            alert_text = alert_text.replacingOccurrences(of: "{address}", with: address_text)
+//            
+//            DispatchQueue.main.async(execute: {
+//                let alert = UIAlertController(
+//                    title: setLocale(name: "WARNING"),
+//                    message: alert_text,
+//                    preferredStyle: .alert
+//                )
+//                let addressAction = UIAlertAction(
+//                    title: setLocale(name: "NEW_ADDRESS"),
+//                    style: .default,
+//                    handler: {_ in
+//                        
+//                        DispatchQueue.main.async(execute: {
+//                            let order = Order()
+//                            let basket_order_list = order.getBasketOrderList()
+//                            if basket_order_list.count > 0 {
+//                                
+//                                let alert = UIAlertController(
+//                                    title: setLocale(name: "WARNING"),
+//                                    message: setLocale(name: "ALERT_NO_EMPTY_BASKET"),
+//                                    preferredStyle: .alert
+//                                )
+//                                let cancelAction = UIAlertAction(
+//                                    title: setLocale(name: "CANCEL"),
+//                                    style: .default,
+//                                    handler: nil
+//                                )
+//                                let clearBasketAction = UIAlertAction(
+//                                    title: setLocale(name: "CLEAR_BASKET"),
+//                                    style: .default,
+//                                    handler: {_ in
+//                                        order.clearBasket()
+//                                    }
+//                                )
+//                                alert.addAction(cancelAction)
+//                                alert.addAction(clearBasketAction)
+//                                self.present(alert, animated: true, completion: nil)
+//                                
+//                                return
+//                            }
+//                            self.showAddressBottomSheet()
+//                        })
+//                    }
+//                )
+//                let okAction = UIAlertAction(
+//                    title: "OK",
+//                    style: .default,
+//                    handler: nil
+//                )
+//                alert.addAction(addressAction)
+//                alert.addAction(okAction)
+//                self.present(alert, animated: true, completion: nil)
+//            })
+//        }
     }
     
     func loadSearchTags() {
+        let country = Country()
+        self.current_country = country.getCurrentCountry()
+        
         let search_tags_row = [
             "cell": "search_tags_cell",
             "height": CGFloat(0),
             "label": setLocale(name: "WHAT_YOU_LOOKING_FOR")
         ] as! [String: Any]
-        self.LIST.append(search_tags_row)
+        // Все модификации LIST через serial queue для потокобезопасности
+        self.listUpdateQueue.async {
+            self.LIST.append(search_tags_row)
+        }
+    }
+    
+    func loadActiveEvents() {
+        let profile = Profile()
+        if profile.getCabinetToken() == "" {
+            print("ActiveEvents: No cabinet token, skipping")
+            return
+        }
+        
+        let currentSessionId = self.activeEventsSessionId
+        
+        print("ActiveEvents: Starting API call")
+        profile.getActiveEventsFromServer(
+            activity: self,
+            params: "",
+            success: { [weak self] events_data in
+                guard let self = self else { return }
+                guard self.activeEventsSessionId == currentSessionId else {
+                    print("ActiveEvents: Ignoring stale response from older session")
+                    return
+                }
+                print("ActiveEvents: Success, count = \(events_data.count)")
+                if events_data.count > 0 {
+                    print("ActiveEvents: First event = \(events_data[0])")
+                    DispatchQueue.main.async {
+                        self.ACTIVE_EVENTS_LIST = events_data
+                        
+                        // Если уже есть active_events_cell — не добавляем повторно
+                        if self.LIST.contains(where: { $0["cell"] as? String == "active_events_cell" }) {
+                            print("ActiveEvents: Cell already in LIST, just reloading")
+                            self.table_view.reloadData()
+                            return
+                        }
+                        
+                        let active_events_row = [
+                            "cell": "active_events_cell",
+                            "height": CGFloat(0)
+                        ] as! [String : Any]
+                        
+                        // Находим индекс для вставки
+                        var insertIndex: Int = 0
+                        if let searchTagsIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "search_tags_cell" }) {
+                            insertIndex = searchTagsIndex + 1
+                            print("ActiveEvents: Will insert at index \(insertIndex)")
+                        } else if let nothingIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "nothing_cell" }) {
+                            insertIndex = nothingIndex
+                            print("ActiveEvents: Will insert before nothing_cell at index \(insertIndex)")
+                        } else {
+                            if let addressIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "change_address_cell" }) {
+                                insertIndex = addressIndex + 1
+                                print("ActiveEvents: Will insert after change_address_cell at index \(insertIndex)")
+                            } else {
+                                insertIndex = 0
+                                print("ActiveEvents: Will insert at 0 index fallback")
+                            }
+                        }
+                        
+                        // Используем batch updates для консистентности
+                        // Все операции с LIST выполняем на serial queue для потокобезопасности
+                        self.listUpdateQueue.async {
+                            DispatchQueue.main.async {
+                                // Пересчитываем индекс внутри batch updates для консистентности
+                                self.table_view.performBatchUpdates({
+                                    // Пересчитываем индекс прямо перед вставкой
+                                    var currentInsertIndex: Int = 0
+                                    if let searchTagsIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "search_tags_cell" }) {
+                                        currentInsertIndex = searchTagsIndex + 1
+                                    } else if let nothingIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "nothing_cell" }) {
+                                        currentInsertIndex = nothingIndex
+                                    } else if let addressIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "change_address_cell" }) {
+                                        currentInsertIndex = addressIndex + 1
+                                    }
+                                    self.LIST.insert(active_events_row, at: currentInsertIndex)
+                                    self.table_view.insertRows(at: [IndexPath(row: currentInsertIndex, section: 0)], with: .fade)
+                                }, completion: { _ in
+                                    print("ActiveEvents: LIST count = \(self.LIST.count)")
+                                })
+                            }
+                        }
+                    }
+                } else {
+                    print("ActiveEvents: Empty events_data")
+                }
+            },
+            error: { [weak self] error in
+                print("ActiveEvents ERROR: \(error)")
+            }
+        )
     }
     
     func loadBanner() {
@@ -3017,11 +3420,13 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                 self.refresh_control.endRefreshing()
                 self.can_refresh = true
                 ProgressHUD.dismiss()
+                // Загружаем активные события ПОСЛЕ того как таблица стабилизирована
+                self.loadActiveEvents()
             })
         }
     }
 
-    var BANNER_LIST = Array<[String: Any]>()
+//    var BANNER_LIST = Array<[String: Any]>()
     
     @IBOutlet weak var table_view: UITableView!
     var LIST = Array<[String: Any]>()
@@ -3043,7 +3448,11 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         
-        if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
+        // Проверка bounds для предотвращения краша
+        guard indexPath.row < self.LIST.count else {
+            return UITableView.automaticDimension
+        }
+        if self.LIST[indexPath.row]["height"] as? CGFloat ?? 0 > 0 {
             return self.LIST[indexPath.row]["height"] as! CGFloat
         } else {
             return UITableView.automaticDimension
@@ -3052,16 +3461,29 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
+        guard indexPath.row < self.LIST.count else {
+            return UITableViewCell()
+        }
+        
         let row = self.LIST[indexPath.row]
         
+        guard let cellIdentifier = row["cell"] as? String else {
+            return UITableViewCell()
+        }
+        
         let cell = tableView.dequeueReusableCell(
-            withIdentifier: row["cell"] as! String,
+            withIdentifier: cellIdentifier,
             for: indexPath
         )
         
-        switch row["cell"] as! String {
-        case "bonus_notification_cell":
-            (cell as! MainBonusNotificationCell).refreshField(field: row, index: indexPath.row, vc: self)
+        switch cellIdentifier {
+
+//        case "bonus_notification_cell":
+//            (cell as! MainBonusNotificationCell).refreshField(field: row, index: indexPath.row, vc: self)
+//            break
+        case "nothing_space_cell":
+            cell.backgroundColor = .clear
+            cell.selectionStyle = .none
             break
         case "bonus_banner_cell":
             (cell as! MainBonusBannerCell).refreshField(field: row, index: indexPath.row, vc: self)

@@ -45,7 +45,7 @@ class EstateToRentItemMapViewController: UIViewController, CLLocationManagerDele
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     

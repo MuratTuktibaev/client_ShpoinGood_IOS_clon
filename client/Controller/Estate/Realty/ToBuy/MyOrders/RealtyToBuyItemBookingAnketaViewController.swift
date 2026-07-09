@@ -694,7 +694,7 @@ class RealtyToBuyItemBookingAnketaViewController: UIViewController, UITableViewD
     @IBAction func saveButton_Click(_ sender: Any) {
         GloVar.shared.delay(saveButton.rippleDuration) {
             
-            ProgressHUD.show()
+            ProgressHUD.animate()
             
             let estate = Realty()
             estate.getToBuyItemBookingCreateOnServer(
@@ -791,7 +791,7 @@ class RealtyToBuyItemBookingAnketaViewController: UIViewController, UITableViewD
     }
     
     func refreshAnketa() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let estate = Realty()
         estate.getToBuyItemBookingAnketaFromServer(
@@ -857,7 +857,7 @@ class RealtyToBuyItemBookingAnketaViewController: UIViewController, UITableViewD
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
 
         self.can_refresh = false
 

@@ -63,7 +63,7 @@ class ProfilePersonalDataFieldCell: UITableViewCell {
                 if nameHint == "gender" || nameHint == "children" {
                     if let data = field["data"] as? [String: Any] {
                         self.textField.addTapGesture { [weak self] in
-                            self?.vc?.showPan(data: data, selectedKey: data["value"] as? String)
+                            self?.vc?.showPan(data: data, selectedKey: data["key"] as? String)
                             
                             self?.vc?.didSelected = { [weak self] selected, key in
                                 guard let self = self else { return }

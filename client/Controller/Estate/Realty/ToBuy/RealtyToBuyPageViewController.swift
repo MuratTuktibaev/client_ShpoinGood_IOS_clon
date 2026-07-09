@@ -1142,7 +1142,7 @@ class RealtyToBuyPageViewController: UIViewController, UITableViewDataSource, UI
             return
         }
         
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         self.can_refresh = false
         if self.filterIsToggled {

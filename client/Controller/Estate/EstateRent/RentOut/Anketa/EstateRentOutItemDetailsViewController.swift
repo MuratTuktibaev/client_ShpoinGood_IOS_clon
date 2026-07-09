@@ -802,7 +802,7 @@ class EstateRentOutItemDetailsViewController: UIViewController, UITableViewDataS
     }
     
     func refreshItem() {
-        ProgressHUD.show()
+        ProgressHUD.animate()
         
         let estate = Estate()
         estate.getRentOutItemDetailsFromServer(
