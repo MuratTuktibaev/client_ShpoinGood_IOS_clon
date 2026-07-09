@@ -485,7 +485,7 @@ class MainViewController: UIViewController {
                 return
             }
             
-            GloVar.shared.main_frame = self.animationContainerView.frame
+            GloVar.shared.main_frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: self.animationContainerView.bounds.height)
             
             self.mainPageVC = self.storyboard?.instantiateViewController(withIdentifier: "MainPageVC") as? MainPageViewController
             self.mainPageVC!.view.alpha = 0

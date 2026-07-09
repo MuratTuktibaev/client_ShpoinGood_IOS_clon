@@ -553,7 +553,7 @@ class EstateMainViewController: UIViewController {
                 return
             }
             
-            GloVar.shared.main_frame = self.animationContainerView.frame
+            GloVar.shared.main_frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: self.animationContainerView.bounds.height)
             
             self.toRentPageVC = self.storyboard?.instantiateViewController(withIdentifier: "EstateToRentPageVC") as? EstateToRentPageViewController
             self.toRentPageVC!.view.alpha = 0

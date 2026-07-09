@@ -474,7 +474,7 @@ class RealtyMainViewController: UIViewController {
     func loadToBuyPage() {
         DispatchQueue.main.async(execute: {
             
-            GloVar.shared.main_frame = self.animationContainerView.frame
+            GloVar.shared.main_frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: self.animationContainerView.bounds.height)
             
             if self.toBuyPageVC != nil {
                 //self.mainPageVC!.removeFromParent()

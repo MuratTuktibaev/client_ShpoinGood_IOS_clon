@@ -416,7 +416,7 @@ class LaunchViewController: UIViewController {
                 self.estateMainPageVC?.parentVC = self
                 is_nil = true
             }
-            self.estateMainPageVC?.view.frame = self.view.frame
+            self.estateMainPageVC?.view.frame = CGRect(x: 0, y: 0, width: UIScreen.main.bounds.width, height: self.view.bounds.height)
             self.estateMainPageVC!.view.alpha = 0
             self.estateMainPageVC!.fromMainYaberry = true
             // Показываем главное окно

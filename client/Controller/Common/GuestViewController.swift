@@ -36,6 +36,7 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
     @IBOutlet weak var phoneField: UITextField!
     
     var auth_mode = ""
+    var main_auth_mode = ""
     
     @IBOutlet weak var flagImage: UIImageView!
     var phone_country_list = Array<[String: Any]>()
@@ -135,6 +136,10 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
             
             self.authorizationButton.isHidden = true
             self.authorizationSmsButton.isHidden = true
+            if self.authorizationCallButton != nil {
+                self.authorizationCallButton.isHidden = true
+                self.authorizationCallButton.addTarget(self, action: #selector(self.authorizationCallButton_Click(_:)), for: .touchUpInside)
+            }
             self.getSettingsFromServer()
         })
     }
@@ -263,34 +268,7 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
     @IBOutlet weak var authorizationButton: MKButton!
     @IBAction func authorizationButton_Click(_ sender: Any) {
         GloVar.shared.delay(authorizationButton.rippleDuration) {
-            if (
-                GloVar.shared.SETTINGS["disable_sms"] as! Bool == true &&
-                GloVar.shared.SETTINGS["disable_call"] as! Bool == true
-            ) {
-                self.auth_mode = ""
-            }
-            
-            if (
-                GloVar.shared.SETTINGS["disable_sms"] as! Bool == false &&
-                GloVar.shared.SETTINGS["disable_call"] as! Bool == true
-            ) {
-                self.auth_mode = "sms"
-            }
-            
-            if (
-                GloVar.shared.SETTINGS["disable_sms"] as! Bool == true &&
-                GloVar.shared.SETTINGS["disable_call"] as! Bool == false
-            ) {
-                self.auth_mode = "call"
-            }
-            
-            if (
-                GloVar.shared.SETTINGS["disable_sms"] as! Bool == false &&
-                GloVar.shared.SETTINGS["disable_call"] as! Bool == false
-            ) {
-                self.auth_mode = "call"
-            }
-            
+            self.auth_mode = self.main_auth_mode
             self.authorizationPhone()
         }
     }
@@ -299,6 +277,14 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
     @IBAction func authorizationSmsButton_Click(_ sender: Any) {
         GloVar.shared.delay(authorizationSmsButton.rippleDuration) {
             self.auth_mode = "sms"
+            self.authorizationPhone()
+        }
+    }
+    
+    @IBOutlet weak var authorizationCallButton: MKButton!
+    @IBAction func authorizationCallButton_Click(_ sender: Any) {
+        GloVar.shared.delay(authorizationCallButton.rippleDuration) {
+            self.auth_mode = "call"
             self.authorizationPhone()
         }
     }
@@ -401,50 +387,52 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
                 GloVar.shared.SETTINGS = settings_data
                 
                 DispatchQueue.main.async(execute: {
-                    self.authorizationSmsButton.setTitle(setLocale(name: "GET_CODE_VIA_SMS"), for: .normal)
+                    let disableSms = GloVar.shared.SETTINGS["disable_sms"] as? Bool ?? true
+                    let disableCall = GloVar.shared.SETTINGS["disable_call"] as? Bool ?? true
+                    let disableCallConfirm = GloVar.shared.SETTINGS["disable_call_confirm"] as? Bool ?? true
 
-                    if (
-                        GloVar.shared.SETTINGS["disable_sms"] as! Bool == true &&
-                        GloVar.shared.SETTINGS["disable_call"] as! Bool == true
-                    ) {
+                    var availableMethods = [String]()
+                    if !disableCallConfirm { availableMethods.append("call_confirm") }
+                    if !disableCall { availableMethods.append("call") }
+                    if !disableSms { availableMethods.append("sms") }
+
+                    if availableMethods.isEmpty {
+                        self.main_auth_mode = "call_confirm"
+                        self.auth_mode = "call_confirm"
                         self.authorizationButton.setTitle(setLocale(name: "SIGN_IN"), for: .normal)
-                        
                         self.authorizationButton.isHidden = false
                         self.authorizationSmsButton.isHidden = true
-                        self.authorizationButtonBottomConstraint.constant = 10
-                    }
-                    
-                    if (
-                        GloVar.shared.SETTINGS["disable_sms"] as! Bool == false &&
-                        GloVar.shared.SETTINGS["disable_call"] as! Bool == true
-                    ) {
-                        self.authorizationButton.setTitle(setLocale(name: "GET_CODE_VIA_SMS"), for: .normal)
+                        if self.authorizationCallButton != nil {
+                            self.authorizationCallButton.isHidden = true
+                        }
+                    } else {
+                        self.main_auth_mode = availableMethods[0]
+                        self.auth_mode = availableMethods[0]
+                        
+                        if self.auth_mode == "call_confirm" {
+                            self.authorizationButton.setTitle(setLocale(name: "AUTH_BY_CALL_CONFIRM"), for: .normal)
+                        } else if self.auth_mode == "call" {
+                            self.authorizationButton.setTitle(setLocale(name: "CALL"), for: .normal)
+                        } else if self.auth_mode == "sms" {
+                            self.authorizationButton.setTitle(setLocale(name: "GET_CODE_VIA_SMS"), for: .normal)
+                        }
+                        
+                        let showCallBtn = !disableCall && self.auth_mode != "call"
+                        let showSmsBtn = !disableSms && self.auth_mode != "sms"
+                        
+                        if self.authorizationCallButton != nil {
+                            self.authorizationCallButton.isHidden = !showCallBtn
+                            if showCallBtn {
+                                self.authorizationCallButton.setTitle(setLocale(name: "CALL"), for: .normal)
+                            }
+                        }
+                        
+                        self.authorizationSmsButton.isHidden = !showSmsBtn
+                        if showSmsBtn {
+                            self.authorizationSmsButton.setTitle(setLocale(name: "GET_CODE_VIA_SMS"), for: .normal)
+                        }
                         
                         self.authorizationButton.isHidden = false
-                        self.authorizationSmsButton.isHidden = true
-                        self.authorizationButtonBottomConstraint.constant = 10
-                    }
-                    
-                    if (
-                        GloVar.shared.SETTINGS["disable_sms"] as! Bool == true &&
-                        GloVar.shared.SETTINGS["disable_call"] as! Bool == false
-                    ) {
-                        self.authorizationButton.setTitle(setLocale(name: "CALL"), for: .normal)
-                        
-                        self.authorizationButton.isHidden = false
-                        self.authorizationSmsButton.isHidden = true
-                        self.authorizationButtonBottomConstraint.constant = 10
-                    }
-                    
-                    if (
-                        GloVar.shared.SETTINGS["disable_sms"] as! Bool == false &&
-                        GloVar.shared.SETTINGS["disable_call"] as! Bool == false
-                    ) {
-                        self.authorizationButton.setTitle(setLocale(name: "CALL"), for: .normal)
-                        
-                        self.authorizationButton.isHidden = false
-                        self.authorizationSmsButton.isHidden = false
-                        self.authorizationButtonBottomConstraint.constant = 71
                     }
                 })
             },
@@ -460,6 +448,9 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
                 self.guestConfirmVC = self.storyboard?.instantiateViewController(withIdentifier: "GuestConfirmVC") as? GuestConfirmViewController
                 self.guestConfirmVC?.parentVC = self
                 self.guestConfirmVC?.phoneNumber = phoneNumber
+                self.guestConfirmVC?.auth_mode = self.auth_mode
+                self.guestConfirmVC?.call_id = ""
+                self.guestConfirmVC?.call_phone = ""
                 self.guestConfirmVC?.auth_mode = self.auth_mode
                 self.guestConfirmVC!.view.alpha = 0
                 self.guestConfirmVC!.view.frame = self.view.frame
@@ -490,15 +481,52 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
         let guest = Guest()
         let profile = Profile()
         var params = [String: Any]()
-        params["phone"] = self.phoneField.text
-        if self.auth_mode == "call" {
+        var phoneText = self.phoneField.text
+        params["phone"] = phoneText
+        if self.auth_mode == "call" || self.auth_mode == "call_confirm" {
             params["method"] = self.auth_mode
         }
+        
+        if self.auth_mode == "call_confirm" {
+            phoneText = self.phoneField.text?.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        }
+        
         guest.authorizationOnServer(
             activity: self,
             params: params,
             success: {auth_data in
                 DispatchQueue.main.async(execute: {
+                    
+                    if self.auth_mode == "call_confirm" {
+                        if let complete = auth_data["complete"] as? Bool, complete == true {
+                            if let call_id = auth_data["call_id"], let call_phone = auth_data["call_phone"] as? String {
+                                DispatchQueue.main.async(execute: {
+                                    if self.guestConfirmVC == nil {
+                                        self.guestConfirmVC = self.storyboard?.instantiateViewController(withIdentifier: "GuestConfirmVC") as? GuestConfirmViewController
+                                        self.guestConfirmVC?.parentVC = self
+                                        self.guestConfirmVC?.phoneNumber = self.phoneField.text!
+                                        self.guestConfirmVC?.auth_mode = self.auth_mode
+                                        self.guestConfirmVC?.call_id = "\(call_id)"
+                                        self.guestConfirmVC?.call_phone = call_phone
+                                        self.guestConfirmVC!.view.alpha = 0
+                                        self.guestConfirmVC!.view.frame = self.view.frame
+
+                                        UIView.transition(
+                                            with: self.view,
+                                            duration: 0.3,
+                                            options: [.curveEaseIn],
+                                            animations: {
+                                                self.view.addSubview(self.guestConfirmVC!.view)
+                                                self.guestConfirmVC!.view.alpha = 1
+                                            },
+                                            completion: { _ in }
+                                        )
+                                    }
+                                })
+                                return
+                            }
+                        }
+                    }
                     
                     if auth_data.keys.contains("token") {
                         profile.saveCabinetToken(token: auth_data["token"] as! String)
@@ -562,10 +590,7 @@ class GuestViewController: UIViewController, UITextFieldDelegate {
                             self.performSegueToReturnBack()
                         }
                         break
-                    case "sms":
-                        self.openConfirm(phoneNumber: self.phoneField.text!)
-                        break
-                    case "call":
+                    case "sms", "call", "call_confirm":
                         self.openConfirm(phoneNumber: self.phoneField.text!)
                         break
                     default:
