@@ -351,14 +351,50 @@ class BasketPlacingDeliveryViewController: UIViewController {
 
             // Получите текущую дату и время
             let currentDate = Date()
-            // Добавьте 10 минут к текущему времени
-            let minDate = Calendar.current.date(byAdding: .minute, value: 10, to: currentDate) ?? currentDate
+            // Добавьте 60 минут к текущему времени
+            let minDate = Calendar.current.date(byAdding: .minute, value: 60, to: currentDate) ?? currentDate
+
+            var currentSelectedDate = currentDate
+            var isToday = false
+            if let delivery_date = self.dateFieldLabel.text, delivery_date != setLocale(name: "SELECT_DATE") {
+                currentSelectedDate = getDateFromFormatString(date_str: delivery_date, format_string: "dd.MM.yyyy") ?? currentDate
+                let todayStr = getFormatStringFromDate(date: currentDate, format_string: "dd.MM.yyyy")
+                if delivery_date == todayStr {
+                    isToday = true
+                }
+            }
+
+            var pickerMinDate: Date?
+            var pickerMaxDate: Date?
+            if let wDates = self.getWorkingDates(for: currentSelectedDate) {
+                let openingPlus60 = Calendar.current.date(byAdding: .minute, value: 60, to: wDates.from) ?? wDates.from
+                pickerMinDate = openingPlus60
+                pickerMaxDate = wDates.to
+                if isToday {
+                    pickerMinDate = max(minDate, openingPlus60)
+                }
+            }
 
             var begin_date: Date?
             if self.timeFieldLabel.text == setLocale(name: "SELECT_TIME") {
-                begin_date = minDate
+                begin_date = pickerMinDate ?? minDate
             } else {
                 begin_date = getDateFromFormatString(date_str: self.timeFieldLabel.text!, format_string: "HH:mm")
+                if let bDate = begin_date {
+                    let calendar = Calendar.current
+                    var timeComponents = calendar.dateComponents([.hour, .minute], from: bDate)
+                    var todayComponents = calendar.dateComponents([.year, .month, .day], from: pickerMinDate ?? minDate)
+                    todayComponents.hour = timeComponents.hour
+                    todayComponents.minute = timeComponents.minute
+                    begin_date = calendar.date(from: todayComponents)
+                    
+                    if let pMin = pickerMinDate, begin_date! < pMin {
+                        begin_date = pMin
+                    }
+                    if let pMax = pickerMaxDate, begin_date! > pMax {
+                        begin_date = pMax
+                    }
+                }
             }
             
             let date_str = getFormatStringFromDate(date: begin_date!, format_string: "HH:mm", locale: NSLocale(localeIdentifier: "en_GB") as Locale)
@@ -382,8 +418,14 @@ class BasketPlacingDeliveryViewController: UIViewController {
             self.datePicker.autoresizingMask = .flexibleWidth
             self.datePicker.datePickerMode = .time
             self.datePicker.locale = Locale(identifier: GloVar.shared.getCurrentLocale())
-            self.datePicker.minimumDate = minDate
+            
             self.datePicker.date = begin_date!
+            if let pMin = pickerMinDate {
+                self.datePicker.minimumDate = pMin
+            }
+            if let pMax = pickerMaxDate {
+                self.datePicker.maximumDate = pMax
+            }
             self.datePicker.addTarget(
                 self,
                 action: #selector(self.timeChanged(_:)),
@@ -452,25 +494,38 @@ class BasketPlacingDeliveryViewController: UIViewController {
             working_from != "" &&
             working_to != ""
         ) {
-            let begin_datetime_str = self.dateFieldLabel.text! + " " + working_from + ":00"
-            let end_datetime_str = self.dateFieldLabel.text! + " " + working_to + ":00"
-            let check_datetime_str = self.dateFieldLabel.text! + " " + self.timeFieldLabel.text! + ":00"
+            func timeToMinutes(_ time: String) -> Int? {
+                let parts = time.split(separator: ":").map { String($0) }
+                if parts.count != 2 { return nil }
+                guard let hours = Int(parts[0]), let minutes = Int(parts[1]) else { return nil }
+                return hours * 60 + minutes
+            }
             
-            var d_begin = getDateFromFormatString(date_str: begin_datetime_str, format_string: "dd.MM.yyyy HH.mm:ss")
-            let d_end = getDateFromFormatString(date_str: end_datetime_str, format_string: "dd.MM.yyyy HH.mm:ss")
-            let d_check = getDateFromFormatString(date_str: check_datetime_str, format_string: "dd.MM.yyyy HH.mm:ss")
-
-            d_begin!.addTimeInterval(3600) // Один час
+            guard let fromMinutes = timeToMinutes(working_from),
+                  let toMinutes = timeToMinutes(working_to),
+                  let checkMinutes = timeToMinutes(self.timeFieldLabel.text!)
+            else {
+                return
+            }
             
-            var before_valid = true
-            before_valid = d_check! < d_begin!
-            var after_valid = true
-            after_valid = d_check! > d_end!
-            if before_valid || after_valid {
-                let time_begin_str = getFormatStringFromDate(date: d_begin!, format_string: "HH:mm")
-                let time_end_str = getFormatStringFromDate(date: d_end!, format_string: "HH:mm")
+            let beginMinutes = fromMinutes
+            var valid = false
+            if fromMinutes == toMinutes {
+                valid = true
+            } else if toMinutes > fromMinutes {
+                valid = checkMinutes >= beginMinutes && checkMinutes <= toMinutes
+            } else {
+                valid = checkMinutes >= beginMinutes || checkMinutes <= toMinutes
+            }
+            
+            if !valid {
+                let time_begin_str = working_from
+                let time_end_str = working_to
                 
                 var alert_text = setLocale(name: "DELIVERY_TIME_SELECT_ALERT")
+                if let method = self.current_order?["method"] as? String, method == "pickup" {
+                    alert_text = setLocale(name: "PICKUP_TIME_SELECT_ALERT")
+                }
                 alert_text = alert_text.replacingOccurrences(of: "{time_begin}", with: time_begin_str)
                 alert_text = alert_text.replacingOccurrences(of: "{time_end}", with: time_end_str)
                 
@@ -480,8 +535,9 @@ class BasketPlacingDeliveryViewController: UIViewController {
                     self.timeFieldLabel.text = setLocale(name: "SELECT_TIME")
                 })
             }
+
+            }
         }
-    }
     
     @objc func onTimeCancelButtonClick() {
         DispatchQueue.main.async(execute: {
