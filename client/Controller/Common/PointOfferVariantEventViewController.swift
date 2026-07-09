@@ -442,7 +442,7 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             } else {
                 dt_to = getDateFromFormatString(date_str: detail["date_to"] as! String, format_string: "yyyy-MM-dd")
                 dt_to_str = getFormatStringFromDate(date: dt_to!, format_string: "dd.MM.yyyy")
-                to_valid = dt! > dt_to!
+                to_valid = dt! <= dt_to!
             }
             var dt_today = Date()
             let dt_today_str = getFormatStringFromDate(date: dt_today, format_string: "dd.MM.yyyy")
@@ -706,6 +706,7 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -431,6 +431,7 @@ class RealtyToBuyMyBookingCurrentViewController: UIViewController, UITableViewDa
             (cell as! RealtyToBuyMyBookingCurrentCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

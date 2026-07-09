@@ -431,6 +431,7 @@ class EstateToRentMyBookingCurrentViewController: UIViewController, UITableViewD
             (cell as! EstateToRentMyBookingCurrentCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

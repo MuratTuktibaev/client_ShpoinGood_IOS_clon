@@ -409,6 +409,7 @@ class BottomSheetPointInfoViewController: UIViewController, UITableViewDataSourc
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

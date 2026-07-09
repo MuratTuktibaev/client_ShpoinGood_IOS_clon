@@ -735,6 +735,7 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

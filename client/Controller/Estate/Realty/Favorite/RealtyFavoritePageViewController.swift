@@ -487,6 +487,7 @@ class RealtyFavoritePageViewController: UIViewController, UITableViewDataSource,
         
         (cell as! RealtyFavoriteCell).refreshField(field: row, index: indexPath.row, vc: self)
         
+        cell.selectionStyle = .none
         return cell
     }
     

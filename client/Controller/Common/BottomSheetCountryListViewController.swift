@@ -459,6 +459,7 @@ class BottomSheetCountryListViewController: UIViewController, UITableViewDataSou
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

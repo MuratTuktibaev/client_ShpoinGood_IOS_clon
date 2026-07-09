@@ -297,6 +297,7 @@ class SettingsViewController: UIViewController, UITableViewDataSource, UITableVi
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -328,6 +328,7 @@ class ProfileNotificationItemViewController: UIViewController, UITableViewDataSo
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

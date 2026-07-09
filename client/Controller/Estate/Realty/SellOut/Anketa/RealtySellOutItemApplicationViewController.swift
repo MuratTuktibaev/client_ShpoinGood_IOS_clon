@@ -888,6 +888,7 @@ class RealtySellOutItemApplicationViewController: UIViewController, UITableViewD
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

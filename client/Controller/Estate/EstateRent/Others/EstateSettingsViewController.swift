@@ -301,6 +301,7 @@ class EstateSettingsViewController: UIViewController, UITableViewDataSource, UIT
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

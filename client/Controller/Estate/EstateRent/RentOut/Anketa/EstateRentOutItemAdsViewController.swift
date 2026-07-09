@@ -1021,6 +1021,7 @@ class EstateRentOutItemAdsViewController: UIViewController, UITableViewDataSourc
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

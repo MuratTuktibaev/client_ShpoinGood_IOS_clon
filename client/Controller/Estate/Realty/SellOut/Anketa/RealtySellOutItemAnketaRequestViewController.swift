@@ -1047,6 +1047,7 @@ class RealtySellOutItemAnketaRequestViewController: UIViewController, UITableVie
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

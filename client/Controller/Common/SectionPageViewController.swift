@@ -571,6 +571,7 @@ class SectionPageViewController: UIViewController, UITableViewDataSource, UITabl
             cell.refreshField_2(field: self.LIST[index_2], index: index_2)
         }
         
+        cell.selectionStyle = .none
         return cell
 
     }

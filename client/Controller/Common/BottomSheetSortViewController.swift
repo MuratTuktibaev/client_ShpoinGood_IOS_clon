@@ -312,6 +312,7 @@ class BottomSheetSortListViewController: UIViewController, UITableViewDataSource
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

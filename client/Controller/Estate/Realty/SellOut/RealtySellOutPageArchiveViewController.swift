@@ -455,6 +455,7 @@ class RealtySellOutPageArchiveViewController: UIViewController, UITableViewDataS
             (cell as! RealtySellOutPageArchiveCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

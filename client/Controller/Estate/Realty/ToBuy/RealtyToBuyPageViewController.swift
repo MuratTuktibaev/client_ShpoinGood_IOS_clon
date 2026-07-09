@@ -1715,6 +1715,7 @@ class RealtyToBuyPageViewController: UIViewController, UITableViewDataSource, UI
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

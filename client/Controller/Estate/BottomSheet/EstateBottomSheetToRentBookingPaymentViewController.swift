@@ -354,6 +354,7 @@ class EstateBottomSheetToRentBookingPaymentViewController: UIViewController, UIT
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

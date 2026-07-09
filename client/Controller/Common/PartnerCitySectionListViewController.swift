@@ -270,6 +270,7 @@ class PartnerCitySectionListViewController: UIViewController, UITableViewDataSou
             vc: self
         )
         
+        cell.selectionStyle = .none
         return cell
     }
     

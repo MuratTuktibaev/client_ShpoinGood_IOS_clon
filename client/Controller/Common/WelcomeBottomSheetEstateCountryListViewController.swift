@@ -434,6 +434,7 @@ class WelcomeBottomSheetEstateCountryListViewController: UIViewController, UITab
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

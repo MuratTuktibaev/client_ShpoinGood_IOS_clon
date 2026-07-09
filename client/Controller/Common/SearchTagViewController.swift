@@ -730,6 +730,7 @@ class SearchTagViewController: UIViewController, UITableViewDataSource, UITableV
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

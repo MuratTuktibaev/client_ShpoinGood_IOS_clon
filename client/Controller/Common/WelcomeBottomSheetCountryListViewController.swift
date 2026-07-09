@@ -331,6 +331,7 @@ class WelcomeBottomSheetCountryListViewController: UIViewController, UITableView
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

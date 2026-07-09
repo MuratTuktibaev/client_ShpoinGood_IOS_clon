@@ -456,6 +456,7 @@ class RealtySellOutPageModerationViewController: UIViewController, UITableViewDa
             (cell as! RealtySellOutPageModerationCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

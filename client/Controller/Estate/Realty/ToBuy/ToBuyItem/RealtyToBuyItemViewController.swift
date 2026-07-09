@@ -1232,6 +1232,7 @@ class RealtyToBuyItemViewController: UIViewController, UITableViewDataSource, UI
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -2304,7 +2304,9 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
-            return UITableViewCell()
+            let cell = UITableViewCell()
+            cell.selectionStyle = .none
+            return cell
         }
         let row = self.LIST[indexPath.row]
         
@@ -2409,6 +2411,7 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             var index_2 = (indexPath.row - before_rows) * 2 + 1
             
             guard index_1 >= 0 && index_1 < self.OFFER_LIST.count else {
+                cell.selectionStyle = .none
                 return cell
             }
             
@@ -2430,6 +2433,7 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

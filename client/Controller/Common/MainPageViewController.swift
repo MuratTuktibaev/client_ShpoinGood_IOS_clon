@@ -3462,13 +3462,17 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         
         guard indexPath.row < self.LIST.count else {
-            return UITableViewCell()
+            let cell = UITableViewCell()
+            cell.selectionStyle = .none
+            return cell
         }
         
         let row = self.LIST[indexPath.row]
         
         guard let cellIdentifier = row["cell"] as? String else {
-            return UITableViewCell()
+            let cell = UITableViewCell()
+            cell.selectionStyle = .none
+            return cell
         }
         
         let cell = tableView.dequeueReusableCell(
@@ -3526,6 +3530,7 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

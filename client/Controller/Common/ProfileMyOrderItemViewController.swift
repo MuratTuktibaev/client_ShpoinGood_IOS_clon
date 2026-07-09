@@ -1590,6 +1590,7 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

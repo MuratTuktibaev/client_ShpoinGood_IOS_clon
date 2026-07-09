@@ -390,6 +390,7 @@ class BottomSheetAddressListViewController: UIViewController, UITableViewDataSou
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

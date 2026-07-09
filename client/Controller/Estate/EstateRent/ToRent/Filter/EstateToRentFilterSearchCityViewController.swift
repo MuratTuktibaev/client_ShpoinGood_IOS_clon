@@ -398,6 +398,7 @@ class EstateToRentFilterSearchCityViewController: UIViewController, UITableViewD
             vc: self
         )
         
+        cell.selectionStyle = .none
         return cell
     }
     

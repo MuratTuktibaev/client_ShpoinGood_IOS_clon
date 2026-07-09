@@ -752,6 +752,7 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

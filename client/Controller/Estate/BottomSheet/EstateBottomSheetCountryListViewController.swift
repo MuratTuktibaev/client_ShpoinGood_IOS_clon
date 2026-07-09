@@ -379,6 +379,7 @@ class EstateBottomSheetCountryListViewController: UIViewController, UITableViewD
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

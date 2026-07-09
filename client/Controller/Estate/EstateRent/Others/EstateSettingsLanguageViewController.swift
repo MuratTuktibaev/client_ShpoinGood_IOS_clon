@@ -377,6 +377,7 @@ class EstateSettingsLanguageViewController: UIViewController, UITableViewDataSou
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

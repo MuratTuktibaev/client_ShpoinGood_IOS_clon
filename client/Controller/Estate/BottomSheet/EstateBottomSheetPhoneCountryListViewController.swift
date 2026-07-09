@@ -340,6 +340,7 @@ class EstateBottomSheetPhoneCountryListViewController: UIViewController, UITable
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

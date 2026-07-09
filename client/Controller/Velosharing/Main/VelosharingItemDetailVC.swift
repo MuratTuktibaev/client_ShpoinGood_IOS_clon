@@ -573,6 +573,7 @@ extension VelosharingItemDetailVC: UITableViewDelegate, UITableViewDataSource {
         if let params = detailProduct?.params, params.count > 0 {
             cell.configure(params[indexPath.item])
         }
+        cell.selectionStyle = .none
         return cell
     }
     

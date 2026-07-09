@@ -1018,6 +1018,7 @@ class RealtySellOutItemDetailsViewController: UIViewController, UITableViewDataS
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

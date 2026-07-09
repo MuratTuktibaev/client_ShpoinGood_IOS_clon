@@ -376,6 +376,7 @@ class EstateBottomSheetFilterShortListViewController: UIViewController, UITableV
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

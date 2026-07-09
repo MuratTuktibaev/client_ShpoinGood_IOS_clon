@@ -376,6 +376,7 @@ class RealtyToBuyItemReviewViewController: UIViewController, UITableViewDataSour
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -571,6 +571,7 @@ class PartnerCountryViewController: UIViewController, UITableViewDataSource, UIT
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

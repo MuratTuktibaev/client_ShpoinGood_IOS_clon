@@ -988,6 +988,7 @@ class EstateRentOutItemDetailsViewController: UIViewController, UITableViewDataS
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

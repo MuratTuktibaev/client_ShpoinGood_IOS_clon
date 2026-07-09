@@ -624,6 +624,7 @@ class SearchCityViewController: UIViewController, UITableViewDataSource, UITable
             vc: self
         )
         
+        cell.selectionStyle = .none
         return cell
     }
     

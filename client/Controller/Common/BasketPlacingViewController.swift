@@ -1685,6 +1685,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

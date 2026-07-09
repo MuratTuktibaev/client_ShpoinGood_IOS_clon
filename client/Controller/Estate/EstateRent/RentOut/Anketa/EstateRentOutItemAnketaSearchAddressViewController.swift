@@ -593,6 +593,7 @@ class EstateRentOutItemAnketaSearchAddressViewController: UIViewController, UITa
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

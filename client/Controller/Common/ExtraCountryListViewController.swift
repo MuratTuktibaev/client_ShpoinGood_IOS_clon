@@ -774,6 +774,7 @@ class ExtraCountryListViewController: UIViewController, UITableViewDataSource, U
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

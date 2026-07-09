@@ -554,6 +554,7 @@ class EstateRentOutItemAnketaAddPhotoViewController:  UIViewController, UITableV
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

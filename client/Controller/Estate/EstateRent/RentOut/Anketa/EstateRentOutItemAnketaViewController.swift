@@ -1952,6 +1952,7 @@ class EstateRentOutItemAnketaViewController: UIViewController, UITableViewDataSo
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

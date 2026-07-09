@@ -1184,6 +1184,7 @@ class RealtyToBuyFilterViewController: UIViewController, UITableViewDataSource, 
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

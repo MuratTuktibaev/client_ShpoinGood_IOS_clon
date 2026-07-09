@@ -327,6 +327,7 @@ class BottomSheetPaymentViewController: UIViewController, UITableViewDataSource,
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

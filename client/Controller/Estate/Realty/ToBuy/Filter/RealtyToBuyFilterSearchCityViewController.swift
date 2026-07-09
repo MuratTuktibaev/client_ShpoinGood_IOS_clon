@@ -407,6 +407,7 @@ class RealtyToBuyFilterSearchCityViewController: UIViewController, UITableViewDa
             vc: self
         )
         
+        cell.selectionStyle = .none
         return cell
     }
     

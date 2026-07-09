@@ -319,6 +319,7 @@ class BottomSheetPhoneCountryListViewController: UIViewController, UITableViewDa
             )
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

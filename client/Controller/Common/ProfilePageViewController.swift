@@ -1196,6 +1196,7 @@ class ProfilePageViewController: UIViewController, UITableViewDataSource, UITabl
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

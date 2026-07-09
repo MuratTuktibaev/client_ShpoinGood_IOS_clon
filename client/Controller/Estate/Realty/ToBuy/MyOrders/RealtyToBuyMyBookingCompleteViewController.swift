@@ -431,6 +431,7 @@ class RealtyToBuyMyBookingCompleteViewController: UIViewController, UITableViewD
             (cell as! RealtyToBuyMyBookingCompleteCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

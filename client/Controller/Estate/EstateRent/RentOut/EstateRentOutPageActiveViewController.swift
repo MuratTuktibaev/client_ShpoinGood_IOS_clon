@@ -444,6 +444,7 @@ class EstateRentOutPageActiveViewController: UIViewController, UITableViewDataSo
             (cell as! EstateRentOutPageActiveCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

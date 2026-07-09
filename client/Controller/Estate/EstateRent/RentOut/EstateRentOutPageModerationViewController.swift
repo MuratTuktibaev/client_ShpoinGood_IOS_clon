@@ -445,6 +445,7 @@ class EstateRentOutPageModerationViewController: UIViewController, UITableViewDa
             (cell as! EstateRentOutPageModerationCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

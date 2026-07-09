@@ -549,6 +549,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
         
         (cell as! FavoriteCell).refreshField(field: row, index: indexPath.row, vc: self)
         
+        cell.selectionStyle = .none
         return cell
     }
     

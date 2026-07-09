@@ -375,6 +375,7 @@ class RealtyToBuyItemTimeZoneViewController: UIViewController, UITableViewDataSo
             vc: self
         )
         
+        cell.selectionStyle = .none
         return cell
     }
     

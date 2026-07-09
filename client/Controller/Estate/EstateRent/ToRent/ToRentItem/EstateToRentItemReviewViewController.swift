@@ -376,6 +376,7 @@ class EstateToRentItemReviewViewController: UIViewController, UITableViewDataSou
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

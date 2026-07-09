@@ -818,6 +818,7 @@ class ProfileMyAddressEditViewController: UIViewController, UITableViewDataSourc
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

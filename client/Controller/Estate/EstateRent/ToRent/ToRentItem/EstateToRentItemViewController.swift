@@ -1198,6 +1198,7 @@ class EstateToRentItemViewController: UIViewController, UITableViewDataSource, U
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

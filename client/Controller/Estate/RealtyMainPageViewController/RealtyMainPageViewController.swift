@@ -683,9 +683,12 @@ extension RealtyMainPageViewController: UITableViewDataSource, UITableViewDelega
                 break
             }
             
+            cell.selectionStyle = .none
             return cell
         }
-        return UITableViewCell()
+        let cell = UITableViewCell()
+        cell.selectionStyle = .none
+        return cell
     }
     
     @objc private func refreshTable(_ sender: Any) {

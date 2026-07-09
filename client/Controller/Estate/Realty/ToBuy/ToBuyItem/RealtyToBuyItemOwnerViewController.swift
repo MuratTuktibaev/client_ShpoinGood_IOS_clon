@@ -567,6 +567,7 @@ class RealtyToBuyItemOwnerViewController: UIViewController, UITableViewDataSourc
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

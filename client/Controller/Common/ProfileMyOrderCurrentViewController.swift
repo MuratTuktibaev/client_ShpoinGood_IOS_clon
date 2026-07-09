@@ -393,6 +393,7 @@ class ProfileMyOrderCurrentViewController: UIViewController, UITableViewDataSour
             (cell as! ProfileMyOrderCurrentCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -888,6 +888,7 @@ class EstateToRentMyBookingItemViewController: UIViewController, UITableViewData
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

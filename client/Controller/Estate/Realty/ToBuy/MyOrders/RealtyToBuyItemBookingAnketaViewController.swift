@@ -1028,6 +1028,7 @@ class RealtyToBuyItemBookingAnketaViewController: UIViewController, UITableViewD
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

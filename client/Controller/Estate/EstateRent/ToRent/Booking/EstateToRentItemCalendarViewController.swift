@@ -1803,6 +1803,7 @@ class EstateToRentItemCalendarViewController: UIViewController, UITableViewDataS
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

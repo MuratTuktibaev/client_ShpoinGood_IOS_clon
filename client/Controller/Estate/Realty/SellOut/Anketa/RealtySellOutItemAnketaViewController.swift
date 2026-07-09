@@ -2040,6 +2040,7 @@ class RealtySellOutItemAnketaViewController: UIViewController, UITableViewDataSo
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -395,6 +395,7 @@ class ProfileMyOrderCompleteViewController: UIViewController, UITableViewDataSou
             (cell as! ProfileMyOrderCompleteCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

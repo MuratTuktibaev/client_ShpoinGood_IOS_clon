@@ -2889,6 +2889,7 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

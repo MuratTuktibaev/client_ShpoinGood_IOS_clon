@@ -422,6 +422,7 @@ class RealtyProfilePersonalDataViewController: UIViewController, UITableViewData
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

@@ -391,6 +391,7 @@ class ProfileMyOrderViewController: UIViewController, UITableViewDataSource, UIT
             (cell as! ProfileMyOrderCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

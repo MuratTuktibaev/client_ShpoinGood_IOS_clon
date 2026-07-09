@@ -454,6 +454,7 @@ class RealtySellOutPageActiveViewController: UIViewController, UITableViewDataSo
             (cell as! RealtySellOutPageActiveCell).refreshField(field: row, index: indexPath.row, vc: self)
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     

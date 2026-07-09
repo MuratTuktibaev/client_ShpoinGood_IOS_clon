@@ -333,6 +333,7 @@ class EstateProfileNotificationItemViewController: UIViewController, UITableView
             break
         }
         
+        cell.selectionStyle = .none
         return cell
     }
     
