@@ -1280,7 +1280,7 @@ class RealtySellOutItemAnketaViewController: UIViewController, UITableViewDataSo
     @IBAction func saveButton_Click(_ sender: Any) {
         GloVar.shared.delay(saveButton.rippleDuration) {
             
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             if self.item_id == nil {
                 self.addNewRentOutItem()
@@ -1329,7 +1329,7 @@ class RealtySellOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func addNewRentOutItem() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         let estate = Realty()
         estate.setSellOutCreateOnServer(
             activity: self,
@@ -1410,7 +1410,7 @@ class RealtySellOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func editRentOutItem() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         let estate = Realty()
         estate.setSellOutEditOnServer(
             activity: self,
@@ -1518,7 +1518,7 @@ class RealtySellOutItemAnketaViewController: UIViewController, UITableViewDataSo
     }
     
     func refreshAnketa() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let estate = Realty()
         if self.item_id == nil {

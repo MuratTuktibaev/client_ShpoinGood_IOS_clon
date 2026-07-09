@@ -1010,7 +1010,7 @@ class RealtyToBuyItemViewController: UIViewController, UITableViewDataSource, UI
     }
     
     func refreshItem() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let estate = Realty()
         estate.getToBuyItemFromServer(

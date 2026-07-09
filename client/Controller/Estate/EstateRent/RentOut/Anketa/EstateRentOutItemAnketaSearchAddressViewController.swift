@@ -483,7 +483,7 @@ class EstateRentOutItemAnketaSearchAddressViewController: UIViewController, UITa
     }
     
     func refreshMyAddressList() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         DispatchQueue.main.async(execute: {
             let profile = Profile()

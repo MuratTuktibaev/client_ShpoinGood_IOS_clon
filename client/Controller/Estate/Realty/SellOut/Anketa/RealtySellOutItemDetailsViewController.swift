@@ -822,7 +822,7 @@ class RealtySellOutItemDetailsViewController: UIViewController, UITableViewDataS
     }
     
     func refreshItem() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let estate = Realty()
         estate.getSellOutItemDetailsFromServer(

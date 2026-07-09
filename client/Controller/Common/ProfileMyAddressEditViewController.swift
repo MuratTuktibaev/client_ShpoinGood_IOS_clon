@@ -54,7 +54,7 @@ class ProfileMyAddressEditAddressCell: UITableViewCell {
                     return
                 }
                 
-                ProgressHUD.animate()
+                ProgressHUD.show()
                 
                 let locationManager = CLLocationManager()
                 

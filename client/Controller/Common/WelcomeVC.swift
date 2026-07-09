@@ -277,7 +277,7 @@ extension WelcomeVC {
     
     func getLanguageListFromServer() {
         DispatchQueue.main.async {
-            ProgressHUD.animate()
+            ProgressHUD.show()
         }
         let language = Language()
         language.getLanguageListFromServer(

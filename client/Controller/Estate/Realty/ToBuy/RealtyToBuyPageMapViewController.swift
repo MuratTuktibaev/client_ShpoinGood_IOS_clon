@@ -56,7 +56,7 @@ class RealtyToBuyPageMapViewController: UIViewController, CLLocationManagerDeleg
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     

@@ -540,7 +540,7 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var order_index = -1
             var offer_index = -1
@@ -609,7 +609,7 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var order_index = -1
             
@@ -1028,7 +1028,7 @@ class BasketPageOfferServiceCell: UITableViewCell {
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var order_index = -1
             var offer_index = -1
@@ -1098,7 +1098,7 @@ class BasketPageOfferServiceCell: UITableViewCell {
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var order_index = -1
             
@@ -1328,7 +1328,7 @@ class BasketPageOfferEventVariantCell: UITableViewCell {
     @IBOutlet weak var minusButton: MKButton!
     @IBAction func minusButton_Click(_ sender: Any) {
         GloVar.shared.delay(minusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var order_index = -1
             var offer_index = -1
@@ -1393,7 +1393,7 @@ class BasketPageOfferEventVariantCell: UITableViewCell {
     @IBOutlet weak var plusButton: MKButton!
     @IBAction func plusButton_Click(_ sender: Any) {
         GloVar.shared.delay(plusButton.rippleDuration) {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             if self.vc!.basket_order_list!.count > 0 {
                 for i in 0...self.vc!.basket_order_list!.count - 1 {
@@ -2183,7 +2183,7 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             self.tableViewTopConstraint.constant = 0
         })
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         // Получение профиля
         if GloVar.shared.getPref(key: PREF_CABINET_TOKEN, def: "") == "" {

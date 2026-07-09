@@ -839,7 +839,7 @@ class RealtySellOutItemCalendarViewController: UIViewController, UITableViewData
     }
     
     func freeEditDates() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         self.edit_dates = Array<String>()
         self.click_day_count = 0
         self.edit_mode = ""
@@ -922,7 +922,7 @@ class RealtySellOutItemCalendarViewController: UIViewController, UITableViewData
     }
     
     func addEditDates(day_block: [String: Any]) {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let language = Language()
         let locale = Locale(identifier: language.getCurrentLanguage(default_language: DEFAULT_LOCALE))
@@ -1003,7 +1003,7 @@ class RealtySellOutItemCalendarViewController: UIViewController, UITableViewData
         }
         self.can_refresh = false
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let now = Date()
         

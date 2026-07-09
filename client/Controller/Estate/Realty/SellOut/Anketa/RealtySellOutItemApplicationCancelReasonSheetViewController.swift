@@ -305,7 +305,7 @@ class RealtySellOutItemApplicationCancelReasonSheetViewController: UIViewControl
                 guard let reason = self.reasonText, reason.count > 0 else { return }
                 var params = [String: Any]()
                 params["text"] = reason
-                ProgressHUD.animate()
+                ProgressHUD.show()
                 let estate = Realty()
                 estate.sendSellOutItemToCancelPrepareApplicationOnServer(
                     activity: self.parentVC!,

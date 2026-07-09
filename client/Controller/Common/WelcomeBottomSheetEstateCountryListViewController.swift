@@ -51,7 +51,7 @@ class WelcomeBottomSheetEstateCountryListCell: UITableViewCell {
     @IBAction func selectCountryButton_Click(_ sender: Any) {
         GloVar.shared.delay(selectCountryButton.rippleDuration) {
             
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
 //            let country = Country()
             let countryEstate = CountryEstate()

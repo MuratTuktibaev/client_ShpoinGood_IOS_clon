@@ -304,7 +304,7 @@ class SearchCityViewController: UIViewController, UITableViewDataSource, UITable
     }
     
     func backFunction() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = self.OLD_COUNTRY!
         

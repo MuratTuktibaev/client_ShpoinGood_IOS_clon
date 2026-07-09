@@ -269,7 +269,7 @@ class RealtyMainPageViewController: UIViewController {
         self.LIST.append(realty_select_kind_cell)
         
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
         let realty = Realty()
         
         realty.getMainFromServer(activity: self,

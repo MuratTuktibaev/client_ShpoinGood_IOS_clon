@@ -67,13 +67,13 @@ class FullPhotoGalleryViewController: UIViewController {
         super.viewDidAppear(true)
         
         if GloVar.shared.go_to_main_from_basket {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             self.performSegueToReturnBack()
             return
         }
         
         if GloVar.shared.go_to_estate_main_from_booking {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             self.performSegueToReturnBack()
             return
         }
@@ -214,7 +214,7 @@ class FullPhotoGalleryViewController: UIViewController {
     // ******************************************
     @objc private func back(_ sender: Any) {
         DispatchQueue.main.async(execute: {
-            ProgressHUD.animate()
+            ProgressHUD.show()
             self.performSegueToReturnBack()
         })
     }

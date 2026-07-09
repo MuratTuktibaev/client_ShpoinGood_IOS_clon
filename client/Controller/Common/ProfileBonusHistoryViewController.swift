@@ -584,7 +584,7 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
     func refreshBonusHistory() {
         DispatchQueue.main.async(execute: {
             self.balanceBackView.isHidden = true
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             let profile = Profile()
             profile.getProfileBonusFromServer(
@@ -611,7 +611,7 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
     func refreshBonusHistoryList() {
         DispatchQueue.main.async(execute: {
             self.balanceBackView.isHidden = false
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             if self.date_from == "" || self.date_to == "" {
                 self.periodValueLabel.text = setLocale(name: "SELECT_PERIOD")

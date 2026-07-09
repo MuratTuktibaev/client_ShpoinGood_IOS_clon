@@ -274,7 +274,7 @@ class RealtyToBuyMyBookingItemWhiteButtonCell: UITableViewCell {
                 break
             case "can_cancel":
                 
-                ProgressHUD.animate()
+                ProgressHUD.show()
                 let estate = Estate()
                 estate.cancelToRentMyBookingItemFromServer(
                     activity: self.vc!,
@@ -338,7 +338,7 @@ class RealtyToBuyMyBookingItemPurpleButtonCell: UITableViewCell {
                 break
             case "can_finished":
                 
-                ProgressHUD.animate()
+                ProgressHUD.show()
                 let estate = Estate()
                 estate.confirmToRentMyBookingItemFromServer(
                     activity: self.vc!,
@@ -681,7 +681,7 @@ class RealtyToBuyMyBookingItemViewController: UIViewController, UITableViewDataS
     }
     
     func refreshItem() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let estate = Realty()
         estate.getToBuyMyBookingItemFromServer(

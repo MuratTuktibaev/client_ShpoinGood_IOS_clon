@@ -303,7 +303,7 @@ class WelcomeViewControllerOLD: UIViewController {
                             title: setLocale(name: "POINTS_BUTTON"),
                             style: .default,
                             handler: { _ in
-                                ProgressHUD.animate()
+                                ProgressHUD.show()
                                 
                                 DispatchQueue.main.async(execute: {
                                     //if CLLocationManager.locationServicesEnabled() {
@@ -330,7 +330,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.animate()
+                                                ProgressHUD.show()
                                                 
                                                 
                                                 let alert = UIAlertController(
@@ -434,7 +434,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.animate()
+                                                ProgressHUD.show()
                                                 
                                                 DispatchQueue.main.async(execute: {
                                                     let vc = self.storyboard?.instantiateViewController(withIdentifier: "MapAddressVC") as! MapAddressViewControllerOLD
@@ -535,7 +535,7 @@ class WelcomeViewControllerOLD: UIViewController {
                             title: setLocale(name: "POINTS_BUTTON"),
                             style: .default,
                             handler: { _ in
-                                ProgressHUD.animate()
+                                ProgressHUD.show()
                                 
                                 DispatchQueue.main.async(execute: {
                                     //if CLLocationManager.locationServicesEnabled() {
@@ -562,7 +562,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.animate()
+                                                ProgressHUD.show()
                                                 
                                                 
                                                 let alert = UIAlertController(
@@ -666,7 +666,7 @@ class WelcomeViewControllerOLD: UIViewController {
                                             title: setLocale(name: "ON_THE_MAP"),
                                             style: .default,
                                             handler: { _ in
-                                                ProgressHUD.animate()
+                                                ProgressHUD.show()
                                                 
                                                 DispatchQueue.main.async(execute: {
                                                     let vc = self.storyboard?.instantiateViewController(withIdentifier: "MapAddressVC") as! MapAddressViewControllerOLD
@@ -775,7 +775,7 @@ class WelcomeViewControllerOLD: UIViewController {
     // СПИСОК (НАЧАЛО)
     // ******************************************
     func reloadWelcome() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let country = Country()
         self.current_country = country.getCurrentCountry()

@@ -257,7 +257,7 @@ class WelcomeMapVC: UIViewController {
     }
     
     func continueAddress() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         let country = Country()
         country.getCountryListFromServer(
             activity: self,
@@ -460,7 +460,7 @@ class WelcomeMapVC: UIViewController {
     
     
     func backFunction() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = self.OLD_COUNTRY!
         

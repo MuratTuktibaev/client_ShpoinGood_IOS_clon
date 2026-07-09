@@ -1059,7 +1059,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 return
             }
             
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             var params = [String: Any]()
             params["address"] = self.current_default_delivery_address!["address"]
@@ -1182,7 +1182,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
     }
     
     func refreshAddress() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let geo = Geo()
         self.current_delivery_address_list = geo.getDeliveryAddressList()

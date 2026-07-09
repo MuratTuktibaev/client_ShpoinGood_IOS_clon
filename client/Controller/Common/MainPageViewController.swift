@@ -1992,7 +1992,7 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
         // Проверяем на обновление
         self.checkAppVersion()
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
         self.view.frame = GloVar.shared.main_frame!
         DispatchQueue.main.async(execute: {
             self.view.layoutIfNeeded()

@@ -245,7 +245,7 @@ class ExtraCountryListViewController: UIViewController, UITableViewDataSource, U
     }
     
     func backFunction() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = self.OLD_COUNTRY!
         
@@ -448,7 +448,7 @@ class ExtraCountryListViewController: UIViewController, UITableViewDataSource, U
     }
     
     func openEstateWithCountry(select_country: [String: Any], is_current: Bool) {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = select_country
         
@@ -606,7 +606,7 @@ class ExtraCountryListViewController: UIViewController, UITableViewDataSource, U
     }
     
     func openMapWithCountry(select_country: [String: Any], is_current: Bool) {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = select_country
         

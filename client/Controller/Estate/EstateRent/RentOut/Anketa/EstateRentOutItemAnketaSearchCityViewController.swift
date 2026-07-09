@@ -57,7 +57,7 @@ class EstateRentOutItemAnketaSearchCityCell: UITableViewCell {
                             title: setEstateLocale(name: "ON_THE_MAP"),
                             style: .default,
                             handler: { _ in
-                                ProgressHUD.animate()
+                                ProgressHUD.show()
                                 
                                 DispatchQueue.main.async(execute: {
                                     let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "EstateRentOutItemAnketaMapAddressVC") as! EstateRentOutItemAnketaMapAddressViewController
@@ -378,7 +378,7 @@ class EstateRentOutItemAnketaSearchCityViewController: UIViewController, UITable
             return
         }
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
 
         self.can_refresh = false
         

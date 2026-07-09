@@ -243,7 +243,7 @@ class MapAddressViewControllerOLD: UIViewController, CLLocationManagerDelegate, 
     }
     
     func backFunction() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let current_country = self.OLD_COUNTRY!
         

@@ -314,7 +314,7 @@ class RealtyToBuyFilterSearchCityViewController: UIViewController, UITableViewDa
             return
         }
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
 
         self.can_refresh = false
         

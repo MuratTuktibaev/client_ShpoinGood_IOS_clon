@@ -820,7 +820,7 @@ class EstateToRentItemBookingAnketaViewController: UIViewController, UITableView
     @IBAction func saveButton_Click(_ sender: Any) {
         GloVar.shared.delay(saveButton.rippleDuration) {
             
-            ProgressHUD.animate()
+            ProgressHUD.show()
             
             let estate = Estate()
             estate.getToRentItemBookingCreateOnServer(
@@ -940,7 +940,7 @@ class EstateToRentItemBookingAnketaViewController: UIViewController, UITableView
     }
     
     func refreshAnketa() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         let estate = Estate()
         estate.getToRentItemBookingAnketaFromServer(
@@ -1021,7 +1021,7 @@ class EstateToRentItemBookingAnketaViewController: UIViewController, UITableView
             return
         }
         
-        ProgressHUD.animate()
+        ProgressHUD.show()
 
         self.can_refresh = false
 

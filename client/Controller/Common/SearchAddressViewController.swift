@@ -988,7 +988,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
     }
 
     func refreshMyAddressList() {
-        ProgressHUD.animate()
+        ProgressHUD.show()
         
         DispatchQueue.main.async(execute: {
             let profile = Profile()
