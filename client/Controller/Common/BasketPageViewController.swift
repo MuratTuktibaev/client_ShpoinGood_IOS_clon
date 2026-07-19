@@ -531,8 +531,7 @@ class BasketPageOfferProductCell: UITableViewCell, UIViewControllerTransitioning
             smallVC.current_offer = self.field
             smallVC.sender_offer_index = self.index
             smallVC.isEditingMode = true
-            smallVC.transitioningDelegate = self
-            smallVC.modalPresentationStyle = .custom
+            smallVC.modalPresentationStyle = .fullScreen
             self.vc!.present(smallVC, animated: true, completion: nil)
         })
     }
@@ -2516,6 +2515,20 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             ] as! [String: Any]
             self.LIST.append(point_name_cell)
             
+            let method = (self.current_order?["method"] as? String) ?? "delivery"
+            let section = self.current_order?["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            
+            if method == "pickup" && isRestaurantOrShop {
+                // Адрес самовывоза с кнопкой копирования
+                let pickup_addr_cell = [
+                    "cell": "pickup_address_cell",
+                    "height": CGFloat(0)
+                ] as! [String: Any]
+                self.LIST.append(pickup_addr_cell)
+            }
+            
             // Список заказа
             self.refreshOrderItemList()
             
@@ -2547,7 +2560,11 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             self.LIST.append(discount_cell)
             
             // Доставка
-            if self.current_order!["has_delivery"] as! Bool {
+            
+            let delivery_cost = self.current_order!["delivery_cost"] as? Double ?? 0.0
+            let showDelivery = (isRestaurantOrShop || delivery_cost > 0.0)
+            
+            if method != "pickup" && self.current_order!["has_delivery"] as! Bool && showDelivery {
                 let delivery_cell = [
                     "cell": "two_text_cell",
                     "height": CGFloat(0),
@@ -2842,6 +2859,9 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
         case "two_text_cell":
             (cell as! BasketPageTwoTextCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
+        case "pickup_address_cell":
+            (cell as! BasketPagePickupAddressCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
         case "itogo_cell":
             (cell as! BasketPageItogoCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
@@ -2880,7 +2900,8 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
                 order.addItemToBasket(
                     activity: self,
                     point: self.current_order!,
-                    offer: product.toDictionary()) { [weak self] _ in
+                    offer: product.toDictionary(),
+                    delivery_pickup_method: (self.current_order?["method"] as? String) ?? "delivery") { [weak self] _ in
                         self?.refreshBasket()
                         self?.refreshPage()
                     }

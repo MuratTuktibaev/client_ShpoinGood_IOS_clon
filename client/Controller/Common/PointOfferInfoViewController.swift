@@ -27,9 +27,10 @@ class PointOfferInfoImageCell: UITableViewCell {
         DispatchQueue.main.async(execute: {
             self.prepareForReuse()
             let frame = self.offerImage.frame
+            let imageUrl = (self.vc!.current_offer!["image_small"] as? String) ?? (self.vc!.current_offer!["image"] as? String) ?? ""
             self.offerImage.downloadToTableView(
                 at: self,
-                urlStr: self.vc!.current_offer!["image"] as! String,
+                urlStr: imageUrl,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_offer.png",
                 image_frame: frame

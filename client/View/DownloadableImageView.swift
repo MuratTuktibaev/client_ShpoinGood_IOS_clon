@@ -23,23 +23,25 @@ class DownloadableImageView: UIImageView {
         urlString = urlStr
 
         guard let url = URL(string: urlStr) else { return }
+        
+        // Check cache first to avoid flickering
+        if let imageFromCache = APP_IMAGE_CACHE.object(forKey: urlStr as AnyObject) as? UIImage {
+            self.image = imageFromCache
+            self.contentMode = mode
+            if let image_frame = image_frame {
+                self.frame = image_frame
+            }
+            self.clipsToBounds = true
+            return
+        }
+        
+        // Only set placeholder if image not in cache
         image = UIImage(named: no_photo)
         self.contentMode = mode
         if let image_frame = image_frame {
             self.frame = image_frame
         }
         self.clipsToBounds = true
-
-        DispatchQueue.main.async() { [weak self] in
-            if let imageFromCache = APP_IMAGE_CACHE.object(forKey: urlStr as AnyObject) as? UIImage {
-                self?.image = imageFromCache
-                self?.contentMode = mode
-                if let image_frame = image_frame {
-                    self?.frame = image_frame
-                }
-                return
-            }
-        }
         
         self.dataTask = URLSession.shared.dataTask(with: url) { data, response, error in
             
@@ -82,23 +84,25 @@ class DownloadableImageView: UIImageView {
         urlString = urlStr
 
         guard let url = URL(string: urlStr) else { return }
+        
+        // Check cache first to avoid flickering
+        if let imageFromCache = APP_IMAGE_CACHE.object(forKey: urlStr as AnyObject) as? UIImage {
+            self.image = imageFromCache
+            self.contentMode = mode
+            if let image_frame = image_frame {
+                self.frame = image_frame
+            }
+            self.clipsToBounds = true
+            return
+        }
+        
+        // Only set placeholder if image not in cache
         image = UIImage(named: no_photo)
         self.contentMode = mode
         if let image_frame = image_frame {
             self.frame = image_frame
         }
         self.clipsToBounds = true
-
-        DispatchQueue.main.async() { [weak self] in
-            if let imageFromCache = APP_IMAGE_CACHE.object(forKey: urlStr as AnyObject) as? UIImage {
-                self?.image = imageFromCache
-                self?.contentMode = mode
-                if let image_frame = image_frame {
-                    self?.frame = image_frame
-                }
-                return
-            }
-        }
         
         self.dataTask = URLSession.shared.dataTask(with: url) { data, response, error in
             

@@ -110,21 +110,16 @@ class PointDeliveryPickupSegmentCell: UITableViewCell {
             sourceImage = img
         } else {
             let sysName = button.tag == 0 ? "car.fill" : "figure.walk"
-            if #available(iOS 13.0, *) {
-                sourceImage = UIImage(systemName: sysName)
-                if let src = sourceImage {
-                    let renderer = UIGraphicsImageRenderer(size: iconSize)
-                    let scaled = renderer.image { _ in
-                        src.draw(in: CGRect(origin: .zero, size: iconSize))
-                    }
-                    button.setImage(scaled.withRenderingMode(.alwaysTemplate), for: .normal)
-                }
-            } else {
-                 
-            }
+            sourceImage = UIImage(systemName: sysName)
         }
         
-        
+        if let src = sourceImage {
+            let renderer = UIGraphicsImageRenderer(size: iconSize)
+            let scaled = renderer.image { _ in
+                src.draw(in: CGRect(origin: .zero, size: iconSize))
+            }
+            button.setImage(scaled.withRenderingMode(.alwaysTemplate), for: .normal)
+        }
         
         // Title
         button.setTitle("  " + title, for: .normal)

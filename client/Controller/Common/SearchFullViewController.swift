@@ -13,7 +13,7 @@ import ProgressHUD
 class SearchFullNothingCell: UITableViewCell {
     @IBOutlet weak var titleLabel: UILabel!
     @IBOutlet weak var descLabel: UILabel!
-
+    
     func refreshField(field: [String: Any], index: Int, vc: SearchFullViewController) {
         
         DispatchQueue.main.async(execute: {
@@ -44,6 +44,11 @@ class SearchFullPointCell: UITableViewCell {
     @IBOutlet weak var pointButton: MKButton!
     @IBAction func pointButton_Click(_ sender: Any) {
         GloVar.shared.delay(pointButton.rippleDuration) {
+            
+            if self.field!["status"] as? String == "soon" {
+                return
+            }
+            
             let point = self.field!["point"] as! [String: Any]
             let point_id = point["id"] as! Int
             if point["level"] as! Int == 1 {
@@ -90,7 +95,66 @@ class SearchFullPointCell: UITableViewCell {
             }
         }
     }
-
+    
+    private weak var soonContainerView: UIView!
+    private weak var soonDescLabel: UILabel!
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        makeSoonContainerView()
+    }
+    
+    private func makeSoonContainerView() {
+        let soonContainerView = UIView()
+        soonContainerView.translatesAutoresizingMaskIntoConstraints = false
+        soonContainerView.backgroundColor = .appColorBack.withAlphaComponent(0.8)
+        soonContainerView.rounded(radius: 12)
+        soonContainerView.layer.masksToBounds = true
+        soonContainerView.isHidden = true
+        
+        pointImage.addSubview(soonContainerView)
+        soonContainerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        let middleView = UIView()
+        middleView.backgroundColor = .clear
+        middleView.translatesAutoresizingMaskIntoConstraints = false
+        
+        soonContainerView.addSubview(middleView)
+        middleView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+        
+        let alarmImageView = UIImageView()
+        alarmImageView.contentMode = .scaleAspectFit
+        alarmImageView.image = .alarmIcon
+        
+        middleView.addSubview(alarmImageView)
+        alarmImageView.snp.makeConstraints {
+            $0.centerY.leading.equalToSuperview()
+            $0.leading.equalToSuperview().inset(24)
+            $0.size.equalTo(28)
+        }
+        
+        
+        let soonDescLabel = UILabel()
+        soonDescLabel.font = UIFont(name: "Rubik-Regular", size: 14)
+        soonDescLabel.textColor = UIColor.appColorTextDark
+        soonDescLabel.textAlignment = .left
+        soonDescLabel.numberOfLines = 0
+        
+        middleView.addSubview(soonDescLabel)
+        soonDescLabel.snp.makeConstraints {
+            $0.centerY.equalToSuperview()
+            $0.leading.equalTo(alarmImageView.snp.trailing).offset(8)
+            $0.trailing.equalToSuperview()
+        }
+        
+        self.soonContainerView = soonContainerView
+        self.soonDescLabel = soonDescLabel
+    }
+    
     func refreshField(field: [String: Any], index: Int, vc: SearchFullViewController) {
         self.field = field
         self.index = index
@@ -121,7 +185,7 @@ class SearchFullPointCell: UITableViewCell {
             // Наименование
             self.nameLabel.text = point["name"] as? String
             
-            // Доставка
+            // Доставка / Самовывоз
             if point["has_delivery"] as! Bool {
                 if point.keys.contains("zone_status") {
                     if point["zone_status"] is NSNull {
@@ -142,8 +206,52 @@ class SearchFullPointCell: UITableViewCell {
                 } else {
                     self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
                 }
+                
+                if let superview = self.deliveryTimeLabel.superview,
+                   let labelIndex = superview.subviews.firstIndex(of: self.deliveryTimeLabel),
+                   labelIndex > 0,
+                   let clockImageView = superview.subviews[labelIndex - 1] as? UIImageView {
+                    clockImageView.isHidden = false
+                    for constraint in clockImageView.constraints {
+                        if constraint.firstAttribute == .width {
+                            constraint.constant = 14
+                        }
+                    }
+                    for constraint in superview.constraints {
+                        if let first = constraint.firstItem as? UIView, let second = constraint.secondItem as? UIView {
+                            if (first == self.deliveryTimeLabel && second == clockImageView) ||
+                               (first == clockImageView && second == self.deliveryTimeLabel) {
+                                constraint.constant = 5
+                            }
+                        }
+                    }
+                }
             } else {
-                self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
+                // Нет доставки — проверяем самовывоз (как на Android)
+                let offersType = point["offers_type"] as? String ?? ""
+                let isServiceOrEvent = (offersType == "services" || offersType == "events")
+                let hasPickup = (point["has_pickup"] as? Bool ?? false) && !isServiceOrEvent
+                self.deliveryTimeLabel.text = hasPickup ? setLocale(name: "PICKUP") : setLocale(name: "NO_DELIVERY")
+                
+                if let superview = self.deliveryTimeLabel.superview,
+                   let labelIndex = superview.subviews.firstIndex(of: self.deliveryTimeLabel),
+                   labelIndex > 0,
+                   let clockImageView = superview.subviews[labelIndex - 1] as? UIImageView {
+                    clockImageView.isHidden = hasPickup
+                    for constraint in clockImageView.constraints {
+                        if constraint.firstAttribute == .width {
+                            constraint.constant = hasPickup ? 0 : 14
+                        }
+                    }
+                    for constraint in superview.constraints {
+                        if let first = constraint.firstItem as? UIView, let second = constraint.secondItem as? UIView {
+                            if (first == self.deliveryTimeLabel && second == clockImageView) ||
+                               (first == clockImageView && second == self.deliveryTimeLabel) {
+                                constraint.constant = hasPickup ? 0 : 5
+                            }
+                        }
+                    }
+                }
             }
             
             // Список тегов
@@ -159,6 +267,14 @@ class SearchFullPointCell: UITableViewCell {
                 }
             }
             self.tagsLabel.text = tags
+            
+            self.soonDescLabel.text = setLocale(name: "OPEN_PREPARE")
+            
+            if self.field!["status"] as? String == "soon" {
+                self.soonContainerView.isHidden = false
+            } else {
+                self.soonContainerView.isHidden = true
+            }
         })
     }
     
@@ -172,7 +288,7 @@ class SearchFullOfferCell: UICollectionViewCell {
         super.prepareForReuse()
         self.image.cancelLoadingImage()
     }
-
+    
     @IBOutlet weak var back: RoundedUIView!
     @IBOutlet weak var image: DownloadableImageView!
     @IBOutlet weak var priceLabel: UILabel!
@@ -231,13 +347,13 @@ class SearchFullOfferCell: UICollectionViewCell {
             })
         }
     }
-
+    
     func refreshField(field: [String: Any], index: Int, vc: SearchFullViewController) {
-
+        
         self.field = field
         self.index = index
         self.vc = vc
-
+        
         DispatchQueue.main.async(execute: {
             // Картинка
             self.prepareForReuse()
@@ -256,10 +372,10 @@ class SearchFullOfferCell: UICollectionViewCell {
             )
             self.image.layer.cornerRadius = 12
             self.image.layer.masksToBounds = true
-
+            
             // Цена
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            self.priceLabel.text = String(format: "%.0f", self.field!["price"] as! Double) + symbol
+            self.priceLabel.text = String(format: "%g", self.field!["price"] as! Double) + symbol
             // Наименование
             self.nameLabel.text = self.field!["name"] as? String
             // Вес/Объем
@@ -336,9 +452,9 @@ class SearchFullOfferMoreCell: UICollectionViewCell {
             })
         }
     }
-
+    
     func refreshField(field: [String: Any], index: Int, vc: SearchFullViewController) {
-
+        
         DispatchQueue.main.async(execute: {
             self.field = field
             self.index = index
@@ -357,7 +473,7 @@ class SearchFullOfferListCell: UITableViewCell, UICollectionViewDelegate, UIColl
     @IBOutlet weak var collectionView: UICollectionView!
     
     func refreshField(field: [String: Any], index: Int, vc: SearchFullViewController) {
-
+        
         DispatchQueue.main.async(execute: {
             self.collectionView.delegate = self
             self.collectionView.dataSource = self
@@ -399,7 +515,7 @@ class SearchFullOfferListCell: UITableViewCell, UICollectionViewDelegate, UIColl
             self.collectionView.reloadData()
         })
     }
-
+    
     var field: [String: Any]?
     var index: Int = -1
     weak var vc: SearchFullViewController?
@@ -444,7 +560,7 @@ class SearchFullOfferListCell: UITableViewCell, UICollectionViewDelegate, UIColl
                 break
             }
         })
-
+        
         return cell
     }
 }
@@ -468,7 +584,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
     
     var can_refresh = true
     var current_hint = ""
-
+    
     @IBOutlet weak var hintNameLabel: UILabel!
     @IBOutlet weak var resultLabel: UILabel!
     
@@ -479,10 +595,10 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
         super.viewDidLoad()
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
-    
+        
         // Скрываем клавиатуру при нажатии на любое место
         self.hideKeyboardWhenTappedAround()
-
+        
         // BROADCAST
         self.registerBroadcast()
         
@@ -505,11 +621,11 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             self.refreshPointList(clear: true)
         })
     }
-        
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
     }
-
+    
     override func viewDidAppear(_ animated: Bool) {
         
         super.viewDidAppear(animated)
@@ -518,7 +634,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             self.backFunction()
             return
         }
-
+        
         IS_SHOWN = true
         GloVar.shared.FOREGROUND_VC = self
     }
@@ -536,7 +652,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // BROADCAST (НАЧАЛО)
     // ******************************************
@@ -547,7 +663,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             name: Notification.Name(rawValue: BROADCAST_CLOSE_ACTIVITY),
             object: nil
         )
-
+        
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(self.notificationResult(notification:)),
@@ -571,7 +687,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             object: nil
         )
     }
-
+    
     // Закрытие формы
     @objc func closeActivity(notification: NSNotification) {
         let answer: String = notification.userInfo?["answer"] as! String
@@ -579,31 +695,31 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             self.dismiss(animated: true, completion: nil)
         }
     }
-
+    
     // Для обработки уведомлений
     @objc func notificationResult(notification: NSNotification) {
         /*
-        let state: UIApplication.State = UIApplication.shared.applicationState
-        if state != .active {
-            self.dismiss(animated: true, completion: nil)
-        }
-        */
+         let state: UIApplication.State = UIApplication.shared.applicationState
+         if state != .active {
+         self.dismiss(animated: true, completion: nil)
+         }
+         */
     }
-
+    
     // Для показа уведомлений
     @objc func showNotification(notification: NSNotification) {
         /*
-        let answer: String = notification.userInfo?["answer"] as! String
-        let text: String = notification.userInfo?["text"] as! String
-        
-        let notif = try! JSONSerialization.jsonObject(
-            with: answer.data(using: .utf8)!,
-            options: []
-            ) as! [String : Any]
-        
-        if self.IS_SHOWN {
-            GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
-        }
+         let answer: String = notification.userInfo?["answer"] as! String
+         let text: String = notification.userInfo?["text"] as! String
+         
+         let notif = try! JSONSerialization.jsonObject(
+         with: answer.data(using: .utf8)!,
+         options: []
+         ) as! [String : Any]
+         
+         if self.IS_SHOWN {
+         GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
+         }
          */
     }
     
@@ -619,7 +735,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
     // ******************************************
     // BROADCAST (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // КНОПКИ (НАЧАЛО)
     // ******************************************
@@ -636,7 +752,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
     // ******************************************
     // КНОПКИ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // СПИСОК (НАЧАЛО)
     // ******************************************
@@ -648,7 +764,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
         if self.can_refresh == false {
             return
         }
-
+        
         self.can_refresh = false
         
         if clear {
@@ -661,7 +777,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
         
         let geo = Geo()
         self.current_default_delivery_address = geo.getDefaultDeliveryAddress()
-
+        
         var params = [String: Any]()
         params["query"] = self.current_hint
         params["city_id"] = self.current_default_delivery_address["city_id"]
@@ -669,7 +785,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
         params["lng"] = self.current_default_delivery_address["lng"]
         params["page_size"] = self.page_size
         params["page"] = self.page_current
-
+        
         let search = Search()
         search.getSearchFullListFromServer(
             activity: self,
@@ -682,7 +798,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
                 self.page_count = point_data["page_count"] as! Int
                 self.page_current = point_data["page_current"] as! Int
                 self.page_size = point_data["page_size"] as! Int
-
+                
                 DispatchQueue.main.async(execute: {
                     self.resultLabel.text = String(self.total_count) + " " + setLocale(name: "RESULT")
                 })
@@ -732,19 +848,19 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             }
         )
     }
-
+    
     @IBOutlet weak var table_view: UITableView!
     var LIST = Array<[String: Any]>()
     let refresh_control = UIRefreshControl()
-
+    
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
-
+    
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         return 1
     }
-
+    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         
         return self.LIST.count
@@ -778,19 +894,18 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
+        
     }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if self.can_refresh == false {
             return
         }
-
+        
         let currentOffset = self.table_view.contentOffset.y
         let maximumOffset = self.table_view.contentSize.height - self.table_view.frame.size.height
         let deltaOffset = maximumOffset - currentOffset
@@ -809,7 +924,7 @@ class SearchFullViewController: UIViewController, UITableViewDataSource, UITable
     // ******************************************
     // СПИСОК (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // ПОКАЗ СООБЩЕНИЙ (НАЧАЛО)
     // ******************************************

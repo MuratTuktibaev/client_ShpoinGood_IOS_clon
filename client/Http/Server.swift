@@ -153,7 +153,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: error)
                 ] as [String : Any]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
                 return
             }
             
@@ -173,7 +175,9 @@ public class Server {
                         "result": res,
                         "error": ""
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 } else {
                     // Отправляем ошибку
                     let dataToSend = [
@@ -181,7 +185,9 @@ public class Server {
                         "result": [String: Any](),
                         "error": String(describing: response)
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 }
 
             } catch {
@@ -192,7 +198,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: response)
                 ] as [String : Any]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
             }
         }.resume()
     }
@@ -263,7 +271,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: error)
                 ]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
                 return
             }
             
@@ -282,7 +292,9 @@ public class Server {
                         "result": res,
                         "error": ""
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 } else {
                     // Отправляем ошибку
                     let dataToSend = [
@@ -290,7 +302,9 @@ public class Server {
                         "result": [String: Any](),
                         "error": String(describing: response)
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 }
 
             } catch {
@@ -301,7 +315,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: response)
                 ] as [String : Any]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
             }
         }.resume()
     }
@@ -430,7 +446,9 @@ public class Server {
                     "file": file_name,
                     "error": String(describing: error)
                 ]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
 
                 return
             }
@@ -452,7 +470,9 @@ public class Server {
                     "file": file_name,
                     "error": ""
                 ]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
 
             } catch let fileError {
                 // Формируем ответ об ошибке файла
@@ -462,7 +482,9 @@ public class Server {
                     "file": file_name,
                     "error": String(describing: fileError)
                 ]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
             }
 
         }.resume()
@@ -520,7 +542,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: error)
                 ]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
                 return
             }
             
@@ -539,7 +563,9 @@ public class Server {
                         "result": res,
                         "error": ""
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 } else {
                     // Отправляем ошибку
                     let dataToSend = [
@@ -547,7 +573,9 @@ public class Server {
                         "result": [String: Any](),
                         "error": String(describing: response)
                     ] as [String : Any]
-                    result(dataToSend)
+                    DispatchQueue.main.async {
+                        result(dataToSend)
+                    }
                 }
 
             } catch {
@@ -558,7 +586,9 @@ public class Server {
                     "result": [String: Any](),
                     "error": String(describing: response)
                 ] as [String : Any]
-                result(dataToSend)
+                DispatchQueue.main.async {
+                    result(dataToSend)
+                }
             }
         }).resume()
     }

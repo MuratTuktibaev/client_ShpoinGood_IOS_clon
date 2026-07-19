@@ -9,11 +9,15 @@ import UIKit
 import AVFoundation
 import RippleEffect
 import ProgressHUD
+import SafariServices
 import BonsaiController
+import AuthenticationServices
 
 class MyOrderItemCell: UITableViewCell {
     @IBOutlet weak var orderNumberLabel: UILabel!
     @IBOutlet weak var orderDateTimeLabel: UILabel!
+    
+    private var separatorLine: UIView?
     
     func refreshField(field: [String: Any], index: Int, vc: ProfileMyOrderItemViewController) {
         
@@ -21,10 +25,80 @@ class MyOrderItemCell: UITableViewCell {
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.orderNumberLabel.text = self.field!["number"] as? String
+        if (self.field!["name"] as? String) == "address_field" {
+            let addressTitle = self.field!["label"] as? String ?? ""
+            let addressValue = self.field!["value"] as? String ?? ""
+            
+            let titleFont = UIFont(name: "Rubik-Medium", size: 16) ?? UIFont.systemFont(ofSize: 16, weight: .medium)
+            let valueFont = UIFont(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
+            let textColor = self.orderNumberLabel.textColor ?? .black
+            let valueColor = self.orderDateTimeLabel.textColor ?? .black
+            
+            self.orderNumberLabel.numberOfLines = 1
+            self.orderNumberLabel.attributedText = NSAttributedString(
+                string: addressTitle,
+                attributes: [.font: titleFont, .foregroundColor: textColor]
+            )
+            
+            self.orderDateTimeLabel.numberOfLines = 0
+            self.orderDateTimeLabel.attributedText = NSAttributedString(
+                string: addressValue,
+                attributes: [.font: valueFont, .foregroundColor: valueColor]
+            )
+        } else {
+            let methodCode = self.vc!.current_order!["method"] as? String ?? "delivery"
+            let methodText = methodCode == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
+            let orderText = self.field!["number"] as? String ?? ""
+            
+            let methodFont = UIFont(name: "Rubik-Medium", size: 20) ?? UIFont.systemFont(ofSize: 20, weight: .medium)
+            let orderFont = UIFont(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
+            let textColor = self.orderNumberLabel.textColor ?? .black
+            
+            let isRestaurantOrShop: Bool
+            if let currentPoint = self.vc?.current_point {
+                let section = currentPoint["section"] as? [String: Any]
+                let sectionKey = section?["key"] as? String ?? ""
+                isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            } else {
+                isRestaurantOrShop = false
+            }
+            
+            let attrString = NSMutableAttributedString()
+             
+            if isRestaurantOrShop {
+                attrString.append(NSAttributedString(
+                    string: methodText + "\n",
+                    attributes: [.font: methodFont, .foregroundColor: textColor]
+                ))
+            }
+            attrString.append(NSAttributedString(
+                string: orderText,
+                attributes: [.font: orderFont, .foregroundColor: textColor]
+            ))
+            
+            self.orderNumberLabel.numberOfLines = 0
+            self.orderNumberLabel.attributedText = attrString
             self.orderDateTimeLabel.text = self.field!["date"] as? String
-        })
+        }
+        
+        if let withSeparator = field["withSeparator"] as? Bool, withSeparator {
+            if separatorLine == nil {
+                let line = UIView()
+                line.translatesAutoresizingMaskIntoConstraints = false
+                line.backgroundColor = .appColorGrey
+                contentView.addSubview(line)
+                NSLayoutConstraint.activate([
+                    line.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+                    line.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
+                    line.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+                    line.heightAnchor.constraint(equalToConstant: 1)
+                ])
+                separatorLine = line
+            }
+            separatorLine?.isHidden = false
+        } else {
+            separatorLine?.isHidden = true
+        }
     }
     
     var index: Int = -1
@@ -35,8 +109,9 @@ class MyOrderItemCell: UITableViewCell {
 class MyOrderItemStatusCell: UITableViewCell {
     @IBOutlet weak var statusTitleLabel: UILabel!
     @IBOutlet weak var statusDescLabel: UILabel!
+    
     @IBOutlet weak var statusStepsView: UIView!
-    @IBOutlet weak var statusStepsHeightConstraint: NSLayoutConstraint!
+    
     @IBOutlet weak var statusStepImage_1: UIImageView!
     @IBOutlet weak var statusStepImage_2: UIImageView!
     @IBOutlet weak var statusStepImage_3: UIImageView!
@@ -44,246 +119,408 @@ class MyOrderItemStatusCell: UITableViewCell {
     @IBOutlet weak var statusStepImage_5: UIImageView!
     
     @IBOutlet weak var openStatusMapButtlonLabel: UILabel!
-    @IBOutlet weak var openStatusMapButtonHeightConstraint: NSLayoutConstraint!
     @IBOutlet weak var openStatusMapButton: MKButton!
+    @IBOutlet weak var openStatusMapView: UIView!
+    
     @IBAction func openStatusMapButton_Click(_ sender: Any) {
         GloVar.shared.delay(openStatusMapButton.rippleDuration) {
-            DispatchQueue.main.async(execute: {
+            DispatchQueue.main.async {
                 let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "MapDeliveryVC") as! MapDeliveryViewController
                 vc.FROM_ACTIVITY = "ProfileMyOrderItemVC"
                 vc.order_id = self.vc!.order_id
-                self.vc!.present(
-                    vc,
-                    animated: true,
-                    completion: {
-                        ProgressHUD.dismiss()
-                    }
-                )
-            })
+                self.vc!.present(vc, animated: true) { ProgressHUD.dismiss() }
+            }
         }
     }
     
+    // MARK: - Refresh
+    
     func refreshField(field: [String: Any], index: Int, vc: ProfileMyOrderItemViewController) {
-        
         self.field = field
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.statusTitleLabel.text = self.field!["title"] as? String
-            self.statusDescLabel.text = self.field!["desc"] as? String
+        DispatchQueue.main.async {
             self.openStatusMapButtlonLabel.text = setLocale(name: "TRACK_COURIER")
+            let statusKey = vc.current_order!["status_key"] as! String
+            self.applyStatus(statusKey)
+            self.updatePickupTimeBlockVisibility()
+        }
+    }
+    
+    // MARK: - Private
+    
+    private func applyStatus(_ key: String) {
+        guard let currentOrder = vc?.current_order else { return }
+        
+        if let method = currentOrder["method"] as? String {
+            statusTitleLabel.text = currentOrder["status_name"] as? String ?? ""
+            statusDescLabel.text  = currentOrder["status_description"] as? String ?? ""
             
-            // Устанавливаем статус и видимость кнопки
-            switch self.vc!.current_order!["status_key"] as! String {
-            case "new":
-                self.setStatusNew()
-                break
-            case "accepted":
-                self.setStatusNew()
-                break
-            case "process":
-                self.setStatusNew()
-                break
-            case "prepared":
-                self.setStatusNew()
-                break
-            case "delivery_queue":
-                self.setStatusNew()
-                break
+            if method == "delivery" {
+                switch key {
+                case "new", "accepted", "process", "prepared", "delivery_queue":
+                    setStepImages(activeIndex: 0)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "delivery_assigned":
+                    setStepImages(activeIndex: 1)
+                    setMapButton(visible: shouldShowMapButton())
+                    setStepsView(visible: true)
+
+                case "delivery_shipping":
+                    setStepImages(activeIndex: 2)
+                    setMapButton(visible: shouldShowMapButton())
+                    setStepsView(visible: true)
+
+                case "delivery_arrived":
+                    setStepImages(activeIndex: 3)
+                    setMapButton(visible: shouldShowMapButton())
+                    setStepsView(visible: true)
+
+                case "delivered":
+                    setStepImages(activeIndex: 4)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "canceled":
+                    setMapButton(visible: false)
+                    setStepsView(visible: false)
+
+                default:
+                    break
+                }
+            } else {
+                // Самовывоз (pickup) или другие методы
+                switch key {
+                case "new":
+                    setStepImages(activeIndex: 0)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "accepted":
+                    setStepImages(activeIndex: 1)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "process":
+                    setStepImages(activeIndex: 2)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "prepared":
+                    setStepImages(activeIndex: 3)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "delivered":
+                    setStepImages(activeIndex: 4)
+                    setMapButton(visible: false)
+                    setStepsView(visible: true)
+
+                case "canceled":
+                    setMapButton(visible: false)
+                    setStepsView(visible: false)
+
+                default:
+                    break
+                }
+            }
+        } else {
+            switch key {
+            case "new", "accepted", "process", "prepared", "delivery_queue":
+                statusTitleLabel.text = setLocale(name: "IS_NEW")
+                statusDescLabel.text  = setLocale(name: "APPOINT_COURIER")
+                setStepImages(activeIndex: 0)
+                setMapButton(visible: false)
+                setStepsView(visible: true)
+
             case "delivery_assigned":
-                self.setStatusAssigned()
-                break
+                statusTitleLabel.text = setLocale(name: "ACCEPTED")
+                statusDescLabel.text  = setLocale(name: "ASSIGNED_COURIER")
+                setStepImages(activeIndex: 1)
+                setMapButton(visible: shouldShowMapButton())
+                setStepsView(visible: true)
+
             case "delivery_shipping":
-                self.setStatusShipping()
-                break
+                statusTitleLabel.text = setLocale(name: "ON_WAY")
+                statusDescLabel.text  = setLocale(name: "ON_WAY_COURIER")
+                setStepImages(activeIndex: 2)
+                setMapButton(visible: shouldShowMapButton())
+                setStepsView(visible: true)
+
             case "delivery_arrived":
-                self.setStatusArrived()
-                break
+                statusTitleLabel.text = setLocale(name: "ARRIVED")
+                statusDescLabel.text  = setLocale(name: "COURIER_ARRIVED")
+                setStepImages(activeIndex: 3)
+                setMapButton(visible: shouldShowMapButton())
+                setStepsView(visible: true)
+
             case "delivered":
-                self.setStatusDelivered()
-                break
+                statusTitleLabel.text = setLocale(name: "DELIVERED")
+                statusDescLabel.text  = setLocale(name: "ORDER_DELIVERED")
+                setStepImages(activeIndex: 4)
+                setMapButton(visible: false)
+                setStepsView(visible: true)
+
             case "canceled":
-                self.setStatusCanceled()
-                break
+                statusTitleLabel.text = setLocale(name: "CANCELED")
+                statusDescLabel.text  = setLocale(name: "DELIVERY_CANCELED")
+                setMapButton(visible: false)
+                setStepsView(visible: false)
+
             default:
                 break
             }
-        })
+        }
+        
+        invalidateCellSize()
     }
     
-    func setStatusNew() {
-        DispatchQueue.main.async(execute: {
-            self.statusTitleLabel.text = setLocale(name: "IS_NEW")
-            self.statusDescLabel.text = setLocale(name: "APPOINT_COURIER")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_active.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_unactive.png")
-            
-            self.openStatusMapButton.isHidden = true
-            self.openStatusMapButtonHeightConstraint.constant = 0
-            
-            self.statusStepsView.isHidden = false
-            self.statusStepsHeightConstraint.constant = 20
-        })
-    }
-    
-    func setStatusAssigned() {
-        DispatchQueue.main.async(execute: {
-            let logist = self.vc!.current_order!["logist"] as! [String: Any]
-            self.statusTitleLabel.text = setLocale(name: "ACCEPTED")
-            self.statusDescLabel.text = setLocale(name: "ASSIGNED_COURIER")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_active.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_unactive.png")
-            
-            var show_map_button = false
-            if logist["show"] as! Bool {
-                if logist.keys.contains("data") {
-                    let data = logist["data"] as! [String: Any]
-                    if data.keys.contains("courier_exists") {
-                        if data["courier_exists"] as! Bool {
-                            if data.keys.contains("location") {
-                                let location = data["location"] as! [String: Any]
-                                if location["show"] as! Bool {
-                                    show_map_button = true
-                                }
-                            }
-                        }
-                    }
+    private func invalidateCellSize() {
+        DispatchQueue.main.async {
+            self.contentView.setNeedsLayout()
+            self.contentView.layoutIfNeeded()
+             
+            if let tableView = self.superview as? UITableView {
+                UIView.performWithoutAnimation {
+                    tableView.beginUpdates()
+                    tableView.endUpdates()
                 }
             }
-            if show_map_button {
-                self.openStatusMapButton.isHidden = false
-                self.openStatusMapButtonHeightConstraint.constant = 44
-            } else {
-                self.openStatusMapButton.isHidden = true
-                self.openStatusMapButtonHeightConstraint.constant = 0
-            }
-            
-            self.statusStepsView.isHidden = false
-            self.statusStepsHeightConstraint.constant = 20
-        })
+        }
     }
     
-    func setStatusShipping() {
-        DispatchQueue.main.async(execute: {
-            let logist = self.vc!.current_order!["logist"] as! [String: Any]
-            self.statusTitleLabel.text = setLocale(name: "ON_WAY")
-            self.statusDescLabel.text = setLocale(name: "ON_WAY_COURIER")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_active.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_unactive.png")
-            
-            var show_map_button = false
-            if logist["show"] as! Bool {
-                if logist.keys.contains("data") {
-                    let data = logist["data"] as! [String: Any]
-                    if data.keys.contains("courier_exists") {
-                        if data["courier_exists"] as! Bool {
-                            if data.keys.contains("location") {
-                                let location = data["location"] as! [String: Any]
-                                if location["show"] as! Bool {
-                                    show_map_button = true
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if show_map_button {
-                self.openStatusMapButton.isHidden = false
-                self.openStatusMapButtonHeightConstraint.constant = 44
-            } else {
-                self.openStatusMapButton.isHidden = true
-                self.openStatusMapButtonHeightConstraint.constant = 0
-            }
-            
-            self.statusStepsView.isHidden = false
-            self.statusStepsHeightConstraint.constant = 20
-        })
+    private func shouldShowMapButton() -> Bool {
+        guard
+            let logist   = vc?.current_order?["logist"] as? [String: Any],
+            logist["show"] as? Bool == true,
+            let data     = logist["data"] as? [String: Any],
+            data["courier_exists"] as? Bool == true,
+            let location = data["location"] as? [String: Any],
+            location["show"] as? Bool == true
+        else { return false }
+        return true
     }
     
-    func setStatusArrived() {
-        DispatchQueue.main.async(execute: {
-            let logist = self.vc!.current_order!["logist"] as! [String: Any]
-            self.statusTitleLabel.text = setLocale(name: "ARRIVED")
-            self.statusDescLabel.text = setLocale(name: "COURIER_ARRIVED")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_active.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_unactive.png")
-            
-            var show_map_button = false
-            if logist["show"] as! Bool {
-                if logist.keys.contains("data") {
-                    let data = logist["data"] as! [String: Any]
-                    if data.keys.contains("courier_exists") {
-                        if data["courier_exists"] as! Bool {
-                            if data.keys.contains("location") {
-                                let location = data["location"] as! [String: Any]
-                                if location["show"] as! Bool {
-                                    show_map_button = true
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            if show_map_button {
-                self.openStatusMapButton.isHidden = false
-                self.openStatusMapButtonHeightConstraint.constant = 44
-            } else {
-                self.openStatusMapButton.isHidden = true
-                self.openStatusMapButtonHeightConstraint.constant = 0
-            }
-            
-            self.statusStepsView.isHidden = false
-            self.statusStepsHeightConstraint.constant = 20
-        })
+    private func setMapButton(visible: Bool) {
+        openStatusMapView.isHidden = !visible
+    }
+    
+    private func setStepsView(visible: Bool) {
+        statusStepsView.isHidden = !visible
+    }
+    
+    private func setStepImages(activeIndex: Int) {
+        let images = [statusStepImage_1, statusStepImage_2, statusStepImage_3, statusStepImage_4, statusStepImage_5]
+        images.enumerated().forEach { i, imageView in
+            imageView?.image = UIImage(named: i == activeIndex ? "status_delivery_active" : "status_delivery_unactive")
+        }
     }
 
-    func setStatusDelivered() {
-        DispatchQueue.main.async(execute: {
-            self.statusTitleLabel.text = setLocale(name: "DELIVERED")
-            self.statusDescLabel.text = setLocale(name: "ORDER_DELIVERED")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_active.png")
+    private var pickupTimeBlockView: UIView?
+    private var pickupTitleLabel: UILabel?
+    private var pickupSubtitleLabel: UILabel?
+    private var pickupDateLabel: PaddedLabel?
+    private var pickupTimeLabel: PaddedLabel?
+    private var pickupBadgeStackView: UIStackView?
+    private var pickupViewConstraints: [NSLayoutConstraint] = []
+    
+    private func setupPickupTimeBlock() {
+        if self.pickupTimeBlockView == nil {
+            guard let parentStack = contentView.subviews.first(where: { $0 is UIStackView }) as? UIStackView else {
+                return
+            }
             
-            self.openStatusMapButton.isHidden = true
-            self.openStatusMapButtonHeightConstraint.constant = 0
+            let block = UIView()
+            block.translatesAutoresizingMaskIntoConstraints = false
+            block.layer.cornerRadius = 12
+            block.clipsToBounds = true
             
-            self.statusStepsView.isHidden = false
-            self.statusStepsHeightConstraint.constant = 20
-        })
+            // Insert it between statusDescLabel (index 1) and statusStepsView (index 2)
+            parentStack.insertArrangedSubview(block, at: 2)
+            self.pickupTimeBlockView = block
+            
+            let verticalStack = UIStackView()
+            verticalStack.translatesAutoresizingMaskIntoConstraints = false
+            verticalStack.axis = .vertical
+            verticalStack.spacing = 8
+            verticalStack.alignment = .fill
+            verticalStack.distribution = .fill
+            block.addSubview(verticalStack)
+            
+            let title = UILabel()
+            title.translatesAutoresizingMaskIntoConstraints = false
+            title.font = UIFont(name: "Rubik-Medium", size: 14) ?? .systemFont(ofSize: 14, weight: .medium)
+            title.textColor = .appColorTextDark
+            verticalStack.addArrangedSubview(title)
+            self.pickupTitleLabel = title
+            
+            let subtitle = UILabel()
+            subtitle.translatesAutoresizingMaskIntoConstraints = false
+            subtitle.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+            subtitle.numberOfLines = 0
+            verticalStack.addArrangedSubview(subtitle)
+            self.pickupSubtitleLabel = subtitle
+            
+            let dateBadge = PaddedLabel()
+            dateBadge.translatesAutoresizingMaskIntoConstraints = false
+            dateBadge.font = UIFont(name: "Rubik-Medium", size: 13) ?? .systemFont(ofSize: 13, weight: .medium)
+            dateBadge.textColor = .appColorTextDark
+            dateBadge.backgroundColor = .appColorWhite
+            dateBadge.layer.cornerRadius = 12
+            dateBadge.clipsToBounds = true
+            dateBadge.textAlignment = .center
+            self.pickupDateLabel = dateBadge
+            
+            let timeBadge = PaddedLabel()
+            timeBadge.translatesAutoresizingMaskIntoConstraints = false
+            timeBadge.font = UIFont(name: "Rubik-Medium", size: 13) ?? .systemFont(ofSize: 13, weight: .medium)
+            timeBadge.textColor = .appColorTextDark
+            timeBadge.backgroundColor = .appColorWhite
+            timeBadge.layer.cornerRadius = 12
+            timeBadge.clipsToBounds = true
+            timeBadge.textAlignment = .center
+            self.pickupTimeLabel = timeBadge
+            
+            let badgeContainer = UIView()
+            badgeContainer.translatesAutoresizingMaskIntoConstraints = false
+            verticalStack.addArrangedSubview(badgeContainer)
+            
+            let stack = UIStackView()
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            stack.axis = .horizontal
+            stack.spacing = 8
+            stack.alignment = .center
+            stack.distribution = .fill
+            stack.addArrangedSubview(dateBadge)
+            stack.addArrangedSubview(timeBadge)
+            badgeContainer.addSubview(stack)
+            self.pickupBadgeStackView = stack
+            
+            self.pickupViewConstraints = [
+                verticalStack.leadingAnchor.constraint(equalTo: block.leadingAnchor, constant: 14),
+                verticalStack.trailingAnchor.constraint(equalTo: block.trailingAnchor, constant: -14),
+                verticalStack.topAnchor.constraint(equalTo: block.topAnchor, constant: 14),
+                verticalStack.bottomAnchor.constraint(equalTo: block.bottomAnchor, constant: -14),
+                
+                stack.leadingAnchor.constraint(equalTo: badgeContainer.leadingAnchor),
+                stack.trailingAnchor.constraint(lessThanOrEqualTo: badgeContainer.trailingAnchor),
+                stack.topAnchor.constraint(equalTo: badgeContainer.topAnchor),
+                stack.bottomAnchor.constraint(equalTo: badgeContainer.bottomAnchor),
+                
+                dateBadge.heightAnchor.constraint(equalToConstant: 32),
+                timeBadge.heightAnchor.constraint(equalToConstant: 32)
+            ]
+            NSLayoutConstraint.activate(pickupViewConstraints)
+        }
     }
     
-    func setStatusCanceled() {
-        DispatchQueue.main.async(execute: {
-            self.statusTitleLabel.text = setLocale(name: "CANCELED")
-            self.statusDescLabel.text = setLocale(name: "DELIVERY_CANCELED")
-            self.statusStepImage_1.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_2.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_3.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_4.image = UIImage(named: "status_delivery_unactive.png")
-            self.statusStepImage_5.image = UIImage(named: "status_delivery_active.png")
+    private func updatePickupTimeBlockVisibility() {
+        guard let currentOrder = vc?.current_order else { return }
+        
+        let isRestaurantOrShop: Bool
+        if let currentPoint = vc?.current_point {
+            let section = currentPoint["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+        } else {
+            isRestaurantOrShop = false
+        }
+        
+        if let timeData = currentOrder["time"] as? [String: Any],
+           let method = currentOrder["method"] as? String {
             
-            self.openStatusMapButton.isHidden = true
-            self.openStatusMapButtonHeightConstraint.constant = 0
+            let showVal = timeData["show"]
+            let show: Bool
+            if let b = showVal as? Bool {
+                show = b
+            } else if let i = showVal as? Int {
+                show = (i != 0)
+            } else if let s = showVal as? String {
+                show = (s == "true" || s == "1")
+            } else {
+                show = false
+            }
             
-            self.statusStepsView.isHidden = true
-            self.statusStepsHeightConstraint.constant = 0
-        })
+            if show && isRestaurantOrShop && method == "pickup" {
+                setupPickupTimeBlock()
+                pickupTimeBlockView?.isHidden = false
+                
+                let title = timeData["title"] as? String ?? ""
+                let subtitle = timeData["subtitle"] as? String ?? ""
+                let date = timeData["date"] as? String ?? ""
+                let value = timeData["value"] as? String ?? ""
+                
+                let warningVal = timeData["warning"]
+                let warning: Bool
+                if let b = warningVal as? Bool {
+                    warning = b
+                } else if let i = warningVal as? Int {
+                    warning = (i != 0)
+                } else if let s = warningVal as? String {
+                    warning = (s == "true" || s == "1")
+                } else {
+                    warning = false
+                }
+                
+                pickupTitleLabel?.text = title
+                if subtitle.isEmpty {
+                    pickupSubtitleLabel?.text = ""
+                    pickupSubtitleLabel?.isHidden = true
+                } else {
+                    pickupSubtitleLabel?.text = subtitle
+                    pickupSubtitleLabel?.isHidden = false
+                }
+                
+                if date.isEmpty {
+                    pickupDateLabel?.text = ""
+                    pickupDateLabel?.isHidden = true
+                } else {
+                    pickupDateLabel?.text = date
+                    pickupDateLabel?.isHidden = false
+                }
+                
+                if value.isEmpty {
+                    pickupTimeLabel?.text = ""
+                    pickupTimeLabel?.isHidden = true
+                } else {
+                    pickupTimeLabel?.text = value
+                    pickupTimeLabel?.isHidden = false
+                }
+                
+                if date.isEmpty && value.isEmpty {
+                    pickupBadgeStackView?.superview?.isHidden = true
+                } else {
+                    pickupBadgeStackView?.superview?.isHidden = false
+                }
+                
+                if warning {
+                    pickupTimeBlockView?.backgroundColor = .appColorRedLight
+                    pickupSubtitleLabel?.textColor = .appColorRed
+                } else {
+                    pickupTimeBlockView?.backgroundColor = .appColorPurpleLight
+                    pickupSubtitleLabel?.textColor = .appColorTextMiddle
+                }
+                
+                if let parentStack = contentView.subviews.first(where: { $0 is UIStackView }) as? UIStackView {
+                    parentStack.setCustomSpacing(20, after: statusDescLabel)
+                    if let pickupView = pickupTimeBlockView {
+                        parentStack.setCustomSpacing(30, after: pickupView)
+                    }
+                }
+                
+                invalidateCellSize()
+                return
+            }
+        }
+        
+        pickupTimeBlockView?.isHidden = true
+        if let parentStack = contentView.subviews.first(where: { $0 is UIStackView }) as? UIStackView {
+            parentStack.setCustomSpacing(4, after: statusDescLabel)
+        }
+        invalidateCellSize()
     }
 
     var index: Int = -1
@@ -358,6 +595,24 @@ class MyOrderItemPointCell: UITableViewCell {
             self.fromLabel.text = setLocale(name: "FROM")
             self.goLabel.text = setLocale(name: "GO")
             self.pointNameLabel.text = point["name"] as? String
+            
+            if let leftView = self.pointNameLabel.superview,
+               let rightView = self.goLabel.superview,
+               let containerView = leftView.superview {
+                for constraint in containerView.constraints {
+                    if (constraint.firstItem === leftView && constraint.secondItem === rightView) ||
+                       (constraint.firstItem === rightView && constraint.secondItem === leftView) {
+                        if constraint.firstAttribute == .width && constraint.secondAttribute == .width {
+                            constraint.isActive = false
+                        }
+                    }
+                }
+                
+                rightView.setContentHuggingPriority(.required, for: .horizontal)
+                rightView.setContentCompressionResistancePriority(.required, for: .horizontal)
+                leftView.setContentHuggingPriority(.defaultLow, for: .horizontal)
+                leftView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            }
         })
     }
     
@@ -377,6 +632,7 @@ class MyOrderItemListHeaderCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             self.headerLabel.text = self.field!["value"] as? String
+            self.headerLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? UIFont.systemFont(ofSize: 16, weight: .medium)
         })
     }
     
@@ -396,6 +652,7 @@ class MyOrderItemDeliveryPaymentCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             self.headerLabel.text = self.field!["label"] as? String
+            self.headerLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? UIFont.systemFont(ofSize: 16, weight: .medium)
         })
     }
     
@@ -425,6 +682,85 @@ class MyOrderItemTwoTextCell: UITableViewCell {
     weak var vc: ProfileMyOrderItemViewController?
 }
 
+class PaddedLabel: UILabel {
+    var topInset: CGFloat = 0.0
+    var bottomInset: CGFloat = 0.0
+    var leftInset: CGFloat = 14.0
+    var rightInset: CGFloat = 14.0
+
+    override func drawText(in rect: CGRect) {
+        let insets = UIEdgeInsets(top: topInset, left: leftInset, bottom: bottomInset, right: rightInset)
+        super.drawText(in: rect.inset(by: insets))
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let size = super.intrinsicContentSize
+        return CGSize(width: size.width + leftInset + rightInset,
+                      height: size.height + topInset + bottomInset)
+    }
+}
+
+class MyOrderItemTimeDeliveryCell: UITableViewCell {
+    let titleLabel = UILabel()
+    let valueLabel = UILabel()
+    let dividerView = UIView()
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        backgroundColor = .clear
+        selectionStyle = .none
+        
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? .systemFont(ofSize: 16, weight: .medium)
+        titleLabel.textColor = .appColorTextDark
+        contentView.addSubview(titleLabel)
+        
+        valueLabel.translatesAutoresizingMaskIntoConstraints = false
+        valueLabel.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+        valueLabel.textColor = .appColorTextDark
+        contentView.addSubview(valueLabel)
+        
+        dividerView.translatesAutoresizingMaskIntoConstraints = false
+        dividerView.backgroundColor = .appColorGrey
+        contentView.addSubview(dividerView)
+        
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
+            
+            valueLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+            valueLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
+            valueLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 2),
+            valueLabel.bottomAnchor.constraint(equalTo: dividerView.topAnchor, constant: -15),
+            
+            dividerView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
+            dividerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),
+            dividerView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
+            dividerView.heightAnchor.constraint(equalToConstant: 1)
+        ])
+    }
+    
+    func refreshField(field: [String: Any]) {
+        let timeData = field["time"] as? [String: Any] ?? [:]
+        let title = timeData["title"] as? String ?? ""
+        let value = timeData["value"] as? String ?? ""
+        
+        titleLabel.text = title
+        valueLabel.text = value
+    }
+}
+
+
 class MyOrderItemItogoCell: UITableViewCell {
     @IBOutlet weak var headerLabel: UILabel!
     @IBOutlet weak var valueLabel: UILabel!
@@ -437,6 +773,7 @@ class MyOrderItemItogoCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             self.headerLabel.text = self.field!["label"] as? String
+            self.headerLabel.font = UIFont(name: "Rubik-Medium", size: 20) ?? UIFont.systemFont(ofSize: 20, weight: .medium)
             self.valueLabel.text = self.field!["value"] as? String
         })
     }
@@ -460,12 +797,51 @@ class MyOrderItemProductCell: UITableViewCell {
     @IBOutlet weak var offerPriceLabel: UILabel!
     @IBOutlet weak var offerCountLabel: UILabel!
     @IBOutlet weak var offerImage: DownloadableImageView!
-    @IBOutlet weak var offerComboView: UIView!
     @IBOutlet weak var offerComboPropertiesLabel: UILabel!
-    @IBOutlet weak var comboLabelHeight: NSLayoutConstraint!
+    
+    // Constraints для переключения bottom при скрытии/показе combo
+    private var comboHeightConstraint: NSLayoutConstraint?
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        setupDynamicConstraints()
+    }
+    
+    private func setupDynamicConstraints() {
+        guard let comboView = offerComboPropertiesLabel.superview,
+              let labelsView = offerNameLabel.superview else { return }
+        
+        comboView.clipsToBounds = true
+        // Создаём height constraint на comboView (изначально неактивен = показан)
+        comboHeightConstraint = comboView.heightAnchor.constraint(equalToConstant: 0)
+        comboHeightConstraint?.isActive = false
+        
+        // Находим и отключаем исходное равенство для низа offerCountLabel
+        for constraint in labelsView.constraints {
+            if (constraint.firstItem === offerCountLabel && constraint.firstAttribute == .bottom) ||
+               (constraint.secondItem === offerCountLabel && constraint.secondAttribute == .bottom) {
+                constraint.isActive = false
+            }
+        }
+        
+        // Создаем новое flexible ограничение: labelsView.bottom >= offerCountLabel.bottom + 4.33
+        labelsView.bottomAnchor.constraint(greaterThanOrEqualTo: offerCountLabel.bottomAnchor, constant: 4.33).isActive = true
+    }
+    
+    private func showComboProperties(_ show: Bool) {
+        let comboView = offerComboPropertiesLabel.superview
+        if show {
+            comboView?.isHidden = false
+            comboHeightConstraint?.isActive = false
+        } else {
+            comboView?.isHidden = true
+            // height = 0 чтобы AutoLayout не считал отступы скрытого view
+            comboHeightConstraint?.isActive = true
+        }
+    }
     
     func refreshField(field: [String: Any], index: Int, vc: ProfileMyOrderItemViewController) {
-        
+        self.prepareForReuse()
         self.field = field
         self.index = index
         self.vc = vc
@@ -473,7 +849,7 @@ class MyOrderItemProductCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             let detail = self.field!["detail"] as? [String: Any]
-            let quantity = detail?["quantity"] as? String
+            let quantity = detail?["quantity"] as? Int
             var unit = ""
             if detail?["unit"] is NSNull {
                 unit = ""
@@ -484,39 +860,44 @@ class MyOrderItemProductCell: UITableViewCell {
             var price_str = setLocale(name: "FREE")
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String
             if price ?? 0 > 0 {
-                price_str = String(format: "%.0f", (price ?? "")) + (symbol ?? "")
+                price_str = String(format: "%g", (price ?? "")) + (symbol ?? "")
             }
             self.offerNameLabel.text = self.field!["offer_name"] as? String
             if unit == "" {
                 self.offerQuantityLabel.text = ""
+                self.offerQuantityLabel.isHidden = true
             } else {
-                self.offerQuantityLabel.text = (quantity ?? "1") + " " + unit
+                self.offerQuantityLabel.text = String(quantity ?? 1) + " " + unit
+                self.offerQuantityLabel.isHidden = false
             }
+            
             self.offerPriceLabel.text = price_str
             self.offerCountLabel.text = String((self.field!["count"] as? Int ?? 0)) + " " + setLocale(name: "UNIT")
-            
+             
             self.offerImage.layer.cornerRadius = 12
             self.offerImage.layer.masksToBounds = true
-
+            
             if let propertyNames = self.field!["property_names"] as? [String], propertyNames.count > 0 {
-                self.offerComboView.isHidden = false
-                self.offerComboPropertiesLabel.isHidden = false
-                self.comboLabelHeight.constant = 50
                 self.offerComboPropertiesLabel.text = propertyNames.joined(separator: ", ")
+                self.showComboProperties(true)
             } else {
-                self.offerComboView.isHidden = true
-                self.comboLabelHeight.constant = 0
-                self.offerComboPropertiesLabel.isHidden = true
+                self.offerComboPropertiesLabel.text = ""
+                self.showComboProperties(false)
+            }
+             
+            if let imageUrl = detail?["image"] as? String {
+                self.offerImage.downloadToTableView(
+                    at: self,
+                    urlStr: imageUrl,
+                    contentMode: .scaleAspectFill,
+                    no_photo: "no_photo_offer.png",
+                    image_frame: self.offerImage.frame
+                )
             }
             
-            self.prepareForReuse()
-            self.offerImage.downloadToTableView(
-                at: self,
-                urlStr: detail?["image"] as! String,
-                contentMode: .scaleAspectFill,
-                no_photo: "no_photo_offer.png",
-                image_frame: self.offerImage.frame
-            )
+            self.contentView.layoutIfNeeded()
+            self.contentView.setNeedsLayout()
+             
         })
     }
     
@@ -551,7 +932,7 @@ class MyOrderItemProductGiftCell: UITableViewCell {
             var price_str = setLocale(name: "FREE")
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             if price > 0 {
-                price_str = String(format: "%.0f", price) + symbol
+                price_str = String(format: "%g", price) + symbol
             }
             self.offerNameLabel.text = self.field!["offer_name"] as? String
             self.offerQuantityLabel.text = quantity + " " + unit
@@ -610,7 +991,7 @@ class MyOrderItemServiceCell: UITableViewCell {
             var price_str = setLocale(name: "FREE")
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             if price > 0 {
-                price_str = String(format: "%.0f", price) + symbol
+                price_str = String(format: "%g", price) + symbol
             }
             self.offerNameLabel.text = self.field!["offer_name"] as? String
             if unit == "" {
@@ -666,7 +1047,7 @@ class MyOrderItemServiceGiftCell: UITableViewCell {
         var price_str = setLocale(name: "FREE")
         let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
         if price > 0 {
-            price_str = String(format: "%.0f", price) + symbol
+            price_str = String(format: "%g", price) + symbol
         }
         self.offerNameLabel.text = self.field!["offer_name"] as? String
         self.offerQuantityLabel.text = quantity + " " + unit
@@ -762,7 +1143,7 @@ class MyOrderItemEventVariantCell: UITableViewCell {
             var price_str = setLocale(name: "FREE")
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             if price > 0 {
-                price_str = String(format: "%.0f", price) + symbol
+                price_str = String(format: "%g", price) + symbol
             }
             self.offerVariantNameLabel.text = self.field!["variant_name"] as? String
             self.offerVariantPriceLabel.text = price_str
@@ -791,7 +1172,7 @@ class MyOrderItemEventVariantGiftCell: UITableViewCell {
             var price_str = setLocale(name: "FREE")
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             if price > 0 {
-                price_str = String(format: "%.0f", price) + symbol
+                price_str = String(format: "%g", price) + symbol
             }
             self.offerVariantNameLabel.text = self.field!["variant_name"] as? String
             self.offerVariantPriceLabel.text = price_str
@@ -810,34 +1191,24 @@ class MyOrderItemButtonCell: UITableViewCell {
     @IBOutlet weak var actionButton: MKButton!
     @IBAction func actionButton_Click(_ sender: Any) {
         GloVar.shared.delay(actionButton.rippleDuration) {
-            
+
+            // Disable button to prevent double-tap
+            self.actionButton.isEnabled = false
+
             switch self.field!["name"] as! String {
             case "payment_button":
                 DispatchQueue.main.async(execute: {
-                    let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "WebPaymentVC") as! WebPaymentViewController
-                    self.vc!.view.addSubview(vc.view)
-                    vc.parentVC = self.vc!
-                    vc.payment_url = self.vc!.current_order!["payment_url"] as! String
-                    vc.payment_success = self.vc!.current_order!["payment_success"] as! String
-                    vc.payment_failure = self.vc!.current_order!["payment_failure"] as! String
-                    vc.view.alpha = 0
+                    self.vc!.payment_url_str = self.vc!.current_order!["payment_url"] as? String ?? ""
+                    self.vc!.payment_success_str = self.vc!.current_order!["payment_success"] as? String ?? ""
+                    self.vc!.payment_failure_str = self.vc!.current_order!["payment_failure"] as? String ?? ""
                     
-                    // Устанавливаем контейнер анимации
-                    let animationContainerView = UIView(frame: self.vc!.view.bounds)
-                    animationContainerView.frame = self.vc!.view.bounds
-                    self.vc!.view.addSubview(animationContainerView)
-                    UIView.transition(
-                        with: animationContainerView,
-                        duration: DURATION_TRANSFER,
-                        options: [.curveEaseIn],
-                        animations: {
-                            animationContainerView.addSubview(vc.view)
-                            vc.view.alpha = 1
-                        },
-                        completion: { _ in
-                            ProgressHUD.dismiss()
-                        }
-                    )
+                    self.vc!.startPaymentSession(
+                        url: self.vc!.payment_url_str,
+                        successUrl: self.vc!.payment_success_str,
+                        failureUrl: self.vc!.payment_failure_str
+                    ) { [weak self] in
+                        self?.actionButton.isEnabled = true
+                    }
                 })
                 break
             case "download_button":
@@ -872,12 +1243,15 @@ class MyOrderItemButtonCell: UITableViewCell {
                             let error = file_data!["error"] as! String
                             
                             DispatchQueue.main.async(execute: {
+                                // Re-enable button after download completes
+                                self.actionButton.isEnabled = true
+
                                 if (answer == "ok") {
-                                    
+
                                     let dc = UIDocumentInteractionController(url: URL(fileURLWithPath: folder + "/" + file))
                                     dc.delegate = self.vc!
                                     dc.presentPreview(animated: true)
-                                    
+
                                 } else {
                                     self.vc!.showErrorAlert(error: error)
                                 }
@@ -888,9 +1262,13 @@ class MyOrderItemButtonCell: UITableViewCell {
             case "rate_button":
                 DispatchQueue.main.async(execute: {
                     self.vc!.showRateBottomSheet()
+                    // Re-enable button after showing rate sheet
+                    self.actionButton.isEnabled = true
                 })
                 break
             default:
+                // Re-enable button for any other case
+                self.actionButton.isEnabled = true
                 break
             }
         }
@@ -904,7 +1282,7 @@ class MyOrderItemButtonCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             switch self.field!["name"] as! String {
-            case "payment_button":
+            case "payment_button", "payment_button_iban":
                 self.actionButton.setTitle(setLocale(name: "GO_TO_PAYMENT"), for: .normal)
                 break
             case "download_button":
@@ -963,6 +1341,14 @@ class MyOrderItemDeliveryCodeCell: UITableViewCell {
     weak var vc: ProfileMyOrderItemViewController?
 }
 
+class MyOrderItemSpacerCell: UITableViewCell {
+    func refreshField(field: [String: Any]) {
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        selectionStyle = .none
+    }
+}
+
 // ****************************************
 
 class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UIScrollViewDelegate, UIDocumentInteractionControllerDelegate {
@@ -977,7 +1363,13 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
     
     var order_id: Int = 0
     var current_order: [String: Any]?
+    var current_point: [String: Any]?
     var rating = "0"
+    
+    fileprivate var payment_url_str: String = ""
+    fileprivate var payment_success_str: String = ""
+    fileprivate var payment_failure_str: String = ""
+    private var authSession: ASWebAuthenticationSession?
     
     @IBOutlet weak var headerLabel: UILabel!
     
@@ -994,6 +1386,13 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
 
         // BROADCAST
         self.registerBroadcast()
+        
+        // Настройка таблицы для автоматической высоты ячеек
+        table_view.rowHeight = UITableView.automaticDimension
+        table_view.estimatedRowHeight = 120
+        
+        table_view.register(MyOrderItemTimeDeliveryCell.self, forCellReuseIdentifier: "my_order_item_time_delivery_cell")
+        table_view.register(MyOrderItemSpacerCell.self, forCellReuseIdentifier: "my_order_item_spacer_cell")
         
         // Устанавливаем надписи элементов
         self.setCurrentText()
@@ -1135,6 +1534,17 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
     func backFunction() {
         self.performSegueToReturnBack()
     }
+    private lazy var paymentManager = PaymentSessionManager(presentationContext: self)
+    func startPaymentSession(url: String, successUrl: String, failureUrl: String, completion: (() -> Void)? = nil) {
+        paymentManager.start(config: .init(
+            url: url,
+            successUrl: successUrl,
+            failureUrl: failureUrl,
+            onSuccess: { [weak self] in self?.getMyOrderItem() },
+            onFailure: nil,
+            onComplete: completion
+        ))
+    }
 
     func showRateBottomSheet() {
         DispatchQueue.main.async(execute: {
@@ -1178,12 +1588,30 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             order_id: String(self.order_id),
             params: "",
             success: {order_data in
-                DispatchQueue.main.async(execute: {
-                    self.current_order = order_data
-                    let point = self.current_order!["point"] as! [String: Any]
-                    self.headerLabel.text = point["name"] as? String
-                    self.refreshMyOrderItem()
-                })
+                self.current_order = order_data
+                let pointDict = self.current_order!["point"] as! [String: Any]
+                
+                var params = [String: Any]()
+                params["lat"] = pointDict["lat"] as? String ?? ""
+                params["lng"] = pointDict["lng"] as? String ?? ""
+                
+                let pointId = String(pointDict["id"] as! Int)
+                let pointModel = Point()
+                pointModel.getPointItemFromServer(
+                    activity: self,
+                    id: pointId,
+                    params: params,
+                    success: {point_data in
+                        DispatchQueue.main.async(execute: {
+                            self.current_point = point_data
+                            self.headerLabel.text = pointDict["name"] as? String
+                            self.refreshMyOrderItem()
+                        })
+                    },
+                    error: {error in
+                        self.showErrorAlert(error: error)
+                    }
+                )
             },
             error: {error in
                 self.showErrorAlert(error: error)
@@ -1198,20 +1626,34 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             let point = self.current_order!["point"] as! [String: Any]
             let payment = self.current_order!["payment"] as! [String: Any]
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            
+            let isRestaurantOrShop: Bool
+            if let currentPoint = self.current_point {
+                let section = currentPoint["section"] as? [String: Any]
+                let sectionKey = section?["key"] as? String ?? ""
+                isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            } else {
+                isRestaurantOrShop = false
+            }
             // Заказ
             let number = String(self.current_order!["number"] as! Int)
             let order_field = [
                 "cell": "my_order_item_order_cell",
-                "height": CGFloat(96),
+                "height": CGFloat(0),
                 "name": "order_field",
                 "number": setLocale(name: "ORDER") + " #" + number,
                 "date": self.current_order!["date"] as! String
             ] as [String : Any]
             self.LIST.append(order_field)
             
-            
+            var hasCourierCode = false
             if let code = self.current_order?["delivery_code"] as? Int {
+                hasCourierCode = true
+                let spacer = [
+                    "cell": "my_order_item_spacer_cell",
+                    "height": CGFloat(10)
+                ] as [String : Any]
+                self.LIST.append(spacer)
+                
                 let delivery_code = [
                     "cell": "my_order_item_delivery_code_cell",
                     "height": CGFloat(0),
@@ -1222,13 +1664,42 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             }
             
             // Статус доставки курьером
-            if point["has_delivery"] as! Bool {
+            let methodCode = self.current_order?["method"] as? String
+            let hasDelivery = point["has_delivery"] as? Bool ?? false
+            let shouldShowStatus: Bool
+            if methodCode == nil {
+                shouldShowStatus = hasDelivery
+            } else {
+                shouldShowStatus = isRestaurantOrShop
+            }
+            
+            if shouldShowStatus {
+                if !hasCourierCode {
+                    let spacer = [
+                        "cell": "my_order_item_spacer_cell",
+                        "height": CGFloat(10)
+                    ] as [String : Any]
+                    self.LIST.append(spacer)
+                }
+                
                 let delivery_status_field = [
                     "cell": "my_order_item_status_cell",
                     "height": CGFloat(0),
                     "name": "order_field"
                 ] as [String : Any]
                 self.LIST.append(delivery_status_field)
+                
+                let spacer = [
+                    "cell": "my_order_item_spacer_cell",
+                    "height": CGFloat(10)
+                ] as [String : Any]
+                self.LIST.append(spacer)
+            } else {
+                let spacer = [
+                    "cell": "my_order_item_spacer_cell",
+                    "height": CGFloat(10)
+                ] as [String : Any]
+                self.LIST.append(spacer)
             }
             
             // Заведение
@@ -1237,6 +1708,63 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             point_field["height"] = CGFloat(0)
             point_field["name"] = "point_field"
             self.LIST.append(point_field)
+            
+            // Адрес
+            var addressText = ""
+            if methodCode == "pickup" && isRestaurantOrShop {
+                let city = self.current_order!["city"] as? [String: Any]
+                let cityName = city?["name"] as? String ?? ""
+                let pointStreet = point["street"] as? String ?? ""
+                let pointHouse = point["house"] as? String ?? ""
+                addressText = "\(cityName), \(pointStreet), \(pointHouse)"
+            } else {
+                addressText = self.current_order!["address"] as? String ?? ""
+            }
+            
+            if !addressText.isEmpty {
+                let address_field = [
+                    "cell": "my_order_item_order_cell",
+                    "height": CGFloat(0),
+                    "name": "address_field",
+                    "label": setLocale(name: "ADDRESS"),
+                    "value": addressText,
+                    "withSeparator": true
+                ] as [String : Any]
+                self.LIST.append(address_field)
+                
+                let spacer = [
+                    "cell": "my_order_item_spacer_cell",
+                    "height": CGFloat(20)
+                ] as [String : Any]
+                self.LIST.append(spacer)
+            }
+            
+            // Время доставки
+            if let timeData = self.current_order?["time"] as? [String: Any],
+               let method = self.current_order?["method"] as? String {
+                
+                let showVal = timeData["show"]
+                let show: Bool
+                if let b = showVal as? Bool {
+                    show = b
+                } else if let i = showVal as? Int {
+                    show = (i != 0)
+                } else if let s = showVal as? String {
+                    show = (s == "true" || s == "1")
+                } else {
+                    show = false
+                }
+                
+                if show && method == "delivery" {
+                    let delivery_time_field = [
+                        "cell": "my_order_item_time_delivery_cell",
+                        "height": CGFloat(0),
+                        "time": timeData
+                    ] as [String : Any]
+                    self.LIST.append(delivery_time_field)
+                }
+            }
+            
             
             // Состав заказа - заголовок
             let list_header_field = [
@@ -1264,15 +1792,12 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             }
             
             // Заголовок - Доставка и оплата
-            var delivery_payment_label = setLocale(name: "DELIVERY_AND_PAYMENT")
-            if point["has_delivery"] as! Bool {
-                delivery_payment_label = setLocale(name: "PAYMENT")
-            }
+            var delivery_payment_label = setLocale(name: "INFO_AND_PAYMENT")
             let delivery_payment_field = [
                 "cell": "my_order_item_delivery_payment_cell",
                 "height": CGFloat(20),
                 "name": "delivery_payment_field",
-                "label": delivery_payment_label
+                "label": setLocale(name: "INFO_AND_PAYMENT")
             ] as [String : Any]
             self.LIST.append(delivery_payment_field)
             
@@ -1307,7 +1832,9 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             self.LIST.append(discount_field)
             
             // Доставка
-            if point["has_delivery"] as! Bool {
+            let isPickUp = methodCode == "pickup"
+            
+            if point["has_delivery"] as! Bool && !isPickUp {
                 var delivery_cost = String(format: "%g", self.current_order!["delivery_cost"] as! Double) + symbol
                 if self.current_order!["delivery_cost"] as! Double == 0.0 {
                     delivery_cost = setLocale(name: "FREE")
@@ -1332,12 +1859,14 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             ] as [String : Any]
             self.LIST.append(itogo_field)
             
+           
+            
             // Кнопка - перейти к оплате
             if (
                 self.current_order!["status_key"] as! String != "canceled" &&
                 self.current_order!["status_key"] as! String != "delivered"
             ) {
-                if self.current_order!["payment_online"] as! Bool && self.current_order!["payment_paid"] as! Bool == false {
+                if self.current_order!["payment_online"] as! Bool && self.current_order!["payment_paid"] as! Bool == false && payment["code"] as? String != "cash" {
                     let payment_button = [
                         "cell": "my_order_item_button_cell",
                         "height": CGFloat(0),
@@ -1346,6 +1875,18 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
                     self.LIST.append(payment_button)
                 }
             }
+            
+            if let payment = self.current_order!["payment"] as? [String: Any],
+               !(payment["isPaid"] as? Bool ?? false) && (payment["code"] as? String) != "cash" && (payment["code"] as? String) != "online" && (payment["code"] as? String) ==
+            "iban" {
+                let payment_button = [
+                    "cell": "my_order_item_button_cell",
+                    "height": CGFloat(0),
+                    "name": "payment_button_iban"
+                ] as [String : Any]
+                self.LIST.append(payment_button)
+            }
+            
             
             // Кнопка - скачать (купон/билет)
             if (
@@ -1557,6 +2098,10 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
         case "my_order_item_itogo_cell":
             (cell as! MyOrderItemItogoCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
+        
+        case "my_order_item_time_delivery_cell":
+            (cell as! MyOrderItemTimeDeliveryCell).refreshField(field: row)
+            break
         case "my_order_item_product_cell":
             (cell as! MyOrderItemProductCell).refreshField(field: row, index: indexPath.row, vc: self)
             break
@@ -1583,14 +2128,17 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             break
         case "my_order_item_status_cell":
             (cell as! MyOrderItemStatusCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
         case "my_order_item_delivery_code_cell":
             (cell as! MyOrderItemDeliveryCodeCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
+        case "my_order_item_spacer_cell":
+            (cell as! MyOrderItemSpacerCell).refreshField(field: row)
             break
         default:
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     
@@ -1686,6 +2234,12 @@ extension ProfileMyOrderItemViewController: BonsaiControllerDelegate {
         
         // or Bubble animation initiated from a view
         //return BonsaiController(fromView: yourOriginView, blurEffectStyle: .dark,  presentedViewController: presented, delegate: self)
+    }
+}
+
+extension ProfileMyOrderItemViewController: ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        return self.view.window ?? UIWindow()
     }
 }
 

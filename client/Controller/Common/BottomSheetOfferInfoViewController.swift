@@ -1,4 +1,3 @@
-
 //
 //  BottomSheetOfferInfoViewController.swift
 //  client
@@ -40,7 +39,7 @@ class BottomSheetOfferInfoImageCell_CollectionItemCell: UICollectionViewCell {
                 self.photoImageView.downloadToCollectionView(
                     at: self,
                     urlStr: self.images?[self.index] ?? "",
-                    contentMode: .scaleAspectFit,
+                    contentMode: .scaleAspectFill,
                     no_photo: "no_photo_point.png",
                     image_frame: frame
                 )
@@ -121,7 +120,7 @@ class BottomSheetOfferInfoImageCell: UITableViewCell {
             self.field = field
             self.index = index
             self.vc = vc
-            self.items = self.vc!.current_offer!["images"] as? Array<String> ?? []
+            self.items = (self.vc!.current_offer!["images_small"] as? Array<String>) ?? (self.vc!.current_offer!["images"] as? Array<String>) ?? []
             
             
             self.collectionView.delegate = self
@@ -130,15 +129,13 @@ class BottomSheetOfferInfoImageCell: UITableViewCell {
             if self.items.count == 0 {
                 self.offerImage.isHidden = false
                 
-                self.offerImage.layer.cornerRadius = 12
-                self.offerImage.layer.masksToBounds = true
                 
                 let frame = self.offerImage.frame
+                let imageUrl = (self.vc!.current_offer!["image_small"] as? String) ?? (self.vc!.current_offer!["image"] as? String) ?? ""
                 self.offerImage.downloadToTableView(
                     at: self,
-                    urlStr: self.vc!.current_offer!["image"] as! String,
-                    //contentMode: .scaleAspectFit,    //Мурат растянуть по высоте
-                    contentMode: .scaleAspectFill,   // заполнить высоту
+                    urlStr: imageUrl,
+                    contentMode: .scaleAspectFill,
                     no_photo: "no_photo_offer.png",
                     image_frame: frame
                 )
@@ -671,7 +668,8 @@ class BottomSheetOfferInfoButtonCell: UITableViewCell {
                     order.addItemToBasket(
                         activity: self.vc!,
                         point: self.vc!.current_point!,
-                        offer: product.toDictionary()) { _ in
+                        offer: product.toDictionary(),
+                        delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { _ in
                             (self.vc!.parentVC as? BasketPageViewController)?.refreshBasket()
                             (self.vc!.parentVC as? BasketPageViewController)?.refreshPage()
                         }
@@ -767,7 +765,7 @@ class BottomSheetOfferInfoButtonCell: UITableViewCell {
             
             let alert_text = setLocale(name: "ALERT_ASK_GO_TO_BASKET")
             let alert = UIAlertController(
-                title: setEstateLocale(name: "WARNING"),
+                title: setLocale(name: "WARNING"),
                 message: alert_text,
                 preferredStyle: .alert
             )
@@ -776,6 +774,15 @@ class BottomSheetOfferInfoButtonCell: UITableViewCell {
                 style: .default,
                 handler: { _ in
                     alert.dismiss(animated: true)
+                    
+                    let order = Order()
+                    var basket_list = order.getBasketOrderList()
+                    if basket_list.count > 0 {
+                        for i in 0...basket_list.count - 1 {
+                            basket_list[i]["method"] = self.vc!.DELIVERY_PICKUP_METHOD
+                        }
+                        order.saveBasketOrderList(basket_list: basket_list)
+                    }
                     
                     self.vc!.open_basket_float = true
                     let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "BasketPageVC") as! BasketPageViewController
@@ -842,7 +849,8 @@ class BottomSheetOfferInfoButtonCell: UITableViewCell {
             order.addItemToBasket(
                 activity: self.vc!,
                 point: self.vc!.current_point!,
-                offer: self.vc!.current_offer!) { button_text in
+                offer: self.vc!.current_offer!,
+                delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                     self.basketButton.setTitle(button_text, for: .normal)
                     
                     if button_text == setLocale(name: "INTO_BASKET") {
@@ -941,8 +949,7 @@ class BottomSheetOfferInfoButtonCell: UITableViewCell {
             let point_id = self.vc!.current_point!["id"] as! Int
             let offer_id = self.vc!.current_offer!["id"] as! Int
             
-            //let price = String(format: "%g", self.vc!.current_offer!["price"] as! Double) Мурат поменял формат
-            let price = String(format: "%.0f", self.vc!.current_offer!["price"] as! Double)
+            let price = String(format: "%g", self.vc!.current_offer!["price"] as! Double)
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             
             if self.vc!.isEditingMode {
@@ -1017,10 +1024,10 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
     
     
     var isEditingMode: Bool = false
+    var DELIVERY_PICKUP_METHOD: String = "delivery"
     
     var parentVC: UIViewController?
     var sender_offer_index: Int?
-    var DELIVERY_PICKUP_METHOD: String = "delivery"
     var current_point: [String: Any]?
     var current_offer: [String: Any]?
     
@@ -1028,6 +1035,52 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
     var selected_property_ids = [Int]()
     
     @IBOutlet weak var backView: UIView!
+    
+    @IBAction func backButton(_ sender: UIButton) {
+        DispatchQueue.main.async {
+            let indexPath = IndexPath(row: self.sender_offer_index!, section: 0)
+            if self.parentVC is PointOneLevelViewController {
+                if (self.parentVC as! PointOneLevelViewController).can_refresh == false {
+                    return
+                }
+                (self.parentVC as! PointOneLevelViewController).table_view.reloadRows(at: [indexPath], with: .fade)
+                (self.parentVC as! PointOneLevelViewController).table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                
+                (self.parentVC as! PointOneLevelViewController).refreshBasketLine()
+            }
+            
+            if self.parentVC is PointTwoLevelViewController {
+                if (self.parentVC as! PointTwoLevelViewController).can_refresh == false {
+                    return
+                }
+                (self.parentVC as! PointTwoLevelViewController).table_view.reloadRows(at: [indexPath], with: .fade)
+                (self.parentVC as! PointTwoLevelViewController).table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                
+                (self.parentVC as! PointTwoLevelViewController).refreshBasketLine()
+            }
+            
+            if self.parentVC is PointTwoLevelChildrenViewController {
+                if (self.parentVC as! PointTwoLevelChildrenViewController).can_refresh == false {
+                    return
+                }
+                (self.parentVC as! PointTwoLevelChildrenViewController).table_view.reloadRows(at: [indexPath], with: .fade)
+                (self.parentVC as! PointTwoLevelChildrenViewController).table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                
+                (self.parentVC as! PointTwoLevelChildrenViewController).refreshBasketLine()
+            }
+            
+            self.performSegueToReturnBack()
+        }
+    }
+    
+    @IBAction func shareLinkButton(_ sender: UIButton) {
+        if let current_offer = self.current_offer, let shareLink = current_offer["share_link"] as? String {
+            let items = [shareLink]
+            let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+            self.present(activity, animated: true, completion: nil)
+        }
+    }
+    @IBOutlet weak var shareLinkButton: UIButton!
     
     var open_basket_float = false
     
@@ -1042,6 +1095,15 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
         // Скрываем клавиатуру при нажатии на любое место
         self.hideKeyboardWhenTappedAround()
         
+        self.table_view.contentInset = .zero
+        self.table_view.contentOffset = .zero
+        self.table_view.contentInsetAdjustmentBehavior = .never
+        
+        if #available(iOS 15.0, *) {
+            self.table_view.sectionHeaderTopPadding = 0
+        }
+        
+        
         // BROADCAST
         self.registerBroadcast()
         self.table_view.register(BottomSheetOfferKBJUCell.self, forCellReuseIdentifier: "kbju_cell")
@@ -1049,38 +1111,30 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
         DispatchQueue.main.async(execute: {
             // Устанавливаем надписи элементов
             self.setCurrentText()
+           
             
-            // Фон всплывающего окна
-            self.backView.layer.masksToBounds = true
-            self.backView.layer.cornerRadius = 12
-            self.backView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
+            // AppMetrica - Отправка показа товара
+            let point_param = self.current_point!
+            let offer_param = self.current_offer!
+            let order_param = [String: Any]()
+            GloVar.shared.sendAppMetrica(
+                activity: self,
+                event_name: "Show offer",
+                point: point_param,
+                offer: offer_param,
+                order: order_param
+            )
+            // Facebook - Отправка показа товара
+            GloVar.shared.sendFacebook(
+                activity: self,
+                event_name: "Show offer",
+                point: point_param,
+                offer: offer_param,
+                order: order_param
+            )
+           
             
-            // Верхняя часть таблицы
-            self.table_view.layer.masksToBounds = true
-            self.table_view.layer.cornerRadius = 12
-            self.table_view.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-            
-//            // AppMetrica - Отправка показа товара
-//            let point_param = self.current_point!
-//            let offer_param = self.current_offer!
-//            let order_param = [String: Any]()
-//            GloVar.shared.sendAppMetrica(
-//                activity: self,
-//                event_name: "Show offer",
-//                point: point_param,
-//                offer: offer_param,
-//                order: order_param
-//            )
-//            // Facebook - Отправка показа товара
-//            GloVar.shared.sendFacebook(
-//                activity: self,
-//                event_name: "Show offer",
-//                point: point_param,
-//                offer: offer_param,
-//                order: order_param
-//            )
-            
-            self.showOfferInfo()
+            self.getOffer()
         })
     }
     
@@ -1250,6 +1304,25 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
         
     }
     
+    
+    func getOffer() {
+        let offer = Offer()
+        var params = [String: Any]()
+        params["method"] = self.DELIVERY_PICKUP_METHOD
+        offer.getOfferItemFromServer(
+            activity: self,
+            offer_id: String(self.current_offer!["id"] as! Int),
+            params: params,
+            success: { offer_data in
+                self.current_offer = offer_data
+                self.showOfferInfo()
+            },
+            error: { error in
+                self.showErrorAlert(error: error)
+            }
+        )
+    }
+    
     func showOfferInfo() {
         self.LIST = Array<[String: Any]>()
         
@@ -1286,16 +1359,16 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
         ] as [String : Any]
         self.LIST.append(desc_cell)
         
-        // KBJU Мурат поменял
+        // KBJU
         if let show_nutrient = self.current_offer!["show_nutrient"] as? Bool,
            show_nutrient {
             let kbju_cell = [
                 "cell": "kbju_cell",
-                "calories": " " + String(self.current_offer!["calories"] as? Int ?? 0),
-                "proteins": " " + String(self.current_offer!["proteins"] as? Int ?? 0),
-                "fats": " " + String(self.current_offer!["calories"] as? Int ?? 0),
-                "carbs": " " + String(self.current_offer!["calories"] as? Int ?? 0),
-                "height": CGFloat(70)
+                "calories": self.current_offer!["calories"] as? Double ?? 0.0,
+                "proteins": self.current_offer!["proteins"] as? Double ?? 0.0,
+                "fats": self.current_offer!["fats"] as? Double ?? 0.0,
+                "carbs": self.current_offer!["carbs"] as? Double ?? 0.0,
+                "height": CGFloat(117)
             ] as! [String: Any]
             self.LIST.append(kbju_cell)
         }
@@ -1341,6 +1414,7 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
         let offer = Offer()
         var params = [String: Any]()
         params["property_ids"] = property_ids
+        params["method"] = self.DELIVERY_PICKUP_METHOD
         
         offer.getOfferItemPriceFromServer(activity: self,
                                           offer_id: offer_id,
@@ -1408,7 +1482,6 @@ class BottomSheetOfferInfoViewController: UIViewController, UITableViewDataSourc
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     
@@ -1447,16 +1520,19 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
     
     private weak var kbjuTitleLabel: UILabel!
     
+    private var kbjuStackView: UIStackView!
     private weak var kcalLabel: UILabel!
     private weak var proteintsLabel: UILabel!
     private weak var fatsLabel: UILabel!
     private weak var carbohyDreatesLabel: UILabel!
+    private weak var kbjuDescLabel: UILabel!
     
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         contentView.backgroundColor = .appColorWhite
         makeKBJUTitleLabel()
         makekbjuLabels()
+        makekbjuDesc()
     }
     
     required init?(coder: NSCoder) {
@@ -1464,10 +1540,10 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
     }
     
     func configure(field: [String: Any]) {
-        let calories = field["calories"] as? String ?? "0"
-        let proteins = field["proteins"] as? String ?? "0"
-        let fats = field["fats"] as? String ?? "0"
-        let carbs = field["carbs"] as? String ?? "0"
+        let calories = field["calories"] as? Double ?? 0.0
+        let proteins = field["proteins"] as? Double ?? 0.0
+        let fats = field["fats"] as? Double ?? 0.0
+        let carbs = field["carbs"] as? Double ?? 0.0
         
 
         self.kcalLabel.attributedText = createAttributedText(title: setLocale(name: "KCAL"), value: calories)
@@ -1476,7 +1552,7 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         self.carbohyDreatesLabel.attributedText = createAttributedText(title: setLocale(name: "CARBOHYDRATES"), value: carbs)
     }
     
-    private func createAttributedText(title: String, value: String) -> NSMutableAttributedString {
+    private func createAttributedText(title: String, value: Double) -> NSMutableAttributedString {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.alignment = .center
 
@@ -1486,16 +1562,17 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
             .paragraphStyle: paragraphStyle
         ]
         
+       
         let valueAttributes: [NSAttributedString.Key: Any] = [
             .font: UIFont(name: "Rubik-Regular", size: 14)!,
             .foregroundColor: UIColor.appColorTextDark,
             .paragraphStyle: paragraphStyle
         ]
         
-        let attributedText = NSMutableAttributedString(string: title, attributes: titleAttributes)
-        let numberAttributedString = NSAttributedString(string: value, attributes: valueAttributes)
+        let attributedText = NSMutableAttributedString(string: "\(value)\n", attributes: valueAttributes)
+        let titleAttributedString = NSAttributedString(string: title, attributes: titleAttributes)
         
-        attributedText.append(numberAttributedString)
+        attributedText.append(titleAttributedString)
         
         return attributedText
     }
@@ -1509,7 +1586,7 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         
         contentView.addSubview(kbjuTitleLabel)
         kbjuTitleLabel.snp.makeConstraints { make in
-            //make.top.equalToSuperview().offset(2)
+            make.top.equalToSuperview().offset(8)
             make.leading.trailing.equalToSuperview().inset(20)
         }
         
@@ -1528,7 +1605,9 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         kcalLabel.textColor = UIColor.appColorBlack
         kcalLabel.text = setLocale(name: "KCAL")
         kcalLabel.textAlignment = .center
+        kcalLabel.numberOfLines = 0
         stackView.addArrangedSubview(kcalLabel)
+        
         
         self.kcalLabel = kcalLabel
         
@@ -1537,6 +1616,7 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         proteintsLabel.textColor = UIColor.appColorBlack
         proteintsLabel.text = setLocale(name: "PROTEINS")
         proteintsLabel.textAlignment = .center
+        proteintsLabel.numberOfLines = 0
         stackView.addArrangedSubview(proteintsLabel)
         
         self.proteintsLabel = proteintsLabel
@@ -1546,6 +1626,7 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         fatsLabel.textColor = UIColor.appColorBlack
         fatsLabel.text = setLocale(name: "FATS")
         fatsLabel.textAlignment = .center
+        fatsLabel.numberOfLines = 0
         stackView.addArrangedSubview(fatsLabel)
         
         self.fatsLabel = fatsLabel
@@ -1555,6 +1636,7 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
         carbohyDreatesLabel.textColor = UIColor.appColorBlack
         carbohyDreatesLabel.text = setLocale(name: "CARBOHYDRATES")
         carbohyDreatesLabel.textAlignment = .center
+        carbohyDreatesLabel.numberOfLines = 0
         stackView.addArrangedSubview(carbohyDreatesLabel)
         
         self.carbohyDreatesLabel = carbohyDreatesLabel
@@ -1565,11 +1647,31 @@ class BottomSheetOfferKBJUCell: UITableViewCell {
                 make.top.equalTo(kbjuTitleLabel.snp.bottom).offset(8)
             }
             make.leading.trailing.equalToSuperview().inset(20)
-            make.top.equalToSuperview().offset(35)
             make.height.equalTo(36)
         }
         
+        self.kbjuStackView = stackView
     }
+    
+    
+    private func makekbjuDesc() {
+        let kbjuDescLabel = UILabel()
+        kbjuDescLabel.font = UIFont.init(name: "Rubik-Regular", size: 12)
+        kbjuDescLabel.textColor = UIColor.appColorTextMiddle
+        kbjuDescLabel.text = setLocale(name: "KBJU_PUBLIC")
+        kbjuDescLabel.textAlignment = .left
+        kbjuDescLabel.numberOfLines = 0
+        
+        contentView.addSubview(kbjuDescLabel)
+        kbjuDescLabel.snp.makeConstraints { make in
+            make.top.equalTo(kbjuStackView.snp.bottom).offset(8)
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.bottom.equalToSuperview().offset(-12)
+        }
+        
+        self.kbjuDescLabel = kbjuDescLabel
+    }
+    
     
 }
 

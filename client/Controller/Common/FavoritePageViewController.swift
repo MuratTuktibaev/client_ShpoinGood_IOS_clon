@@ -27,6 +27,11 @@ class FavoriteCell: UITableViewCell {
     @IBOutlet weak var pointButton: MKButton!
     @IBAction func pointButton_Click(_ sender: Any) {
         GloVar.shared.delay(pointButton.rippleDuration) {
+            
+            if self.field!["status"] as? String == "soon" {
+                return
+            }
+            
             let point_id = self.field!["id"] as! Int
             if self.field!["level"] as! Int == 1 {
                 if (
@@ -126,7 +131,72 @@ class FavoriteCell: UITableViewCell {
             self.vc!.refreshPage()
         }
     }
-
+    
+    private weak var soonContainerView: UIView!
+    private weak var soonDescLabel: UILabel!
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        makeSoonContainerView()
+        contentView.bringSubviewToFront(favoriteButton)
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.bringSubviewToFront(favoriteButton)
+    }
+    
+    private func makeSoonContainerView() {
+        let soonContainerView = UIView()
+        soonContainerView.translatesAutoresizingMaskIntoConstraints = false
+        soonContainerView.backgroundColor = .appColorBack.withAlphaComponent(0.8)
+        soonContainerView.rounded(radius: 12)
+        soonContainerView.layer.masksToBounds = true
+        soonContainerView.isHidden = true
+        
+        pointImage.addSubview(soonContainerView)
+        soonContainerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        let middleView = UIView()
+        middleView.backgroundColor = .clear
+        middleView.translatesAutoresizingMaskIntoConstraints = false
+        
+        soonContainerView.addSubview(middleView)
+        middleView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+        
+        let alarmImageView = UIImageView()
+        alarmImageView.contentMode = .scaleAspectFit
+        alarmImageView.image = .alarmIcon
+        
+        middleView.addSubview(alarmImageView)
+        alarmImageView.snp.makeConstraints {
+            $0.centerY.leading.equalToSuperview()
+            $0.leading.equalToSuperview().inset(24)
+            $0.size.equalTo(28)
+        }
+        
+        
+        let soonDescLabel = UILabel()
+        soonDescLabel.font = UIFont(name: "Rubik-Regular", size: 14)
+        soonDescLabel.textColor = UIColor.appColorTextDark
+        soonDescLabel.textAlignment = .left
+        soonDescLabel.numberOfLines = 0
+        
+        middleView.addSubview(soonDescLabel)
+        soonDescLabel.snp.makeConstraints {
+            $0.centerY.equalToSuperview()
+            $0.leading.equalTo(alarmImageView.snp.trailing).offset(8)
+            $0.trailing.equalToSuperview()
+        }
+        
+        self.soonContainerView = soonContainerView
+        self.soonDescLabel = soonDescLabel
+    }
+    
     func refreshField(field: [String: Any], index: Int, vc: FavoritePageViewController) {
         self.field = field
         self.index = index
@@ -137,18 +207,43 @@ class FavoriteCell: UITableViewCell {
             self.pointImage.layer.masksToBounds = true
             
             // Открыто/закрыто
-            self.pointCloseLabel.text = setLocale(name: "POINT_IS_CLOSED")
+            self.pointCloseLabel.text = setLocale(name: "POINT_IS_CLOSED_NEW")
             if self.field!["working_status"] as! String == "open" {
                 self.pointCloseView.isHidden = true
+                self.nameLabel.attributedText = nil
+                self.nameLabel.text = self.field!["name"] as? String
             } else {
                 if let from = self.field!["next_working_from"] as? String,
-                let to = self.field!["next_working_to"] as? String,
-                let nextDay = self.field!["next_working_day"] as? String {
-                    self.pointCloseLabel.text = setLocale(name: "POINT_IS_CLOSED") + "\n" + nextDay + " " + setLocale(name: "RENT_FROM") + " " + from + " " + setLocale(name: "RENT_TO") + " " + to
+                   let to = self.field!["next_working_to"] as? String,
+                   let nextDay = self.field!["next_working_day"] as? String {
+                    let hasDelivery = self.field!["has_delivery"] as? Bool ?? true
+                    let hasPickup = self.field!["has_pickup"] as? Bool ?? false
+                    let section = self.field!["section"] as? [String: Any]
+                    let sectionKey = section?["key"] as? String ?? ""
+                    let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+                    
+                    let closedPrefix: String
+                    if !hasDelivery && hasPickup {
+                        if isRestaurantOrShop {
+                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
+                        } else {
+                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "NO_DELIVERY") + ": "
+                        }
+                    } else {
+                        closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "WILL_DELIVER") + ": "
+                    }
+                    let nextText = closedPrefix + nextDay + " " + setLocale(name: "RENT_FROM_NEW") + " " + from + " " + setLocale(name: "RENT_TO_NEW") + " " + to
+                    let attributedText = NSMutableAttributedString()
+                     
+                    attributedText.append(NSAttributedString(string: self.field!["name"] as? String ?? "", attributes: [.font: UIFont(name: "Rubik-Medium", size: 16)!, .foregroundColor: UIColor.appColorBlack]))
+                    attributedText.append(NSAttributedString(string: "\n", attributes: [.font: UIFont(name: "Rubik-Regular", size: 12)!, .foregroundColor: UIColor.clear]))
+                    attributedText.append(NSAttributedString(string: nextText, attributes: [.font: UIFont(name: "Rubik-Regular", size: 12)!, .foregroundColor: UIColor.appColorRed]))
+                    self.nameLabel.attributedText = attributedText
+                    self.nameLabel.numberOfLines = 0
                 }
-                self.pointCloseView.isHidden = false
+                self.pointCloseView.isHidden = true
             }
-
+            
             // Картинка
             let image_widht = Int((UIScreen.main.bounds.width - 20))
             let image_height = Int(image_widht / 2)
@@ -162,10 +257,10 @@ class FavoriteCell: UITableViewCell {
                 image_frame: frame
             )
             
-            // Наименование
-            self.nameLabel.text = self.field!["name"] as? String
+//            // Наименование
+//            self.nameLabel.text = self.field!["name"] as? String
             
-            // Доставка
+            // Доставка / Самовывоз
             if self.field!["has_delivery"] as! Bool {
                 if self.field!.keys.contains("zone_status") {
                     if self.field!["zone_status"] is NSNull {
@@ -177,29 +272,67 @@ class FavoriteCell: UITableViewCell {
                             let time_min = Int(self.field!["delivery_time_min"] as! String)
                             let time_max = Int(self.field!["delivery_time_max"] as! String)
                             let delivery = Int((time_min! + time_max!) / 2)
-                            let delivery_text = "~" + String(delivery) + " мин"
+                            let delivery_text = "~" + String(delivery) + " min"
                             self.deliveryTimeLabel.text = delivery_text
-                            
-                            /*
-                            var delivery_text = setLocale(name: "DELIVERY_TIME")
-                            delivery_text = delivery_text.replacingOccurrences(of: "{min}", with: self.field!["delivery_time_min"] as! String)
-                            delivery_text = delivery_text.replacingOccurrences(of: "{max}", with: self.field!["delivery_time_max"] as! String)
-                            self.deliveryTimeLabel.text = delivery_text
-                            */
                         }
                     }
                 } else {
                     self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
                 }
+                
+                if let superview = self.deliveryTimeLabel.superview,
+                   let labelIndex = superview.subviews.firstIndex(of: self.deliveryTimeLabel),
+                   labelIndex > 0,
+                   let clockImageView = superview.subviews[labelIndex - 1] as? UIImageView {
+                    clockImageView.isHidden = false
+                    for constraint in clockImageView.constraints {
+                        if constraint.firstAttribute == .width {
+                            constraint.constant = 14
+                        }
+                    }
+                    for constraint in superview.constraints {
+                        if let first = constraint.firstItem as? UIView, let second = constraint.secondItem as? UIView {
+                            if (first == self.deliveryTimeLabel && second == clockImageView) ||
+                               (first == clockImageView && second == self.deliveryTimeLabel) {
+                                constraint.constant = 5
+                            }
+                        }
+                    }
+                }
             } else {
-                self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
+                // Нет доставки — проверяем самовывоз (как на Android)
+                let section = self.field!["section"] as? [String: Any]
+                let sectionKey = section?["key"] as? String ?? ""
+                let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+                let hasPickup = isRestaurantOrShop
+                self.deliveryTimeLabel.text = hasPickup ? setLocale(name: "PICKUP") : setLocale(name: "NO_DELIVERY")
+                
+                if let superview = self.deliveryTimeLabel.superview,
+                   let labelIndex = superview.subviews.firstIndex(of: self.deliveryTimeLabel),
+                   labelIndex > 0,
+                   let clockImageView = superview.subviews[labelIndex - 1] as? UIImageView {
+                    clockImageView.isHidden = hasPickup
+                    for constraint in clockImageView.constraints {
+                        if constraint.firstAttribute == .width {
+                            constraint.constant = hasPickup ? 0 : 14
+                        }
+                    }
+                    for constraint in superview.constraints {
+                        if let first = constraint.firstItem as? UIView, let second = constraint.secondItem as? UIView {
+                            if (first == self.deliveryTimeLabel && second == clockImageView) ||
+                               (first == clockImageView && second == self.deliveryTimeLabel) {
+                                constraint.constant = hasPickup ? 0 : 5
+                            }
+                        }
+                    }
+                }
             }
             
             // Минимальная стоимость заказа
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             let min_cost = self.field!["min_cost"] as! Double
-            self.minCostLabel.text = String(format: "%g", min_cost) + " " + symbol
-
+            self.minCostLabel.text = String(format: "%g", min_cost) + symbol
+            
             // Оценка
             //self.ratingLabel.text = buildRatingText(str_rating: self.field!["rating"] as! String)
             self.ratingLabel.text = self.field!["rating"] as? String
@@ -223,6 +356,30 @@ class FavoriteCell: UITableViewCell {
                 self.favoriteImage!.image = UIImage(named: "icon_favorite_active.png")
             } else {
                 self.favoriteImage!.image = UIImage(named: "icon_favorite_unactive.png")
+            }
+            
+            self.soonDescLabel.text = setLocale(name: "OPEN_PREPARE")
+            
+            if self.field!["status"] as? String == "soon" {
+                self.soonContainerView.isHidden = false
+                self.pointCloseView.isHidden = true
+            } else {
+                self.soonContainerView.isHidden = true
+            }
+            
+            
+            self.nameLabel.setNeedsUpdateConstraints()
+            self.contentView.setNeedsUpdateConstraints()
+            self.nameLabel.updateConstraintsIfNeeded()
+            self.contentView.updateConstraintsIfNeeded()
+            self.nameLabel.setNeedsLayout()
+            self.contentView.setNeedsLayout()
+            self.nameLabel.layoutIfNeeded()
+            self.contentView.layoutIfNeeded()
+
+            if let table = vc.table_view {
+                table.beginUpdates()
+                table.endUpdates()
             }
         })
     }
@@ -253,12 +410,16 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .appColorWhite
+        table_view.backgroundColor = .appColorWhite
+        table_view.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: 110, right: 0)
+        table_view.contentOffset = CGPoint(x: 0, y: 0)
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
-    
+        
         // Скрываем клавиатуру при нажатии на любое место
         self.hideKeyboardWhenTappedAround()
-
+        
         // BROADCAST
         self.registerBroadcast()
         DispatchQueue.main.async(execute: {
@@ -266,11 +427,11 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
             self.setCurrentText()
         })
     }
-        
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
     }
-
+    
     override func viewDidAppear(_ animated: Bool) {
         
         super.viewDidAppear(animated)
@@ -281,11 +442,10 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
             GloVar.shared.go_to_main_from_basket = false
             return
         }
-
+        
         IS_SHOWN = true
         GloVar.shared.FOREGROUND_VC = self
-        
-        self.view.frame = GloVar.shared.main_frame!
+         
         // Обновление списка
         self.refreshPage()
     }
@@ -303,7 +463,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // BROADCAST (НАЧАЛО)
     // ******************************************
@@ -314,7 +474,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
             name: Notification.Name(rawValue: BROADCAST_CLOSE_ACTIVITY),
             object: nil
         )
-
+        
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(self.notificationResult(notification:)),
@@ -338,7 +498,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
             object: nil
         )
     }
-
+    
     // Закрытие формы
     @objc func closeActivity(notification: NSNotification) {
         let answer: String = notification.userInfo?["answer"] as! String
@@ -346,31 +506,31 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
             self.dismiss(animated: true, completion: nil)
         }
     }
-
+    
     // Для обработки уведомлений
     @objc func notificationResult(notification: NSNotification) {
         /*
-        let state: UIApplication.State = UIApplication.shared.applicationState
-        if state != .active {
-            self.dismiss(animated: true, completion: nil)
-        }
-        */
+         let state: UIApplication.State = UIApplication.shared.applicationState
+         if state != .active {
+         self.dismiss(animated: true, completion: nil)
+         }
+         */
     }
-
+    
     // Для показа уведомлений
     @objc func showNotification(notification: NSNotification) {
         /*
-        let answer: String = notification.userInfo?["answer"] as! String
-        let text: String = notification.userInfo?["text"] as! String
-        
-        let notif = try! JSONSerialization.jsonObject(
-            with: answer.data(using: .utf8)!,
-            options: []
-            ) as! [String : Any]
-        
-        if self.IS_SHOWN {
-            GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
-        }
+         let answer: String = notification.userInfo?["answer"] as! String
+         let text: String = notification.userInfo?["text"] as! String
+         
+         let notif = try! JSONSerialization.jsonObject(
+         with: answer.data(using: .utf8)!,
+         options: []
+         ) as! [String : Any]
+         
+         if self.IS_SHOWN {
+         GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
+         }
          */
     }
     
@@ -386,21 +546,21 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     // ******************************************
     // BROADCAST (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // КНОПКИ (НАЧАЛО)
     // ******************************************
     // ******************************************
     // КНОПКИ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // СПИСОК (НАЧАЛО)
     // ******************************************
     func setCurrentText() {
         self.headerLabel.text = setLocale(name: "FAVORITES")
     }
-
+    
     func refreshPage() {
         ProgressHUD.show()
         
@@ -429,16 +589,16 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
         if ids.count == 0 {
             DispatchQueue.main.async(execute: {
                 /*
-                if GloVar.shared.mainVC!.favoritePageVC == nil {
-                    return
-                }
-                */
+                 if GloVar.shared.mainVC!.favoritePageVC == nil {
+                 return
+                 }
+                 */
                 if self.favoriteEmptyVC == nil {
                     self.favoriteEmptyVC = self.storyboard?.instantiateViewController(withIdentifier: "FavoriteEmptyVC") as? FavoriteEmptyViewController
                     self.favoriteEmptyVC!.view.alpha = 0
                     self.favoriteEmptyVC!.view.frame = self.table_view.frame
                     //self.favoriteEmptyVC!.view.frame = CGRect(x: self.view.frame.minX, y: self.view.frame.minY, width: self.view.frame.width, height: self.view.frame.height - 70)
-
+                    
                     // Показываем окно
                     UIView.transition(
                         with: self.view,
@@ -504,7 +664,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
                         
                         ProgressHUD.dismiss()
                     })
-
+                    
                 },
                 error: { error in
                     self.showErrorAlert(error: error)
@@ -519,7 +679,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     
     @IBOutlet weak var table_view: UITableView!
     var LIST = Array<[String: Any]>()
-
+    
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
@@ -527,7 +687,7 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         return 1
     }
-
+    
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         
         return self.LIST.count
@@ -549,17 +709,16 @@ class FavoritePageViewController: UIViewController, UITableViewDataSource, UITab
         
         (cell as! FavoriteCell).refreshField(field: row, index: indexPath.row, vc: self)
         
-        cell.selectionStyle = .none
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
+        
     }
     // ******************************************
     // СПИСОК (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // ПОКАЗ СООБЩЕНИЙ (НАЧАЛО)
     // ******************************************

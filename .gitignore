@@ -119,3 +119,4 @@ CertificateSigningRequest.certSigningRequest
 ios_distribution (1).cer
 .ruby-version
 Podfile.lock
+*.lock

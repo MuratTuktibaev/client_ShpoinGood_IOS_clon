@@ -132,8 +132,7 @@ class PointOfferVariantCell: UITableViewCell {
         DispatchQueue.main.async(execute: {
             self.nameLabel.text = self.field!["name"] as? String
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            //self.priceLabel.text = String(format: "%g", self.field!["price"] as! Double) + symbol Мурат поменял формат
-            self.priceLabel.text = String(format: "%.0f", self.field!["price"] as! Double) + symbol
+            self.priceLabel.text = String(format: "%g", self.field!["price"] as! Double) + symbol
             self.countLabel.text = String(self.field!["count"] as! Int)
         })
     }
@@ -155,6 +154,10 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
     
     @IBOutlet weak var headerLabel: UILabel!
     
+    private weak var pickupOnlyLabel: UILabel?
+    private weak var pickupView: UIView?
+    private weak var pickupHeaderLabel: UILabel?
+    private weak var pickupValueLabel: UILabel?
     @IBOutlet weak var dateLabel: UILabel!
     @IBOutlet weak var selectDateLabel: UILabel!
     @IBOutlet weak var timeLabel: UILabel!
@@ -442,7 +445,7 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             } else {
                 dt_to = getDateFromFormatString(date_str: detail["date_to"] as! String, format_string: "yyyy-MM-dd")
                 dt_to_str = getFormatStringFromDate(date: dt_to!, format_string: "dd.MM.yyyy")
-                to_valid = dt! <= dt_to!
+                to_valid = dt! > dt_to!
             }
             var dt_today = Date()
             let dt_today_str = getFormatStringFromDate(date: dt_today, format_string: "dd.MM.yyyy")
@@ -630,6 +633,51 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             self.collectionView.reloadData()
             self.LIST = Array<[String: Any]>()
             self.refreshVariants()
+            
+            // Карточка самовывоза в header (как на PointOneLevelVC)
+            let section = self.current_point?["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            
+            let hasDelivery = self.current_point?["has_delivery"] as? Bool ?? true
+            let hasPickup   = (self.current_point?["has_pickup"]  as? Bool ?? false) && isRestaurantOrShop
+            
+            if !isRestaurantOrShop {
+                self.pickupOnlyLabel?.isHidden = true
+                
+                self.pickupView?.isHidden = false
+                self.pickupHeaderLabel?.text = setLocale(name: "ADDRESS") + ":"
+                
+                let region = self.current_point?["region"] as? String ?? ""
+                let street = self.current_point?["street"] as? String ?? ""
+                let house  = self.current_point?["house"]  as? String ?? ""
+                let address = self.current_point?["address"] as? String ?? ""
+                self.pickupValueLabel?.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                if let pv = self.pickupView {
+                    self.table_view.tableHeaderView = pv
+                }
+            } else if !hasDelivery && hasPickup {
+                self.pickupOnlyLabel?.isHidden = false
+                self.pickupOnlyLabel?.text = setLocale(name: "ONLY_PICKUP")
+                
+                self.pickupView?.isHidden = false
+                self.pickupHeaderLabel?.text = setLocale(name: "GET_HERE")
+                
+                let region = self.current_point?["region"] as? String ?? ""
+                let street = self.current_point?["street"] as? String ?? ""
+                let house  = self.current_point?["house"]  as? String ?? ""
+                let address = self.current_point?["address"] as? String ?? ""
+                self.pickupValueLabel?.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                if let pv = self.pickupView {
+                    self.table_view.tableHeaderView = pv
+                }
+            } else {
+                self.pickupOnlyLabel?.isHidden = true
+                self.pickupView?.isHidden = true
+                self.table_view.tableHeaderView = nil
+            }
         })
     }
     
@@ -706,7 +754,6 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     

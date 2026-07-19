@@ -499,9 +499,16 @@ class SectionPageViewController: UIViewController, UITableViewDataSource, UITabl
         let country = Country()
         self.current_country = country.getCurrentCountry()
         
-        section.getSectionListFromServer(
+        let geo = Geo()
+        let current_default_delivery_address = geo.getDefaultDeliveryAddress()
+        var params = [String: Any]()
+        if let cityId = current_default_delivery_address["city_id"] {
+            params["city_id"] = cityId
+        }
+        
+        section.getSectionListMobileFromServer(
             activity: self,
-            params: "",
+            params: params,
             success: { section_data in
                 self.LIST = section_data
                 if let has_velosharing = self.current_country["has_velosharing"] as? Bool, !has_velosharing {

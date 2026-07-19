@@ -160,7 +160,8 @@ class VelosharingItemCell: UICollectionViewCell {
         eBikeView.isHidden = (tagText == "")
         
         DispatchQueue.main.async {
-            self.itemImageView.downloaded(from: velosharingProduct.images.first ?? "", contentMode: .scaleAspectFit, no_photo: "no_photo_offer.png")
+            let imageUrl = velosharingProduct.images_small.first ?? velosharingProduct.images.first ?? ""
+            self.itemImageView.downloaded(from: imageUrl, contentMode: .scaleAspectFit, no_photo: "no_photo_offer.png")
         }
     }
     

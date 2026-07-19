@@ -179,6 +179,7 @@ public class Order {
             // Добавляем новый заказ
             var new_order = point
             new_order["method"] = delivery_pickup_method
+            new_order["method"] = delivery_pickup_method
             var new_offer = offer
             new_offer["count"] = 1
             var items = Array<[String: Any]>()
@@ -274,6 +275,7 @@ public class Order {
         if basket_list.count == 0 {
             // Добавляем новый заказ
             var new_order = point
+            new_order["method"] = delivery_pickup_method
             new_order["method"] = delivery_pickup_method
             var new_offer = offer
             new_offer["count"] = 1
@@ -501,6 +503,7 @@ public class Order {
                 
                 // Добавляем новый заказ
                 var new_order = point
+                new_order["method"] = "pickup"
                 
                 var selected_time = [String: Any]()
                 selected_time["error"] = true
@@ -559,6 +562,9 @@ public class Order {
                         if basket_list[i]["id"] as! Int == point_id {
                             
                             var new_order = basket_list[i]
+                            if new_order["method"] as? String == nil {
+                                new_order["method"] = delivery_pickup_method
+                            }
                             if new_order["method"] as? String == nil {
                                 new_order["method"] = delivery_pickup_method
                             }

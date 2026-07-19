@@ -851,6 +851,7 @@ struct VelosharingProduct {
     var name: String
     var tag: VelosharingProductTags?
     var images: [String]
+    var images_small: [String]
     
     init(dictionary: [String: Any]) {
         self.id = dictionary["id"] as? Int ?? 0
@@ -858,10 +859,11 @@ struct VelosharingProduct {
         self.name = dictionary["name"] as? String ?? ""
         self.tag = (dictionary["tag"] as? [String: Any]).flatMap { VelosharingProductTags(dictionary: $0) }
         self.images = dictionary["images"] as? [String] ?? []
+        self.images_small = dictionary["images_small"] as? [String] ?? []
     }
     
     func toDictionary() -> [String: Any] {
-        var result: [String: Any] = ["id": id, "price": price, "name": name, "images": images]
+        var result: [String: Any] = ["id": id, "price": price, "name": name, "images": images, "images_small": images_small]
         if let tag = tag {
             result["tag"] = tag.toDictionary()
         }

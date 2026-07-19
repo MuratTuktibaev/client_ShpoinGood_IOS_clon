@@ -250,67 +250,57 @@ class MainViewController: UIViewController {
     @IBOutlet weak var mainPageLabel: UILabel!
     @IBOutlet weak var mainPageButton: MKButton!
     @IBAction func mainPageButton_Click(_ sender: Any) {
-        GloVar.shared.delay(mainPageButton.rippleDuration) {
-            if self.bottom_menu_change_complete == false {
-                return
-            }
-            
-            GloVar.shared.current_main_menu = ""
-            
-            self.setActivePage(page: "main")
-
-            self.closeSectionPage(last: false)
-            self.closeBasketPage(last: false)
-            self.closeFavoritePage(last: false)
-            self.closeProfilePage(last: true)
-            
-            self.mainPageVC!.refresh_control.beginRefreshing()
-            
-            // Проверяем на обновление
-            self.mainPageVC!.checkAppVersion()
-            // Перезапускаем главную страницу
-            //self.mainPageVC!.refreshPage()
+        if self.bottom_menu_change_complete == false {
+            return
         }
+        
+        GloVar.shared.current_main_menu = ""
+        
+        self.setActivePage(page: "main")
+
+        self.closeSectionPage(last: false)
+        self.closeBasketPage(last: false)
+        self.closeFavoritePage(last: false)
+        self.closeProfilePage(last: true)
+        
+        self.mainPageVC!.refresh_control.beginRefreshing()
+        
+        // Проверяем на обновление
+        self.mainPageVC!.checkAppVersion()
+        // Перезапускаем главную страницу
+        //self.mainPageVC!.refreshPage()
     }
     
     @IBOutlet weak var sectionPageIcon: UIImageView!
     @IBOutlet weak var sectionPageLabel: UILabel!
     @IBOutlet weak var catalogPageButton: MKButton!
     @IBAction func catalogPageButton_Click(_ sender: Any) {
-        GloVar.shared.delay(catalogPageButton.rippleDuration) {
-            GloVar.shared.current_main_menu = "section"
-            self.loadSectionPage()
-        }
+        GloVar.shared.current_main_menu = "section"
+        self.loadSectionPage()
     }
     
     @IBOutlet weak var basketPageIcon: UIImageView!
     @IBOutlet weak var basketPageLabel: UILabel!
     @IBOutlet weak var basketPageButton: MKButton!
     @IBAction func basketPageButton_Click(_ sender: Any) {
-        GloVar.shared.delay(basketPageButton.rippleDuration) {
-           GloVar.shared.current_main_menu = "basket"
-           self.loadBasketPage()
-        }
+        GloVar.shared.current_main_menu = "basket"
+        self.loadBasketPage()
     }
     
     @IBOutlet weak var favoritePageIcon: UIImageView!
     @IBOutlet weak var favoritePageLabel: UILabel!
     @IBOutlet weak var favoritePageButton: MKButton!
     @IBAction func favoritePageButton_Click(_ sender: Any) {
-        GloVar.shared.delay(favoritePageButton.rippleDuration) {
-            GloVar.shared.current_main_menu = "favorite"
-            self.loadFavoritePage()
-        }
+        GloVar.shared.current_main_menu = "favorite"
+        self.loadFavoritePage()
     }
     
     @IBOutlet weak var profilePageIcon: UIImageView!
     @IBOutlet weak var profilePageLabel: UILabel!
     @IBOutlet weak var profilePageButton: MKButton!
     @IBAction func profilePageButton_Click(_ sender: Any) {
-        GloVar.shared.delay(profilePageButton.rippleDuration) {
-            GloVar.shared.current_main_menu = "profile"
-            self.loadProfilePage()
-        }
+        GloVar.shared.current_main_menu = "profile"
+        self.loadProfilePage()
     }
     // ******************************************
     // КНОПКИ (КОНЕЦ)

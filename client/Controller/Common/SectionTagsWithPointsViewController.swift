@@ -64,6 +64,11 @@ class SectionTagsWithPointsTagPointItemCell: UICollectionViewCell {
     
     @IBAction func pointButton_Click(_ sender: Any) {
         GloVar.shared.delay(pointButton.rippleDuration) {
+            
+            if self.field!["status"] as? String == "soon" {
+                return
+            }
+            
             let point_id = self.field!["id"] as! Int
             if self.field!["level"] as! Int == 1 {
                 if (
@@ -162,7 +167,72 @@ class SectionTagsWithPointsTagPointItemCell: UICollectionViewCell {
             favorite.saveFavoriteList(favorite_list: new_favorite_list)
         }
     }
-
+    
+    private weak var soonContainerView: UIView!
+//    private weak var soonDescLabel: UILabel!
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        makeSoonContainerView()
+        contentView.bringSubviewToFront(favoriteButton)
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        contentView.bringSubviewToFront(favoriteButton)
+    }
+    
+    
+    private func makeSoonContainerView() {
+        let soonContainerView = UIView()
+        soonContainerView.translatesAutoresizingMaskIntoConstraints = false
+        soonContainerView.backgroundColor = .appColorBack.withAlphaComponent(0.8)
+        soonContainerView.rounded(radius: 12)
+        soonContainerView.layer.masksToBounds = true
+        soonContainerView.isHidden = true
+        
+        pointImage.addSubview(soonContainerView)
+        soonContainerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        let middleView = UIView()
+        middleView.backgroundColor = .clear
+        middleView.translatesAutoresizingMaskIntoConstraints = false
+        
+        soonContainerView.addSubview(middleView)
+        middleView.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+        }
+        
+        let alarmImageView = UIImageView()
+        alarmImageView.contentMode = .scaleAspectFit
+        alarmImageView.image = .alarmIcon
+        
+        middleView.addSubview(alarmImageView)
+        alarmImageView.snp.makeConstraints {
+            $0.center.equalToSuperview()
+            $0.size.equalTo(28)
+        }
+        
+        
+//        let soonDescLabel = UILabel()
+//        soonDescLabel.font = UIFont(name: "Rubik-Regular", size: 14)
+//        soonDescLabel.textColor = UIColor.appColorTextDark
+//        soonDescLabel.textAlignment = .left
+//        soonDescLabel.numberOfLines = 0
+//        
+//        middleView.addSubview(soonDescLabel)
+//        soonDescLabel.snp.makeConstraints {
+//            $0.centerY.equalToSuperview()
+//            $0.leading.equalTo(alarmImageView.snp.trailing).offset(8)
+//            $0.trailing.equalToSuperview()
+//        }
+        
+        self.soonContainerView = soonContainerView
+//        self.soonDescLabel = soonDescLabel
+    }
+    
     func refreshField(field: [String: Any], vc: SectionTagsWithPointsViewController) {
         self.field = field
         self.vc = vc
@@ -176,61 +246,89 @@ class SectionTagsWithPointsTagPointItemCell: UICollectionViewCell {
             if self.field!["working_status"] as! String == "open" {
                 self.pointCloseView.isHidden = true
                 self.pointCloseLabel.text = ""
+                self.nameLabel.attributedText = nil
+                self.nameLabel.text = self.field!["name"] as? String
             } else {
                 if let from = self.field!["next_working_from"] as? String,
-                let to = self.field!["next_working_to"] as? String,
-                let nextDay = self.field!["next_working_day"] as? String {
-                    self.pointCloseLabel.text = nextDay + " " + setLocale(name: "RENT_FROM") + " " + from + " " + setLocale(name: "RENT_TO") + " " + to
+                   let to = self.field!["next_working_to"] as? String,
+                   let nextDay = self.field!["next_working_day"] as? String {
+                    let hasDelivery = self.field!["has_delivery"] as? Bool ?? true
+                    let hasPickup = self.field!["has_pickup"] as? Bool ?? false
+                    let section = self.field!["section"] as? [String: Any]
+                    let sectionKey = section?["key"] as? String ?? ""
+                    let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+                    let closedPrefix: String
+                    if !hasDelivery && hasPickup {
+                        if isRestaurantOrShop {
+                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
+                        } else {
+                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "NO_DELIVERY") + ": "
+                        }
+                    } else {
+                        closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "WILL_DELIVER") + ": "
+                    }
+                    
+                    let nextText = closedPrefix + nextDay + " " + setLocale(name: "RENT_FROM_NEW") + " " + from + " " + setLocale(name: "RENT_TO_NEW") + " " + to
+                    let attributedText = NSMutableAttributedString()
+                     
+                    attributedText.append(NSAttributedString(string: self.field!["name"] as? String ?? "", attributes: [.font: UIFont(name: "Rubik-Medium", size: 12)!, .foregroundColor: UIColor.appColorBlack]))
+                    attributedText.append(NSAttributedString(string: "\n", attributes: [.font: UIFont(name: "Rubik-Regular", size: 7)!, .foregroundColor: UIColor.clear]))
+                    attributedText.append(NSAttributedString(string: nextText, attributes: [.font: UIFont(name: "Rubik-Regular", size: 7)!, .foregroundColor: UIColor.appColorRed]))
+                    self.nameLabel.attributedText = attributedText
+                    self.nameLabel.numberOfLines = 0
                 }
                 self.pointCloseView.isHidden = false
+                
+                
             }
             
             // Картинка
             self.prepareForReuse()
             let frame = CGRect(x: 0, y: 0, width: 140, height: 70)
+            let imageUrl = (self.field!["image_small"] as? String) ?? (self.field!["image"] as? String) ?? ""
             self.pointImage.downloadToCollectionView(
                 at: self,
-                urlStr: self.field!["image"] as! String,
+                urlStr: imageUrl,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_point.png",
                 image_frame: frame
             )
             
-            // Наименование
-            self.nameLabel.text = self.field!["name"] as? String
+//            // Наименование
+//            self.nameLabel.text = self.field!["name"] as? String
             
             /*
-            // Доставка
-            if self.field!["has_delivery"] as! Bool {
-                if self.field!.keys.contains("zone_status") {
-                    if self.field!["zone_status"] is NSNull {
-                        var delivery_text = setLocale(name: "DELIVERY_TIME")
-                        delivery_text = delivery_text.replacingOccurrences(of: "{min}", with: self.field!["delivery_time_min"] as! String)
-                        delivery_text = delivery_text.replacingOccurrences(of: "{max}", with: self.field!["delivery_time_max"] as! String)
-                        self.deliveryTimeLabel.text = delivery_text
-                    } else {
-                        if self.field!["zone_status"] as! String == "out" {
-                            self.deliveryTimeLabel.text = setLocale(name: "DELIVERY_OUT")
-                        } else {
-                            var delivery_text = setLocale(name: "DELIVERY_TIME")
-                            delivery_text = delivery_text.replacingOccurrences(of: "{min}", with: self.field!["delivery_time_min"] as! String)
-                            delivery_text = delivery_text.replacingOccurrences(of: "{max}", with: self.field!["delivery_time_max"] as! String)
-                            self.deliveryTimeLabel.text = delivery_text
-                        }
-                    }
-                } else {
-                    self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
-                }
-            } else {
-                self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
-            }
-            */
+             // Доставка
+             if self.field!["has_delivery"] as! Bool {
+             if self.field!.keys.contains("zone_status") {
+             if self.field!["zone_status"] is NSNull {
+             var delivery_text = setLocale(name: "DELIVERY_TIME")
+             delivery_text = delivery_text.replacingOccurrences(of: "{min}", with: self.field!["delivery_time_min"] as! String)
+             delivery_text = delivery_text.replacingOccurrences(of: "{max}", with: self.field!["delivery_time_max"] as! String)
+             self.deliveryTimeLabel.text = delivery_text
+             } else {
+             if self.field!["zone_status"] as! String == "out" {
+             self.deliveryTimeLabel.text = setLocale(name: "DELIVERY_OUT")
+             } else {
+             var delivery_text = setLocale(name: "DELIVERY_TIME")
+             delivery_text = delivery_text.replacingOccurrences(of: "{min}", with: self.field!["delivery_time_min"] as! String)
+             delivery_text = delivery_text.replacingOccurrences(of: "{max}", with: self.field!["delivery_time_max"] as! String)
+             self.deliveryTimeLabel.text = delivery_text
+             }
+             }
+             } else {
+             self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
+             }
+             } else {
+             self.deliveryTimeLabel.text = setLocale(name: "NO_DELIVERY")
+             }
+             */
             
             // Минимальная стоимость заказа
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
             let min_cost = self.field!["min_cost"] as! Double
             self.minCostLabel.text = String(format: "%g", min_cost) + symbol
-
+            
             // Оценка
             //self.ratingLabel.text = buildRatingText(str_rating: self.field!["rating"] as! String)
             self.ratingLabel.text = self.field!["rating"] as? String
@@ -254,6 +352,30 @@ class SectionTagsWithPointsTagPointItemCell: UICollectionViewCell {
                 self.favoriteImage!.image = UIImage(named: "icon_favorite_active.png")
             } else {
                 self.favoriteImage!.image = UIImage(named: "icon_favorite_unactive.png")
+            }
+            
+//            self.soonDescLabel.text = setLocale(name: "OPEN_PREPARE")
+            
+            if self.field!["status"] as? String == "soon" {
+                self.soonContainerView.isHidden = false
+                self.pointCloseView.isHidden = true
+            } else {
+                self.soonContainerView.isHidden = true
+            }
+            
+            
+            self.nameLabel.setNeedsUpdateConstraints()
+            self.contentView.setNeedsUpdateConstraints()
+            self.nameLabel.updateConstraintsIfNeeded()
+            self.contentView.updateConstraintsIfNeeded()
+            self.nameLabel.setNeedsLayout()
+            self.contentView.setNeedsLayout()
+            self.nameLabel.layoutIfNeeded()
+            self.contentView.layoutIfNeeded()
+
+            if let table = vc.table_view {
+                table.beginUpdates()
+                table.endUpdates()
             }
         })
     }
@@ -284,9 +406,9 @@ class SectionTagsWithPointsTagPointCell: UITableViewCell, UICollectionViewDelega
             })
         }
     }
-
+    
     func refreshField(field: [String: Any], index: Int, vc: SectionTagsWithPointsViewController) {
-
+        
         self.collectionView.delegate = self
         self.collectionView.dataSource = self
         if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
@@ -323,10 +445,10 @@ class SectionTagsWithPointsTagPointCell: UITableViewCell, UICollectionViewDelega
     
     var POINT_LIST = Array<[String: Any]>()
     var can_refresh = true
-
+    
     func refreshPoint() {
         self.can_refresh = false
-
+        
         let favorite = Favorite()
         let favorite_list = favorite.getSavedFavoriteList()
         
@@ -367,18 +489,18 @@ class SectionTagsWithPointsTagPointCell: UITableViewCell, UICollectionViewDelega
                                 point_list_with_favorite[i]["favorite"] = false
                             }
                         }
-
+                        
                         for i in 0...point_list_with_favorite.count - 1 {
                             self.POINT_LIST.append(point_list_with_favorite[i])
                             /*
-                            let indexPath = IndexPath(row: self.POINT_LIST.count, section: 0)
-                            self.collectionView.performBatchUpdates({
-                                    self.collectionView.insertItems(at: [indexPath])
-                                }, completion: { result in
-                                
-                                }
-                            )
-                            */
+                             let indexPath = IndexPath(row: self.POINT_LIST.count, section: 0)
+                             self.collectionView.performBatchUpdates({
+                             self.collectionView.insertItems(at: [indexPath])
+                             }, completion: { result in
+                             
+                             }
+                             )
+                             */
                         }
                         self.collectionView.reloadData()
                         self.can_refresh = true
@@ -390,63 +512,6 @@ class SectionTagsWithPointsTagPointCell: UITableViewCell, UICollectionViewDelega
                 self.can_refresh = true
             }
         )
-//        //Мурат добавление по недвижимости
-//        if  self.vc?.current_section!["id"] as! Int == 7{
-//            let estate = Estate()
-//            var params2 = [String: Any]()
-//            params2["page_size"] = 20
-//            params2["page"] = 1
-//            //params["ids"] = ids
-//            estate.getToRentListFromServer(
-//                activity: self.vc!,
-//                params: params2,
-//                success: { point_data in
-//                    
-//                    DispatchQueue.main.async(execute: {
-//                        let point_list = point_data["items"] as! Array<[String: Any]>
-//                        
-//                        if point_list.count > 0 {
-//                            var point_list_with_favorite = point_list
-//                            if favorite_list.count > 0 {
-//                                for i in 0...favorite_list.count - 1 {
-//                                    for j in 0...point_list_with_favorite.count - 1 {
-//                                        if favorite_list[i]["id"] as! Int == point_list_with_favorite[j]["id"] as! Int {
-//                                            
-//                                            point_list_with_favorite[j]["favorite"] = true
-//                                        } else {
-//                                            point_list_with_favorite[j]["favorite"] = false
-//                                        }
-//                                    }
-//                                }
-//                            } else {
-//                                for i in 0...point_list_with_favorite.count - 1 {
-//                                    point_list_with_favorite[i]["favorite"] = false
-//                                }
-//                            }
-//                            
-//                            for i in 0...point_list_with_favorite.count - 1 {
-//                                self.POINT_LIST.append(point_list_with_favorite[i])
-//                                /*
-//                                 let indexPath = IndexPath(row: self.POINT_LIST.count, section: 0)
-//                                 self.collectionView.performBatchUpdates({
-//                                 self.collectionView.insertItems(at: [indexPath])
-//                                 }, completion: { result in
-//                                 
-//                                 }
-//                                 )
-//                                 */
-//                            }
-//                            self.collectionView.reloadData()
-//                            self.can_refresh = true
-//                        }
-//                    })
-//                },
-//                error: { error in
-//                    self.vc?.showErrorAlert(error: error)
-//                    self.can_refresh = true
-//                }
-//            )
-//        }
     }
     
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -461,16 +526,16 @@ class SectionTagsWithPointsTagPointCell: UITableViewCell, UICollectionViewDelega
             field: self.POINT_LIST[indexPath.row],
             vc: self.vc!
         )
-
+        
         return cell!
-
+        
     }
     
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         if self.can_refresh == false {
             return
         }
-
+        
         let currentOffset = self.collectionView.contentOffset.x
         let maximumOffset = self.collectionView.contentSize.width - self.collectionView.frame.size.width
         let deltaOffset = maximumOffset - currentOffset
@@ -506,10 +571,10 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
         super.viewDidLoad()
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
-    
+        
         // Скрываем клавиатуру при нажатии на любое место
         self.hideKeyboardWhenTappedAround()
-
+        
         // BROADCAST
         self.registerBroadcast()
         
@@ -527,11 +592,11 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             self.getTagFromServer()
         })
     }
-        
+    
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
     }
-
+    
     override func viewDidAppear(_ animated: Bool) {
         
         super.viewDidAppear(animated)
@@ -540,7 +605,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             self.backFunction()
             return
         }
-
+        
         IS_SHOWN = true
         GloVar.shared.FOREGROUND_VC = self
     }
@@ -558,7 +623,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // BROADCAST (НАЧАЛО)
     // ******************************************
@@ -569,7 +634,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             name: Notification.Name(rawValue: BROADCAST_CLOSE_ACTIVITY),
             object: nil
         )
-
+        
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(self.notificationResult(notification:)),
@@ -593,7 +658,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             object: nil
         )
     }
-
+    
     // Закрытие формы
     @objc func closeActivity(notification: NSNotification) {
         let answer: String = notification.userInfo?["answer"] as! String
@@ -601,31 +666,31 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             self.dismiss(animated: true, completion: nil)
         }
     }
-
+    
     // Для обработки уведомлений
     @objc func notificationResult(notification: NSNotification) {
         /*
-        let state: UIApplication.State = UIApplication.shared.applicationState
-        if state != .active {
-            self.dismiss(animated: true, completion: nil)
-        }
-        */
+         let state: UIApplication.State = UIApplication.shared.applicationState
+         if state != .active {
+         self.dismiss(animated: true, completion: nil)
+         }
+         */
     }
-
+    
     // Для показа уведомлений
     @objc func showNotification(notification: NSNotification) {
         /*
-        let answer: String = notification.userInfo?["answer"] as! String
-        let text: String = notification.userInfo?["text"] as! String
-        
-        let notif = try! JSONSerialization.jsonObject(
-            with: answer.data(using: .utf8)!,
-            options: []
-            ) as! [String : Any]
-        
-        if self.IS_SHOWN {
-            GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
-        }
+         let answer: String = notification.userInfo?["answer"] as! String
+         let text: String = notification.userInfo?["text"] as! String
+         
+         let notif = try! JSONSerialization.jsonObject(
+         with: answer.data(using: .utf8)!,
+         options: []
+         ) as! [String : Any]
+         
+         if self.IS_SHOWN {
+         GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
+         }
          */
     }
     
@@ -641,7 +706,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
     // ******************************************
     // BROADCAST (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // КНОПКИ (НАЧАЛО)
     // ******************************************
@@ -658,12 +723,12 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
     // ******************************************
     // КНОПКИ (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // СПИСОК (НАЧАЛО)
     // ******************************************
     func setCurrentText() {
-
+        
     }
     
     func getTagFromServer() {
@@ -688,7 +753,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
     
     func refreshTagList(data: Array<[String: Any]>) {
         var NEW_LIST = Array<[String: Any]>()
-
+        
         let allTags = [
             "cell": "tag_cell" as Any,
             "height": CGFloat(0) as Any,
@@ -702,18 +767,18 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
         self.loadSectionWithPointList(tag_list: data, index: 0)
         
         /*
-        DispatchQueue.main.async(execute: {
-            for i in 0...data.count - 1 {
-                var tag = data[i]
-                tag["cell"] = "tag_cell" as Any
-                tag["height"] = CGFloat(0) as Any
-                NEW_LIST.append(tag)
-            }
-            
-            self.LIST = NEW_LIST
-            self.table_view.reloadData()
-        })
-        */
+         DispatchQueue.main.async(execute: {
+         for i in 0...data.count - 1 {
+         var tag = data[i]
+         tag["cell"] = "tag_cell" as Any
+         tag["height"] = CGFloat(0) as Any
+         NEW_LIST.append(tag)
+         }
+         
+         self.LIST = NEW_LIST
+         self.table_view.reloadData()
+         })
+         */
     }
     
     func loadSectionWithPointList(tag_list: Array<[String: Any]>, index: Int) {
@@ -757,7 +822,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
                                 point_list_with_favorite[i]["favorite"] = false
                             }
                         }
-
+                        
                         let section_with_point_list_row = [
                             "cell": "tag_with_point_cell",
                             "height": CGFloat(0),
@@ -773,15 +838,15 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
                         self.LIST.append(section_with_point_list_row)
                     } else {
                         /*
-                        let tag = [
-                            "cell": "tag_cell" as Any,
-                            "height": CGFloat(0) as Any,
-                            "id": tag_list[index]["id"] as Any,
-                            "section_id": self.current_section!["id"] as Any,
-                            "name": tag_list[index]["name"] as Any
-                        ] as! [String: Any]
-                        self.LIST.append(tag)
-                        */
+                         let tag = [
+                         "cell": "tag_cell" as Any,
+                         "height": CGFloat(0) as Any,
+                         "id": tag_list[index]["id"] as Any,
+                         "section_id": self.current_section!["id"] as Any,
+                         "name": tag_list[index]["name"] as Any
+                         ] as! [String: Any]
+                         self.LIST.append(tag)
+                         */
                     }
                     
                     self.loadSectionWithPointList(tag_list: tag_list, index: index + 1)
@@ -791,80 +856,14 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
                 }
             )
             
-            //
-
         } else {
-
+            
             DispatchQueue.main.async(execute: {
                 self.table_view.reloadData()
             })
         }
-        
-//        //Мурат добавление по недвижимости
-//        if  self.current_section!["id"] as! Int == 7 {
-//            let estate = Estate()
-//            var params2 = [String: Any]()
-//            params2["page_size"] = 20
-//            params2["page"] = 1
-//            //params["ids"] = ids
-//            estate.getToRentListFromServer(
-//                activity: self,
-//                params: params2,
-//                success: { point_data in
-//                    
-//                    let point_list = point_data["items"] as! Array<[String: Any]>
-//                    
-//                    if point_list.count > 0 {
-//                        var point_list_with_favorite = point_list
-//                        if favorite_list.count > 0 {
-//                            for i in 0...point_list_with_favorite.count - 1 {
-//                                for j in 0...favorite_list.count - 1 {
-//                                    point_list_with_favorite[i]["favorite"] = false
-//                                    if point_list_with_favorite[i]["id"] as! Int == favorite_list[j]["id"] as! Int {
-//                                        point_list_with_favorite[i]["favorite"] = true
-//                                        break
-//                                    }
-//                                }
-//                            }
-//                        } else {
-//                            for i in 0...point_list_with_favorite.count - 1 {
-//                                point_list_with_favorite[i]["favorite"] = false
-//                            }
-//                        }
-//
-//                        let section_with_point_list_row = [
-//                            "cell": "tag_with_point_cell",
-//                            "height": CGFloat(0),
-//                            "id": tag_list[index]["id"],
-//                            "section_id": self.current_section!["id"],
-//                            "name": tag_list[index]["name"],
-//                            "point_list": point_list_with_favorite,
-////                            "total_count": point_data["total_count"],
-////                            "page_count": point_data["page_count"],
-////                            "page_current": point_data["page_current"],
-////                            "page_size": point_data["page_size"]
-//                        ] as! [String: Any]
-//                        self.LIST.append(section_with_point_list_row)
-//                
-//                    }
-//                    
-//                    self.loadSectionWithPointList(tag_list: tag_list, index: index + 1)
-//                    
-//                }, error: { error in
-//                    self.showErrorAlert(error: error)
-//                }
-//            )
-//            
-//            //
-//
-//        } else {
-//
-//            DispatchQueue.main.async(execute: {
-//                self.table_view.reloadData()
-//            })
-//        }
-}
-
+    }
+    
     @IBOutlet weak var table_view: UITableView!
     var LIST = Array<[String: Any]>()
     
@@ -898,7 +897,7 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             withIdentifier: row["cell"] as! String,
             for: indexPath
         )
-      
+        
         switch row["cell"] as! String {
         case "tag_cell":
             (cell as! SectionTagsWithPointsTagCell).refreshField(field: row, index: indexPath.row, vc: self)
@@ -910,17 +909,16 @@ class SectionTagsWithPointsViewController: UIViewController, UITableViewDataSour
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
+        
     }
     // ******************************************
     // СПИСОК (КОНЕЦ)
     // ******************************************
-
+    
     // ******************************************
     // ПОКАЗ СООБЩЕНИЙ (НАЧАЛО)
     // ******************************************

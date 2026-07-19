@@ -11,75 +11,324 @@ import RippleEffect
 import ProgressHUD
 import InfiniteScrolling
 import BonsaiController
+import FSPagerView
 
 class PointOneLevelMinCostDeliveryCell: UITableViewCell {
-    @IBOutlet weak var minCostView: RoundedUIView!
+    
+
+    @IBOutlet weak var minCostView: UIView!
     @IBOutlet weak var minCostHeaderLabel: UILabel!
     @IBOutlet weak var minCostValueLabel: UILabel!
-    @IBOutlet weak var deliveryView: RoundedUIView!
+    @IBOutlet weak var deliveryView: UIView!
     @IBOutlet weak var deliveryHeaderLabel: UILabel!
     @IBOutlet weak var deliveryValueLabel: UILabel!
-    @IBOutlet weak var timeView: RoundedUIView!
+    @IBOutlet weak var timeView: UIView!
     @IBOutlet weak var timeHeaderLabel: UILabel!
     @IBOutlet weak var timeValueLabel: UILabel!
+    private weak var containerView: UIView!
+    
+    private weak var stackView: UIStackView!
+    private weak var mainSpacer: UIView!
+    private weak var pickupWrapper: UIView!
+    private weak var pickupOnlyLabel: UILabel!
+    private var timeViewAndLabel: (UIView, UILabel)!
+    private var minCostViewAndLabel: (UIView, UILabel)!
+    private var deliveryPriceViewAndLabel: (UIView, UILabel)!
+    private var pickupViewAndLabel: (UIView, UILabel)!
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        self.contentView.subviews.forEach { $0.removeFromSuperview() }
+        setupUI()
+    }
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+    }
+    
+    private func setupUI() {
+        self.backgroundColor = .clear
+        self.contentView.backgroundColor = .clear
+        self.selectionStyle = .none
+        
+        let verticalStackView = UIStackView()
+        verticalStackView.axis = .vertical
+        verticalStackView.spacing = 8
+        verticalStackView.alignment = .fill
+        verticalStackView.distribution = .fill
+        
+        contentView.addSubview(verticalStackView)
+        verticalStackView.snp.makeConstraints { make in
+            make.top.bottom.equalToSuperview().inset(8)
+            make.leading.trailing.equalToSuperview().inset(20)
+        }
+        
+        let pickupOnlyLabel = UILabel()
+        pickupOnlyLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
+        pickupOnlyLabel.textColor = .appColorPurple
+        pickupOnlyLabel.textAlignment = .left
+        pickupOnlyLabel.numberOfLines = 0
+        pickupOnlyLabel.isHidden = true
+        self.pickupOnlyLabel = pickupOnlyLabel
+        
+        verticalStackView.addArrangedSubview(pickupOnlyLabel)
+        
+        let containerView = UIView()
+        containerView.backgroundColor = .clear
+        self.containerView = containerView
+        
+        verticalStackView.addArrangedSubview(containerView)
+        
+        makeStackView()
+        makePickupViewAndLabel()
+        makeMinCostViewAndLabel()
+        makeDeliveryPriceViewAndLabel()
+        makeTimeViewAndLabel()
+        
+        self.mainSpacer.removeFromSuperview()
+        self.stackView.addArrangedSubview(self.mainSpacer)
+    }
+    
+    private func makeStackView() {
+        let stackView = UIStackView()
+        stackView.spacing = 8
+        stackView.axis = .horizontal
+        stackView.distribution = .fill
+        
+        containerView.addSubview(stackView)
+        stackView.snp.makeConstraints {
+            $0.edges.equalToSuperview()
+        }
+        self.stackView = stackView
+        
+        let spacer = UIView()
+        spacer.backgroundColor = .clear
+        spacer.setContentHuggingPriority(UILayoutPriority(rawValue: 1), for: .horizontal)
+        spacer.isHidden = true
+        stackView.addArrangedSubview(spacer)
+        self.mainSpacer = spacer
+    }
+    
+    private func makeMinCostViewAndLabel() {
+        let viewAndLabel = createViewAndLabel(image: UIImage(named: "icon_point_min_cost_black") ?? UIImage(), topText: setLocale(name: "ORDER_FROM"), text: "")
+        stackView.addArrangedSubview(viewAndLabel.0)
+        self.minCostViewAndLabel = viewAndLabel
+    }
+    
+    private func makeDeliveryPriceViewAndLabel() {
+        let viewAndLabel = createViewAndLabel(image: UIImage(named: "icon_cargo_black") ?? UIImage(), topText: setLocale(name: "DELIVERY"), text: "")
+        stackView.addArrangedSubview(viewAndLabel.0)
+        self.deliveryPriceViewAndLabel = viewAndLabel
+    }
+    
+    private func makeTimeViewAndLabel() {
+        let viewAndLabel = createViewAndLabel(image: UIImage(named: "icon_clock_black") ?? UIImage(), topText: setLocale(name: "TIME_LABEL"), text: "")
+        stackView.addArrangedSubview(viewAndLabel.0)
+        self.timeViewAndLabel = viewAndLabel
+    }
+    
+    private func makePickupViewAndLabel() {
+        let image = UIImage(named: "icon_marker_black") ?? UIImage()
+        let viewAndLabel = createViewAndLabel(image: image, topText: setLocale(name: "GET_HERE"), text: "")
+        
+        stackView.addArrangedSubview(viewAndLabel.0)
+        
+        self.pickupWrapper = viewAndLabel.0
+        self.pickupViewAndLabel = viewAndLabel
+    }
+    
+    private func createViewAndLabel(image: UIImage, topText: String, text: String) -> (UIView, UILabel) {
+        let imageView = UIImageView()
+        imageView.image = image.withTintColor(.appColorTextDark)
+        imageView.contentMode = .scaleAspectFit
+        
+        let titleLabel = UILabel()
+        titleLabel.text = topText
+        titleLabel.tag = 1001
+        titleLabel.font = UIFont(name: "Rubik-Regular", size: 12)
+        titleLabel.textColor = .appColorTextDark
+        titleLabel.textAlignment = .left
+        titleLabel.numberOfLines = 1
+        titleLabel.setContentHuggingPriority(.required, for: .vertical)
+        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
+        let subtitleLabel = UILabel()
+        subtitleLabel.text = text
+        subtitleLabel.font = UIFont(name: "Rubik-Regular", size: 10)
+        subtitleLabel.textColor = .appColorTextMiddle
+        subtitleLabel.textAlignment = .left
+        subtitleLabel.numberOfLines = 1
+        subtitleLabel.setContentHuggingPriority(.required, for: .vertical)
+        subtitleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
+        let stackView = UIStackView(arrangedSubviews: [ 
+            { let s = UIStackView(arrangedSubviews: [UIView(), imageView, UIView()]); s.axis = .vertical; s.distribution = .equalCentering; return s }(),
+            { let s = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel]); s.axis = .vertical; s.distribution = .fill; s.spacing = 2; return s }()
+        ])
+        stackView.axis = .horizontal
+        stackView.distribution = .fill
+        stackView.spacing = 8
+        
+        imageView.snp.makeConstraints { 
+            $0.size.equalTo(24)
+            $0.centerY.equalToSuperview()
+        }
+        
+        let view = UIView()
+        view.backgroundColor = .appColorBack
+        view.layer.borderColor = UIColor.appColorGrey.cgColor
+        view.layer.cornerRadius = 12
+        view.layer.borderWidth = 0.5
+        view.clipsToBounds = true
+        view.layer.masksToBounds = true
+        
+        view.addSubview(stackView)
+        stackView.snp.makeConstraints {
+            $0.top.bottom.equalToSuperview().inset(8.5)
+            $0.leading.trailing.equalToSuperview().inset(12)
+        }
+        
+        return (view, subtitleLabel)
+    }
     
     func refreshField(field: [String: Any], index: Int, vc: PointOneLevelViewController) {
-        
         self.field = field
         self.index = index
         self.vc = vc
         
         DispatchQueue.main.async(execute: {
-            self.minCostHeaderLabel.text = setLocale(name: "ORDER_FROM")
-            self.deliveryHeaderLabel.text = setLocale(name: "DELIVERY")
-            self.timeHeaderLabel.text = setLocale(name: "TIME_LABEL")
+            let section = self.vc?.current_point?["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
             
-            // Минимальная стоимость доставки
-            let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            let min_cost = String(format: "%g", self.vc!.current_point!["min_cost"] as! Double)
-            let min_cost_text = min_cost + symbol
-            self.minCostValueLabel.text = min_cost_text
-            
-            // Доставка
-            let isPickup = (self.vc?.DELIVERY_PICKUP_METHOD == "pickup")
-            self.deliveryView.isHidden = isPickup
-            self.timeView.isHidden = isPickup
-            
-            if self.vc!.current_point!["has_delivery"] as! Bool {
-                if self.vc!.current_point!["zone_status"] as! String == "out" {
-                    self.deliveryValueLabel.text = setLocale(name: "DELIVERY_OUT")
+            if !isRestaurantOrShop {
+                self.pickupOnlyLabel.isHidden = true
+                self.pickupWrapper.isHidden = false
+                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
+                    titleLbl.text = setLocale(name: "ADDRESS") + ":"
+                }
+                
+                let region = self.vc?.current_point?["region"] as? String ?? ""
+                let street = self.vc?.current_point?["street"] as? String ?? ""
+                let house  = self.vc?.current_point?["house"]  as? String ?? ""
+                let address = self.vc?.current_point?["address"] as? String ?? ""
+                self.pickupViewAndLabel.1.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
+                if let min_cost_val = self.vc?.current_point?["min_cost"] as? Double, min_cost_val > 0 {
+                    self.minCostViewAndLabel.0.isHidden = false
+                    self.minCostViewAndLabel.1.text = String(format: "%g", min_cost_val) + symbol
                 } else {
-                    if let delivery_cost_label = Int(self.vc!.current_point!["delivery_cost_label"] as? String ?? "0") {
-                        if delivery_cost_label == 0 {
-                            self.deliveryValueLabel.text = setLocale(name: "FREE")
-                        } else {
-                            let delivery_cost = String(delivery_cost_label)
-                            self.deliveryValueLabel.text = delivery_cost + symbol
-                        }
+                    self.minCostViewAndLabel.0.isHidden = true
+                }
+                
+                self.deliveryPriceViewAndLabel.0.isHidden = true
+                self.timeViewAndLabel.0.isHidden = true
+                
+            } else if self.vc?.DELIVERY_PICKUP_METHOD == "pickup" {
+                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
+                    titleLbl.text = setLocale(name: "GET_HERE")
+                }
+                self.deliveryPriceViewAndLabel.0.isHidden = true
+                
+                let hasDelivery = self.vc?.current_point?["has_delivery"] as? Bool ?? true
+                if !hasDelivery {
+                    self.pickupOnlyLabel.isHidden = false
+                    self.pickupOnlyLabel.text = setLocale(name: "ONLY_PICKUP")
+                } else {
+                    self.pickupOnlyLabel.isHidden = true
+                }
+                self.stackView.distribution = .fill
+                self.mainSpacer.isHidden = false
+                
+                self.pickupWrapper.isHidden = false
+                
+                let region = self.vc?.current_point?["region"] as? String ?? ""
+                let street = self.vc?.current_point?["street"] as? String ?? ""
+                let house  = self.vc?.current_point?["house"]  as? String ?? ""
+                let address = self.vc?.current_point?["address"] as? String ?? ""
+                self.pickupViewAndLabel.1.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
+                if let min_cost_val = self.vc?.current_point?["min_cost"] as? Double, min_cost_val > 0 {
+                    self.minCostViewAndLabel.0.isHidden = false
+                    self.minCostViewAndLabel.1.text = String(format: "%g", min_cost_val) + symbol
+                } else {
+                    self.minCostViewAndLabel.0.isHidden = true
+                }
+                
+                self.timeViewAndLabel.0.isHidden = true
+                
+            } else {
+                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
+                    titleLbl.text = setLocale(name: "GET_HERE")
+                }
+                self.pickupOnlyLabel.isHidden = true
+                self.pickupWrapper.isHidden = true
+                self.minCostViewAndLabel.0.isHidden = false
+                self.deliveryPriceViewAndLabel.0.isHidden = false
+                self.stackView.distribution = .fill
+                self.mainSpacer.isHidden = false
+                
+                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
+                let min_cost = String(format: "%g", self.vc!.current_point!["min_cost"] as! Double)
+                self.minCostViewAndLabel.1.text = min_cost + symbol
+                
+                if self.vc!.current_point!["has_delivery"] as! Bool {
+                    if self.vc!.current_point!["zone_status"] as! String == "out" {
+                        self.deliveryPriceViewAndLabel.1.text = setLocale(name: "DELIVERY_OUT")
                     } else {
-                        if self.vc!.current_point!["delivery_cost"] as! Double == 0.0 {
-                            self.deliveryValueLabel.text = setLocale(name: "FREE")
+                        if let delivery_cost_label = Int(self.vc!.current_point!["delivery_cost_label"] as? String ?? "0") {
+                            if delivery_cost_label == 0 {
+                                self.deliveryPriceViewAndLabel.1.text = setLocale(name: "FREE")
+                            } else {
+                                self.deliveryPriceViewAndLabel.1.text = String(delivery_cost_label) + symbol
+                            }
                         } else {
-                            let delivery_cost = String(self.vc!.current_point!["delivery_cost"] as! Double)
-                            self.deliveryValueLabel.text = delivery_cost + symbol
+                            if self.vc!.current_point!["delivery_cost"] as! Double == 0.0 {
+                                self.deliveryPriceViewAndLabel.1.text = setLocale(name: "FREE")
+                            } else {
+                                self.deliveryPriceViewAndLabel.1.text = String(self.vc!.current_point!["delivery_cost"] as! Double) + symbol
+                            }
                         }
                     }
+                } else {
+                    self.deliveryPriceViewAndLabel.1.text = setLocale(name: "NO_DELIVERY")
                 }
-            } else {
-                self.deliveryValueLabel.text = setLocale(name: "NO_DELIVERY")
+                
+                if self.vc!.current_point!["has_delivery"] as! Bool {
+                    let time_min = Int(self.vc!.current_point!["delivery_time_min"] as? String ?? "0") ?? 0
+                    let time_max = Int(self.vc!.current_point!["delivery_time_max"] as? String ?? "0") ?? 0
+                    let delivery = Int((time_min + time_max) / 2)
+                    self.timeViewAndLabel.1.text = "~\(delivery) min"
+                    self.timeViewAndLabel.0.isHidden = false
+                } else {
+                    self.timeViewAndLabel.0.isHidden = true
+                }
             }
             
-            // Время доставки
-            if self.vc!.current_point!["has_delivery"] as! Bool {
-                let time_min = Int(self.vc!.current_point!["delivery_time_min"] as! String)
-                let time_max = Int(self.vc!.current_point!["delivery_time_max"] as! String)
-                let delivery = Int((time_min! + time_max!) / 2)
-                let delivery_text = "~" + String(delivery) + " мин"
-                self.timeValueLabel.text = delivery_text
-                
-                self.timeView.isHidden = false
+            let visibleCount = [
+                self.minCostViewAndLabel.0,
+                self.deliveryPriceViewAndLabel.0,
+                self.timeViewAndLabel.0,
+                self.pickupWrapper
+            ].filter { !($0?.isHidden ?? true) }.count
+            
+            if visibleCount >= 3 {
+                self.stackView.distribution = .fillEqually
+                self.mainSpacer.isHidden = true
             } else {
-                self.timeView.isHidden = true
+                self.stackView.distribution = .fill
+                self.mainSpacer.isHidden = false
+            }
+            UIView.performWithoutAnimation {
+                self.vc?.table_view.beginUpdates()
+                self.vc?.table_view.endUpdates()
             }
         })
     }
@@ -147,7 +396,7 @@ class PointOneLevelSearchOfferCell: UITableViewCell, UITextFieldDelegate {
             setKeyboard(field: self.textField, keyboard: field["keyboard"] as! UIKeyboardType, capitalize: field["capitalize"] as! Bool)
             
             self.textField.text = field["text"] as? String
-            self.textField.attributedPlaceholder = NSAttributedString(string: field["hint"] as! String, attributes: [NSAttributedString.Key.foregroundColor: COLOR_APP_TEXT_MIDDLE])
+            self.textField.attributedPlaceholder = NSAttributedString(string: field["hint"] as! String, attributes: [NSAttributedString.Key.foregroundColor: UIColor.appColorTextDark.withAlphaComponent(0.6)])
             
             let paddingLeftView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: self.textField.frame.height))
             let paddingRightView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 80, height: self.textField.frame.height))
@@ -172,35 +421,69 @@ class PointOneLevelSearchOfferCell: UITableViewCell, UITextFieldDelegate {
     weak var vc: PointOneLevelViewController?
 }
 
-class PointOneLevelBannerItemCell: UICollectionViewCell {
-    override func prepareForReuse() {
-        super.prepareForReuse()
-        self.bannerImage.cancelLoadingImage()
+class PointOneLevelBannerItemCell: FSPagerViewCell {
+    
+    var bannerImage: DownloadableImageView!
+    var bannerButton: MKButton!
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupUI()
     }
     
-    @IBOutlet weak var bannerImage: DownloadableImageView!
-    @IBOutlet weak var bannerButton: MKButton!
-    @IBAction func bannerButton_Click(_ sender: Any) {
-        GloVar.shared.delay(bannerButton.rippleDuration) {
-            // Заглушка
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        contentView.backgroundColor = .clear
+        contentView.layer.shadowColor = nil
+        contentView.layer.shadowRadius = 0
+        contentView.layer.shadowOpacity = 0
+        contentView.layer.shadowOffset = .zero
+        
+        bannerImage = DownloadableImageView()
+        bannerImage.contentMode = .scaleAspectFill
+        bannerImage.clipsToBounds = true
+        bannerImage.layer.cornerRadius = 12
+        bannerImage.layer.masksToBounds = true
+        contentView.addSubview(bannerImage)
+        bannerImage.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        bannerButton = MKButton()
+        bannerButton.backgroundColor = .clear
+        bannerButton.addTarget(self, action: #selector(bannerButton_Click(_:)), for: .touchUpInside)
+        contentView.addSubview(bannerButton)
+        bannerButton.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+    
+    @objc func bannerButton_Click(_ sender: Any) {
+        GloVar.shared.delay(bannerButton.rippleDuration) { [weak self] in
+            guard let self = self else { return }
+            guard let vc = self.vc, vc.BANNER_LIST.indices.contains(self.index) else { return }
+            if let link = vc.BANNER_LIST[self.index]["link"] as? String, let linkURL = URL(string: link) {
+                UIApplication.shared.open(linkURL)
+            }
         }
     }
     
     func refreshField(field: [String: Any], index: Int, vc: PointOneLevelViewController) {
+        self.index = index
+        self.field = field
+        self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.bannerImage.layer.cornerRadius = 12
-            self.bannerImage.layer.masksToBounds = true
-            
-            self.index = index
-            self.field = field
-            self.vc = vc
-            
-            self.prepareForReuse()
-            let frame = CGRect(x: 10, y: 0, width: 280, height: 140)
+        DispatchQueue.main.async(execute: { [weak self] in
+            guard let self = self else { return }
+            let frame = CGRect(x: 0, y: 0, width: 280, height: 140)
+            guard let vc = self.vc, vc.BANNER_LIST.indices.contains(index) else { return }
             self.bannerImage.downloadToCollectionView(
                 at: self,
-                urlStr: self.vc!.BANNER_LIST[self.index]["image"] as! String,
+                urlStr: vc.BANNER_LIST[index]["image"] as! String,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_banner.png",
                 image_frame: frame
@@ -212,18 +495,16 @@ class PointOneLevelBannerItemCell: UICollectionViewCell {
     var field: [String: Any]?
     weak var vc: PointOneLevelViewController?
 }
-class PointOneLevelBannerCell: UITableViewCell, UICollectionViewDelegate, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout, UIScrollViewDelegate {
+class PointOneLevelBannerCell: UITableViewCell, FSPagerViewDelegate, FSPagerViewDataSource {
     
-    @IBOutlet weak var collectionView: UICollectionView!
+    // Dummy property to satisfy Storyboard KVC compliance (stale outlet reference)
+    @IBOutlet var collectionView: UICollectionView?
+    
+    var pagerView: FSPagerView!
     
     func refreshField(field: [String: Any], index: Int, vc: PointOneLevelViewController) {
-        
-        DispatchQueue.main.async(execute: {
-            self.collectionView.delegate = self
-            self.collectionView.dataSource = self
-            if let layout = self.collectionView.collectionViewLayout as? UICollectionViewFlowLayout {
-                layout.scrollDirection = .horizontal
-            }
+        DispatchQueue.main.async(execute: { [weak self] in
+            guard let self = self else { return }
             
             self.field = field
             self.index = index
@@ -236,8 +517,57 @@ class PointOneLevelBannerCell: UITableViewCell, UICollectionViewDelegate, UIColl
             self.banner_page_current = field["page_current"] as! Int
             self.banner_page_size = field["page_size"] as! Int
             
-            self.collectionView.reloadData()
+            self.pagerView.reloadData()
+            
+            // Включаем автоскролл только если баннеров больше одного
+            let bannerCount = vc.BANNER_LIST.count
+            self.pagerView.automaticSlidingInterval = bannerCount > 1 ? 5.0 : 0
         })
+    }
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        contentView.backgroundColor = .appColorWhite
+        backgroundColor = .appColorWhite
+        
+        contentView.layer.shadowColor = nil
+        contentView.layer.shadowRadius = 0
+        contentView.layer.shadowOpacity = 0
+        contentView.layer.shadowOffset = .zero
+        
+        pagerView = FSPagerView()
+        pagerView.delegate = self
+        pagerView.dataSource = self
+        pagerView.register(PointOneLevelBannerItemCell.self, forCellWithReuseIdentifier: "banner_item_cell")
+        pagerView.itemSize = CGSize(width: 300, height: 140)
+        pagerView.interitemSpacing = 16
+        // isInfinite включается только когда все страницы загружены
+        pagerView.isInfinite = false
+        // automaticSlidingInterval включается только если баннеров больше одного
+        pagerView.automaticSlidingInterval = 0
+        pagerView.contentMode = .center
+        pagerView.layer.shadowColor = nil
+        pagerView.layer.shadowOpacity = 0
+        pagerView.layer.shadowRadius = 0
+        pagerView.layer.shadowOffset = .zero
+        contentView.addSubview(pagerView)
+        
+        pagerView.snp.makeConstraints { make in
+            make.top.equalToSuperview().offset(8)
+            make.leading.trailing.equalToSuperview()
+            make.height.equalTo(140)
+            make.bottom.equalToSuperview().offset(-8)
+        }
+        
     }
     
     var banner_total_count = 0
@@ -264,75 +594,71 @@ class PointOneLevelBannerCell: UITableViewCell, UICollectionViewDelegate, UIColl
         banner.getBannerListFromServer(
             activity: self.vc!,
             params: params,
-            success: { banner_data in
+            success: { [weak self] banner_data in
                 DispatchQueue.main.async(execute: {
+                    guard let self = self else { return }
                     let banner_list = banner_data["items"] as! Array<[String: Any]>
                     
                     if banner_list.count > 0 {
                         for i in 0...banner_list.count - 1 {
-                            
                             let item = banner_list[i]
                             self.vc!.BANNER_LIST.append(item)
-                            
-                            let indexPath = IndexPath(row: self.vc!.BANNER_LIST.count - 1, section: 0)
-                            self.collectionView.performBatchUpdates({
-                                self.collectionView.insertItems(at: [indexPath])
-                            }, completion: { result in
-                                self.collectionView.reloadItems(at: [indexPath])
-                            }
-                            )
-                        }
+                        } 
+                        self.pagerView.reloadData()
+                        // Включаем автоскролл только если баннеров больше одного
+                        let bannerCount = self.vc?.BANNER_LIST.count ?? 0
+                        self.pagerView.automaticSlidingInterval = bannerCount > 1 ? 5.0 : 0
                     }
                     self.can_refresh = true
                 })
             },
-            error: { error in
-                self.vc?.showErrorAlert(error: error)
-                self.can_refresh = true
+            error: { [weak self] error in
+                self?.vc?.showErrorAlert(error: error)
+                self?.can_refresh = true
             }
         )
     }
     
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        return self.vc!.BANNER_LIST.count
+    func numberOfItems(in pagerView: FSPagerView) -> Int {
+        return self.vc?.BANNER_LIST.count ?? 0
     }
     
-    func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, sizeForItemAt indexPath: IndexPath) -> CGSize {
-        return CGSize(width: 320, height: 140)
-    }
-    
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
-        
-        let cell = self.collectionView.dequeueReusableCell(withReuseIdentifier: "banner_item_cell", for: indexPath) as! PointOneLevelBannerItemCell
-        
-        DispatchQueue.main.async(execute: {
-            cell.refreshField(
-                field: self.vc!.BANNER_LIST[indexPath.row],
-                index: indexPath.row,
-                vc: self.vc!
-            )
-        })
-        
+    func pagerView(_ pagerView: FSPagerView, cellForItemAt index: Int) -> FSPagerViewCell {
+        let cell = pagerView.dequeueReusableCell(withReuseIdentifier: "banner_item_cell", at: index) as! PointOneLevelBannerItemCell
+        if let vc = self.vc, vc.BANNER_LIST.indices.contains(index) {
+            cell.refreshField(field: vc.BANNER_LIST[index], index: index, vc: vc)
+        }
         return cell
     }
     
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        if self.can_refresh == false {
-            return
-        }
-        let currentOffset = self.collectionView.contentOffset.x
-        let maximumOffset = self.collectionView.contentSize.width - self.collectionView.frame.size.width
-        let deltaOffset = maximumOffset - currentOffset
+    func pagerView(_ pagerView: FSPagerView, willDisplay cell: FSPagerViewCell, forItemAt index: Int) {
+        guard let vc = self.vc else { return }
+        let totalLoaded = vc.BANNER_LIST.count
+        let isLastItem = index == totalLoaded - 1
         
-        if deltaOffset <= 0 && self.collectionView.contentOffset.x > 0 {
-            if self.banner_page_current < self.banner_page_count {
-                self.banner_page_current = self.banner_page_current + 1
-                DispatchQueue.main.async(execute: {
-                    self.refreshBanner()
-                })
-            }
+        // Если дошли до последнего загруженного баннера и есть ещё страницы
+        if isLastItem && can_refresh && banner_page_current < banner_page_count {
+            banner_page_current += 1
+            refreshBanner()
+        }
+        
+        // Когда все страницы загружены — включаем бесконечный скролл только если баннеров больше одного
+        if banner_page_current >= banner_page_count && !pagerView.isInfinite {
+            let bannerCount = vc.BANNER_LIST.count
+            pagerView.isInfinite = bannerCount > 1
         }
     }
+    
+    func pagerView(_ pagerView: FSPagerView, didSelectItemAt index: Int) {
+        pagerView.deselectItem(at: index, animated: true)
+        pagerView.scrollToItem(at: index, animated: true)
+        
+        guard let vc = self.vc, vc.BANNER_LIST.indices.contains(index) else { return }
+        if let link = vc.BANNER_LIST[index]["link"] as? String, let linkURL = URL(string: link) {
+            UIApplication.shared.open(linkURL)
+        }
+    }
+    
 }
 
 struct PointOneLevelInfiniteCatalog {
@@ -824,10 +1150,10 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 width: self.back_1.frame.width,
                 height: self.back_1.frame.width
             )
+            let imageUrl = (self.field_1!["image_small"] as? String) ?? (self.field_1!["image"] as? String) ?? ""
             self.image_1.downloadToTableView(
                 at: self,
-                urlStr: self.field_1!["image"] as! String,
-                //contentMode: .scaleAspectFit, Мурат заменяем растяжение по краям
+                urlStr: imageUrl,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_offer.png",
                 image_frame: frame
@@ -837,8 +1163,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
             
             // Цена
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            //self.price_1.text = String(format: "%g", self.field_1!["price"] as! Double) + symbol  Мурат заменил так как меняет формат цифр
-            self.price_1.text = String(format: "%.0f", self.field_1!["price"] as! Double) + symbol
+            self.price_1.text = String(format: "%g", self.field_1!["price"] as! Double) + symbol
             // Наименование
             self.name_1.text = self.field_1!["name"] as? String
             // Вес/Объем
@@ -869,8 +1194,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                     count = order.checkOfferInPoint(point_id: self.vc!.point_id, offer_id: self.field_1!["id"] as! Int)
                 }
                 
-                //let price = String(format: "%g", self.field_1!["price"] as! Double) Мурат заменил так как меняет формат цифр
-                let price = String(format: "%.0f", self.field_1!["price"] as! Double)
+                let price = String(format: "%g", self.field_1!["price"] as! Double)
                 let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
                 var txt = String(count) + " | " + price + " " + symbol
                 
@@ -1198,11 +1522,11 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                 width: self.back_2.frame.width,
                 height: self.back_2.frame.width
             )
+            let imageUrl = (self.field_2!["image_small"] as? String) ?? (self.field_2!["image"] as? String) ?? ""
             self.image_2.downloadToTableView(
                 at: self,
-                urlStr: self.field_2!["image"] as! String,
-                //contentMode: .scaleAspectFit,   Мурат заменить растягивание
-                contentMode: .scaleAspectFill,   // заполнить высоту
+                urlStr: imageUrl,
+                contentMode: .scaleAspectFill,
                 no_photo: "no_photo_offer.png",
                 image_frame: frame
             )
@@ -1211,8 +1535,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
             
             // Цена
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            //self.price_2.text = String(format: "%g", self.field_2!["price"] as! Double) + " " + symbol Мурат заменил так как меняет формат цифр
-            self.price_2.text = String(format: "%.0f", self.field_2!["price"] as! Double) + " " + symbol
+            self.price_2.text = String(format: "%g", self.field_2!["price"] as! Double) + " " + symbol
             // Наименование
             self.name_2.text = self.field_2!["name"] as? String
             // Вес/Объем
@@ -1241,8 +1564,7 @@ class PointOneLevelTwoOfferCell: UITableViewCell {
                     
                     count = order.checkOfferInPoint(point_id: self.vc!.point_id, offer_id: self.field_2!["id"] as! Int)
                 }
-                //let price = String(format: "%g", self.field_2!["price"] as! Double) Мурат заменил так как меняет формат цифр
-                let price = String(format: "%.0f", self.field_2!["price"] as! Double) 
+                let price = String(format: "%g", self.field_2!["price"] as! Double)
                 let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
                 var txt = String(count) + " | " + price + " " + symbol
                 
@@ -1370,7 +1692,7 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             setKeyboard(field: self.textField, keyboard: .default, capitalize: false)
             
             self.textField.text = self.offer_name
-            self.textField.attributedPlaceholder = NSAttributedString(string: setLocale(name: "WHAT_YOU_LOOKING_FOR"), attributes: [NSAttributedString.Key.foregroundColor: COLOR_APP_TEXT_MIDDLE])
+            self.textField.attributedPlaceholder = NSAttributedString(string: setLocale(name: "WHAT_YOU_LOOKING_FOR"), attributes: [NSAttributedString.Key.foregroundColor: UIColor.appColorTextDark.withAlphaComponent(0.6)])
             
             let paddingLeftView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 8, height: 48))
             let paddingRightView = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 112, height: 48))
@@ -1780,48 +2102,28 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     }
     
     func openOfferBottomSheet(field: [String: Any], index: Int) {
-        DispatchQueue.main.async(execute: {
-            if self.current_point == nil {
-                return
-            }
-            
-            
-            GloVar.shared.current_bottom_sheet_height = self.view.frame.height - 70
-            
-            let smallVC = self.storyboard?.instantiateViewController(withIdentifier: "BottomSheetOfferInfoVC") as! BottomSheetOfferInfoViewController
-            smallVC.parentVC = self
-            smallVC.current_point = self.current_point
-            smallVC.sender_offer_index = index
-            smallVC.transitioningDelegate = self
-            smallVC.modalPresentationStyle = .custom
-            //smallVC.current_offer = field
-            //полуить данные Мурат
-            let offer = Offer()
-            let id = String(field["id"] as! Int)
-            offer.getOfferItemFromServer(
-                activity: self,
-                offer_id: id,
-                params: "",
-                success: { offer_data in
-                    //current_offer = offer_data
-                    DispatchQueue.main.async {
-                                        smallVC.current_offer = offer_data
-                                        self.present(smallVC, animated: true, completion: nil)
-                                    }
-                },
-                error: { error in
-                    self.showErrorAlert(error: error)
+        let order = Order()
+        order.checkBasketDeliveryMethod(activity: self, delivery_pickup_method: self.DELIVERY_PICKUP_METHOD) { [weak self] in
+            guard let self = self else { return }
+            DispatchQueue.main.async(execute: {
+                if self.current_point == nil {
+                    return
                 }
-            )
-            //полуить данные Мурат
-//            smallVC.sender_offer_index = index
-//            smallVC.transitioningDelegate = self
-//            smallVC.modalPresentationStyle = .custom
-//            self.present(smallVC, animated: true, completion: nil)
-        })
+                
+                GloVar.shared.current_bottom_sheet_height = self.view.frame.height - 70
+                
+                let smallVC = self.storyboard?.instantiateViewController(withIdentifier: "BottomSheetOfferInfoVC") as! BottomSheetOfferInfoViewController
+                smallVC.parentVC = self
+                smallVC.DELIVERY_PICKUP_METHOD = self.DELIVERY_PICKUP_METHOD
+                smallVC.current_point = self.current_point
+                smallVC.current_offer = field
+                smallVC.sender_offer_index = index
+                smallVC.transitioningDelegate = self
+                smallVC.modalPresentationStyle = .fullScreen
+                self.present(smallVC, animated: true, completion: nil)
+            })
+        }
     }
-    
-
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         
@@ -1976,25 +2278,26 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
                     
                     self.refreshAll()
                     
-//                    // AppMetrica - Отправка показа заведения
-//                    let point_param = self.current_point!
-//                    let offer_param = [String: Any]()
-//                    let order_param = [String: Any]()
-//                    GloVar.shared.sendAppMetrica(
-//                        activity: self,
-//                        event_name: "Show point",
-//                        point: point_param,
-//                        offer: offer_param,
-//                        order: order_param
-//                    )
-//                    // Facebook - Отправка показа заведения
-//                    GloVar.shared.sendFacebook(
-//                        activity: self,
-//                        event_name: "Show point",
-//                        point: point_param,
-//                        offer: offer_param,
-//                        order: order_param
-//                    )
+                    // AppMetrica - Отправка показа заведения
+                    let point_param = self.current_point!
+                    let offer_param = [String: Any]()
+                    let order_param = [String: Any]()
+                    GloVar.shared.sendAppMetrica(
+                        activity: self,
+                        event_name: "Show point",
+                        point: point_param,
+                        offer: offer_param,
+                        order: order_param
+                    )
+                    // Facebook - Отправка показа заведения
+                    GloVar.shared.sendFacebook(
+                        activity: self,
+                        event_name: "Show point",
+                        point: point_param,
+                        offer: offer_param,
+                        order: order_param
+                    )
+                    
                     
                 })
             },
@@ -2304,9 +2607,7 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
-            let cell = UITableViewCell()
-            cell.selectionStyle = .none
-            return cell
+            return UITableViewCell()
         }
         let row = self.LIST[indexPath.row]
         
@@ -2411,7 +2712,6 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             var index_2 = (indexPath.row - before_rows) * 2 + 1
             
             guard index_1 >= 0 && index_1 < self.OFFER_LIST.count else {
-                cell.selectionStyle = .none
                 return cell
             }
             
@@ -2433,7 +2733,6 @@ class PointOneLevelViewController: UIViewController, UITableViewDataSource, UITa
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     

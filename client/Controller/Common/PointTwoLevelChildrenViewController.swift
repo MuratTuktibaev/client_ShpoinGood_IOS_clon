@@ -12,6 +12,37 @@ import ProgressHUD
 import InfiniteScrolling
 import BonsaiController
 
+class PointDeliveryPickupTitleCell: UITableViewCell {
+    let titleLabel = UILabel()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupView()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupView()
+    }
+
+    private func setupView() {
+        self.backgroundColor = .clear
+        self.selectionStyle = .none
+        
+        titleLabel.font = UIFont.systemFont(ofSize: 17, weight: .bold)
+        titleLabel.textColor = .black
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(titleLabel)
+        
+        NSLayoutConstraint.activate([
+            titleLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            titleLabel.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16),
+            titleLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8)
+        ])
+    }
+}
+
 class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
     override func prepareForReuse() {
         super.prepareForReuse()
@@ -27,13 +58,19 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
     @IBOutlet weak var offer_button_1: MKButton!
     @IBAction func offer_button_1_Click(_ sender: Any) {
         GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                let indexPath = IndexPath(row: self.index_1, section: 0)
-                self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
-                GloVar.shared.delay(self.offer_button_1.rippleDuration) {
-                    self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
-                }
-            })
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.index_1 < self.vc!.LIST.count {
+                        let indexPath = IndexPath(row: self.index_1, section: 0)
+                        self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    }
+                    GloVar.shared.delay(self.offer_button_1.rippleDuration) {
+                        self.vc!.openOfferBottomSheet(field: self.field_1!, index: self.index_1)
+                    }
+                })
+            }
         }
     }
     @IBOutlet weak var button_1_Label: UILabel!
@@ -50,8 +87,10 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             
             if sender.tag == 999 {
                 if self.field_1!["has_variants"] as! Bool {
-                    let indexPath = IndexPath(row: self.index_1, section: 0)
-                    self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    if self.index_1 < self.vc!.LIST.count {
+                        let indexPath = IndexPath(row: self.index_1, section: 0)
+                        self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    }
                     self.vc!.openBasketVC()
                 } else {
                     GloVar.shared.delay(self.offer_button_1.rippleDuration) {
@@ -62,50 +101,135 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 return
             }
             
-            if self.field_1!["has_variants"] as! Bool {
-                let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                vc.current_point = self.vc!.current_point
-                vc.current_offer = self.field_1
-                self.vc!.present(
-                    vc,
-                    animated: true,
-                    completion: {
-                        ProgressHUD.dismiss()
-                    }
-                )
-            } else {
-                var fl = self.field_1!
-                fl.removeValue(forKey: "cell")
-                fl.removeValue(forKey: "height")
-                let order = Order()
-                if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
-                    let randomIdentityForCombo = Int.random(in: 1...9999999999)
-                    fl["randomIdentityForCombo"] = randomIdentityForCombo
-                }
-                let recommendations_type = self.field_1!["recommendations_type"] as? String ?? "add"
-                let needToReplace = (recommendations_type != "add")
-                
-
-                
-                if let recommendations = self.field_1!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
-                    let recVC = BottomSheetRecommendationsVC(recommendations)
-                    recVC.addNewProduct = { [weak self] product in
-                        guard let self = self else { return }
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: product.toDictionary()) { _ in
-                                self.vc!.refreshBasketLine()
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_1!["has_variants"] as! Bool {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_1
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
                             }
-                    }
-                    recVC.noThanks = { [weak self] in
-                        guard let self = self else { return }
+                        )
+                    } else {
+                        var fl = self.field_1!
+                        fl.removeValue(forKey: "cell")
+                        fl.removeValue(forKey: "height")
+                        let order = Order()
+                        if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
+                            let randomIdentityForCombo = Int.random(in: 1...9999999999)
+                            fl["randomIdentityForCombo"] = randomIdentityForCombo
+                        }
+                        let recommendations_type = self.field_1!["recommendations_type"] as? String ?? "add"
+                        let needToReplace = (recommendations_type != "add")
                         
-                        if needToReplace {
+
+                        
+                        if let recommendations = self.field_1!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
+                            let recVC = BottomSheetRecommendationsVC(recommendations)
+                            recVC.addNewProduct = { [weak self] product in
+                                guard let self = self else { return }
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: product.toDictionary(), delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { _ in
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            recVC.noThanks = { [weak self] in
+                                guard let self = self else { return }
+                                
+                                if needToReplace {
+                                    order.addItemToBasket(
+                                        activity: self.vc!,
+                                        point: self.vc!.current_point!,
+                                        offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
+                                            self.button_1_Label.text = button_text
+                                            
+                                            
+                                            
+                                            if self.field_1!["variants_type"] as! String == "combo" {
+                                                self.button_1_Minus.isHidden = true
+                                                self.button_1_Plus.isHidden = true
+                                                self.button_1_MinusImage.isHidden = true
+                                                self.button_1_PlusImage.isHidden = true
+                                                
+                                                self.button_1.tag = 999
+                                                
+                                                self.vc!.refreshBasketLine()
+                                                
+                                                return
+                                            }
+                                            self.button_1.tag = 111
+                                            if button_text == setLocale(name: "INTO_BASKET") {
+                                                self.button_1_Minus.isHidden = true
+                                                self.button_1_Plus.isHidden = true
+                                                self.button_1_MinusImage.isHidden = true
+                                                self.button_1_PlusImage.isHidden = true
+                                            } else {
+                                                self.button_1_Minus.isHidden = false
+                                                self.button_1_Plus.isHidden = false
+                                                self.button_1_MinusImage.isHidden = false
+                                                self.button_1_PlusImage.isHidden = false
+                                            }
+                                            
+                                            self.vc!.refreshBasketLine()
+                                        }
+                                }
+                                
+                            }
+                            
+                            if !needToReplace {
+                                
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
+                                        self.button_1_Label.text = button_text
+                                        
+                                        
+                                        
+                                        if self.field_1!["variants_type"] as! String == "combo" {
+                                            self.button_1_Minus.isHidden = true
+                                            self.button_1_Plus.isHidden = true
+                                            self.button_1_MinusImage.isHidden = true
+                                            self.button_1_PlusImage.isHidden = true
+                                            
+                                            self.button_1.tag = 999
+                                            
+                                            self.vc!.refreshBasketLine()
+                                            
+                                            return
+                                        }
+                                        self.button_1.tag = 111
+                                        if button_text == setLocale(name: "INTO_BASKET") {
+                                            self.button_1_Minus.isHidden = true
+                                            self.button_1_Plus.isHidden = true
+                                            self.button_1_MinusImage.isHidden = true
+                                            self.button_1_PlusImage.isHidden = true
+                                        } else {
+                                            self.button_1_Minus.isHidden = false
+                                            self.button_1_Plus.isHidden = false
+                                            self.button_1_MinusImage.isHidden = false
+                                            self.button_1_PlusImage.isHidden = false
+                                        }
+                                        
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            
+                            self.vc!.presentPanModal(recVC)
+                        } else {
+                            
                             order.addItemToBasket(
                                 activity: self.vc!,
                                 point: self.vc!.current_point!,
-                                offer: fl) { button_text in
+                                offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                                     self.button_1_Label.text = button_text
                                     
                                     
@@ -138,89 +262,9 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                                     self.vc!.refreshBasketLine()
                                 }
                         }
-                        
                     }
-                    
-                    if !needToReplace {
-                        
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: fl) { button_text in
-                                self.button_1_Label.text = button_text
-                                
-                                
-                                
-                                if self.field_1!["variants_type"] as! String == "combo" {
-                                    self.button_1_Minus.isHidden = true
-                                    self.button_1_Plus.isHidden = true
-                                    self.button_1_MinusImage.isHidden = true
-                                    self.button_1_PlusImage.isHidden = true
-                                    
-                                    self.button_1.tag = 999
-                                    
-                                    self.vc!.refreshBasketLine()
-                                    
-                                    return
-                                }
-                                self.button_1.tag = 111
-                                if button_text == setLocale(name: "INTO_BASKET") {
-                                    self.button_1_Minus.isHidden = true
-                                    self.button_1_Plus.isHidden = true
-                                    self.button_1_MinusImage.isHidden = true
-                                    self.button_1_PlusImage.isHidden = true
-                                } else {
-                                    self.button_1_Minus.isHidden = false
-                                    self.button_1_Plus.isHidden = false
-                                    self.button_1_MinusImage.isHidden = false
-                                    self.button_1_PlusImage.isHidden = false
-                                }
-                                
-                                self.vc!.refreshBasketLine()
-                            }
-                    }
-                    
-                    self.vc!.presentPanModal(recVC)
-                } else {
-                    
-                    order.addItemToBasket(
-                        activity: self.vc!,
-                        point: self.vc!.current_point!,
-                        offer: fl) { button_text in
-                            self.button_1_Label.text = button_text
-                            
-                            
-                            
-                            if self.field_1!["variants_type"] as! String == "combo" {
-                                self.button_1_Minus.isHidden = true
-                                self.button_1_Plus.isHidden = true
-                                self.button_1_MinusImage.isHidden = true
-                                self.button_1_PlusImage.isHidden = true
-                                
-                                self.button_1.tag = 999
-                                
-                                self.vc!.refreshBasketLine()
-                                
-                                return
-                            }
-                            self.button_1.tag = 111
-                            if button_text == setLocale(name: "INTO_BASKET") {
-                                self.button_1_Minus.isHidden = true
-                                self.button_1_Plus.isHidden = true
-                                self.button_1_MinusImage.isHidden = true
-                                self.button_1_PlusImage.isHidden = true
-                            } else {
-                                self.button_1_Minus.isHidden = false
-                                self.button_1_Plus.isHidden = false
-                                self.button_1_MinusImage.isHidden = false
-                                self.button_1_PlusImage.isHidden = false
-                            }
-                            
-                            self.vc!.refreshBasketLine()
-                        }
-                }
+                })
             }
-            
         }
     }
     @IBOutlet weak var button_1_MinusImage: UIImageView!
@@ -266,7 +310,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 order.addItemToBasket(
                     activity: self.vc!,
                     point: self.vc!.current_point!,
-                    offer: fl) { button_text in
+                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                         self.button_1_Label.text = button_text
                         
                         self.vc!.refreshBasketLine()
@@ -290,9 +334,10 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 width: self.back_1.frame.width,
                 height: self.back_1.frame.width
             )
+            let imageUrl = (self.field_1!["image_small"] as? String) ?? (self.field_1!["image"] as? String) ?? ""
             self.image_1.downloadToTableView(
                 at: self,
-                urlStr: self.field_1!["image"] as! String,
+                urlStr: imageUrl,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_offer.png",
                 image_frame: frame
@@ -302,8 +347,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             
             // Цена
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            //self.price_1.text = String(format: "%g", self.field_1!["price"] as! Double) + symbol Мурат заменил так как меняет формат цифр
-            self.price_1.text  = String(format: "%.0f", self.field_1!["price"] as! Double) + symbol
+            self.price_1.text = String(format: "%g", self.field_1!["price"] as! Double) + symbol
             // Наименование
             self.name_1.text = self.field_1!["name"] as? String
             // Вес/Объем
@@ -329,9 +373,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             } else {
                 let order = Order()
                 let count = order.checkOfferInPoint(point_id: self.vc!.current_point_id!, offer_id: self.field_1!["id"] as! Int)
-                //let price = String(format: "%g", self.field_1!["price"] as! Double) Мурат заменил так как меняет формат цифр
-                let price  = String(format: "%.0f", self.field_1!["price"] as! Double) 
-                
+                let price = String(format: "%g", self.field_1!["price"] as! Double)
                 let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
                 var txt = String(count) + " | " + price + " " + symbol
                 
@@ -377,13 +419,19 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
     @IBOutlet weak var offer_button_2: MKButton!
     @IBAction func offer_button_2_Click(_ sender: Any) {
         GloVar.shared.delay(self.button_2.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                let indexPath = IndexPath(row: self.index_2, section: 0)
-                self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
-                GloVar.shared.delay(self.button_2.rippleDuration) {
-                    self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
-                }
-            })
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.index_2 < self.vc!.LIST.count {
+                        let indexPath = IndexPath(row: self.index_2, section: 0)
+                        self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    }
+                    GloVar.shared.delay(self.button_2.rippleDuration) {
+                        self.vc!.openOfferBottomSheet(field: self.field_2!, index: self.index_2)
+                    }
+                })
+            }
         }
     }
     @IBOutlet weak var button_2_Label: UILabel!
@@ -400,8 +448,10 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             
             if sender.tag == 999 {
                 if self.field_2!["has_variants"] as! Bool {
-                    let indexPath = IndexPath(row: self.index_2, section: 0)
-                    self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    if self.index_2 < self.vc!.LIST.count {
+                        let indexPath = IndexPath(row: self.index_2, section: 0)
+                        self.vc!.table_view.scrollToRow(at: indexPath, at: .top, animated: true)
+                    }
                     self.vc!.openBasketVC()
                 } else {
                     GloVar.shared.delay(self.offer_button_2.rippleDuration) {
@@ -412,55 +462,137 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 return
             }
             
-            if self.field_2!["has_variants"] as! Bool {
-                let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
-                vc.current_point = self.vc!.current_point
-                vc.current_offer = self.field_2
-                self.vc!.present(
-                    vc,
-                    animated: true,
-                    completion: {
-                        ProgressHUD.dismiss()
-                    }
-                )
-            } else {
-                var fl = self.field_2!
-                fl.removeValue(forKey: "cell")
-                fl.removeValue(forKey: "height")
-                let order = Order()
-                if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
-                    let randomIdentityForCombo = Int.random(in: 1...9999999999)
-                    fl["randomIdentityForCombo"] = randomIdentityForCombo
-                }
-                
-                
-                
-                let recommendations_type = self.field_1!["recommendations_type"] as? String ?? "add"
-                let needToReplace = (recommendations_type != "add")
-                
-
-                
-                
-                if let recommendations = self.field_2!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
-                    let recVC = BottomSheetRecommendationsVC(recommendations)
-                    recVC.addNewProduct = { [weak self] product in
-                        guard let self = self else { return }
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: product.toDictionary()) { _ in
-                                self.vc!.refreshBasketLine()
+            let order = Order()
+            order.checkBasketDeliveryMethod(activity: self.vc!, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { [weak self] in
+                guard let self = self else { return }
+                DispatchQueue.main.async(execute: {
+                    if self.field_2!["has_variants"] as! Bool {
+                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "PointOfferInfoVC") as! PointOfferInfoViewController
+                        vc.current_point = self.vc!.current_point
+                        vc.current_offer = self.field_2
+                        self.vc!.present(
+                            vc,
+                            animated: true,
+                            completion: {
+                                ProgressHUD.dismiss()
                             }
-                    }
-                    
-                    recVC.noThanks = { [weak self] in
-                        guard let self = self else { return }
+                        )
+                    } else {
+                        var fl = self.field_2!
+                        fl.removeValue(forKey: "cell")
+                        fl.removeValue(forKey: "height")
+                        let order = Order()
+                        if fl["variants_type"] as? String == "combo", fl["randomIdentityForCombo"] == nil {
+                            let randomIdentityForCombo = Int.random(in: 1...9999999999)
+                            fl["randomIdentityForCombo"] = randomIdentityForCombo
+                        }
                         
-                        if needToReplace {
+                        
+                        
+                        let recommendations_type = self.field_2!["recommendations_type"] as? String ?? "add"
+                        let needToReplace = (recommendations_type != "add")
+                        
+
+                        
+                        
+                        if let recommendations = self.field_2!["recommendations"] as? [[String: Any]], recommendations.count > 0 {
+                            let recVC = BottomSheetRecommendationsVC(recommendations)
+                            recVC.addNewProduct = { [weak self] product in
+                                guard let self = self else { return }
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: product.toDictionary(), delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { _ in
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            
+                            recVC.noThanks = { [weak self] in
+                                guard let self = self else { return }
+                                
+                                if needToReplace {
+                                    order.addItemToBasket(
+                                        activity: self.vc!,
+                                        point: self.vc!.current_point!,
+                                        offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
+                                            self.button_2_Label.text = button_text
+                                            
+                                            
+                                            if self.field_2!["variants_type"] as! String == "combo" {
+                                                self.button_2_Minus.isHidden = true
+                                                self.button_2_Plus.isHidden = true
+                                                self.button_2_MinusImage.isHidden = true
+                                                self.button_2_PlusImage.isHidden = true
+                                                
+                                                self.button_2.tag = 999
+                                                
+                                                self.vc!.refreshBasketLine()
+                                                
+                                                return
+                                            }
+                                            
+                                            self.button_2.tag = 111
+                                            if button_text == setLocale(name: "INTO_BASKET") {
+                                                self.button_2_Minus.isHidden = true
+                                                self.button_2_Plus.isHidden = true
+                                                self.button_2_MinusImage.isHidden = true
+                                                self.button_2_PlusImage.isHidden = true
+                                            } else {
+                                                self.button_2_Minus.isHidden = false
+                                                self.button_2_Plus.isHidden = false
+                                                self.button_2_MinusImage.isHidden = false
+                                                self.button_2_PlusImage.isHidden = false
+                                            }
+                                            
+                                            self.vc!.refreshBasketLine()
+                                        }
+                                }
+                            }
+                            
+                            if !needToReplace {
+                                order.addItemToBasket(
+                                    activity: self.vc!,
+                                    point: self.vc!.current_point!,
+                                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
+                                        self.button_2_Label.text = button_text
+                                        
+                                        
+                                        if self.field_2!["variants_type"] as! String == "combo" {
+                                            self.button_2_Minus.isHidden = true
+                                            self.button_2_Plus.isHidden = true
+                                            self.button_2_MinusImage.isHidden = true
+                                            self.button_2_PlusImage.isHidden = true
+                                            
+                                            self.button_2.tag = 999
+                                            
+                                            self.vc!.refreshBasketLine()
+                                            
+                                            return
+                                        }
+                                        
+                                        self.button_2.tag = 111
+                                        if button_text == setLocale(name: "INTO_BASKET") {
+                                            self.button_2_Minus.isHidden = true
+                                            self.button_2_Plus.isHidden = true
+                                            self.button_2_MinusImage.isHidden = true
+                                            self.button_2_PlusImage.isHidden = true
+                                        } else {
+                                            self.button_2_Minus.isHidden = false
+                                            self.button_2_Plus.isHidden = false
+                                            self.button_2_MinusImage.isHidden = false
+                                            self.button_2_PlusImage.isHidden = false
+                                        }
+                                        
+                                        self.vc!.refreshBasketLine()
+                                    }
+                            }
+                            
+                            self.vc!.presentPanModal(recVC)
+                        } else {
                             order.addItemToBasket(
                                 activity: self.vc!,
                                 point: self.vc!.current_point!,
-                                offer: fl) { button_text in
+                                offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                                     self.button_2_Label.text = button_text
                                     
                                     
@@ -494,84 +626,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                                 }
                         }
                     }
-                    
-                    if !needToReplace {
-                        order.addItemToBasket(
-                            activity: self.vc!,
-                            point: self.vc!.current_point!,
-                            offer: fl) { button_text in
-                                self.button_2_Label.text = button_text
-                                
-                                
-                                if self.field_2!["variants_type"] as! String == "combo" {
-                                    self.button_2_Minus.isHidden = true
-                                    self.button_2_Plus.isHidden = true
-                                    self.button_2_MinusImage.isHidden = true
-                                    self.button_2_PlusImage.isHidden = true
-                                    
-                                    self.button_2.tag = 999
-                                    
-                                    self.vc!.refreshBasketLine()
-                                    
-                                    return
-                                }
-                                
-                                self.button_2.tag = 111
-                                if button_text == setLocale(name: "INTO_BASKET") {
-                                    self.button_2_Minus.isHidden = true
-                                    self.button_2_Plus.isHidden = true
-                                    self.button_2_MinusImage.isHidden = true
-                                    self.button_2_PlusImage.isHidden = true
-                                } else {
-                                    self.button_2_Minus.isHidden = false
-                                    self.button_2_Plus.isHidden = false
-                                    self.button_2_MinusImage.isHidden = false
-                                    self.button_2_PlusImage.isHidden = false
-                                }
-                                
-                                self.vc!.refreshBasketLine()
-                            }
-                    }
-                    
-                    self.vc!.presentPanModal(recVC)
-                } else {
-                    order.addItemToBasket(
-                        activity: self.vc!,
-                        point: self.vc!.current_point!,
-                        offer: fl) { button_text in
-                            self.button_2_Label.text = button_text
-                            
-                            
-                            if self.field_2!["variants_type"] as! String == "combo" {
-                                self.button_2_Minus.isHidden = true
-                                self.button_2_Plus.isHidden = true
-                                self.button_2_MinusImage.isHidden = true
-                                self.button_2_PlusImage.isHidden = true
-                                
-                                self.button_2.tag = 999
-                                
-                                self.vc!.refreshBasketLine()
-                                
-                                return
-                            }
-                            
-                            self.button_2.tag = 111
-                            if button_text == setLocale(name: "INTO_BASKET") {
-                                self.button_2_Minus.isHidden = true
-                                self.button_2_Plus.isHidden = true
-                                self.button_2_MinusImage.isHidden = true
-                                self.button_2_PlusImage.isHidden = true
-                            } else {
-                                self.button_2_Minus.isHidden = false
-                                self.button_2_Plus.isHidden = false
-                                self.button_2_MinusImage.isHidden = false
-                                self.button_2_PlusImage.isHidden = false
-                            }
-                            
-                            self.vc!.refreshBasketLine()
-                        }
-                }
-                
+                })
             }
         }
     }
@@ -618,7 +673,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 order.addItemToBasket(
                     activity: self.vc!,
                     point: self.vc!.current_point!,
-                    offer: fl) { button_text in
+                    offer: fl, delivery_pickup_method: self.vc!.DELIVERY_PICKUP_METHOD) { button_text in
                         self.button_2_Label.text = button_text
                         
                         self.vc!.refreshBasketLine()
@@ -639,9 +694,10 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
                 width: self.back_2.frame.width,
                 height: self.back_2.frame.width
             )
+            let imageUrl = (self.field_2!["image_small"] as? String) ?? (self.field_2!["image"] as? String) ?? ""
             self.image_2.downloadToTableView(
                 at: self,
-                urlStr: self.field_2!["image"] as! String,
+                urlStr: imageUrl,
                 contentMode: .scaleAspectFill,
                 no_photo: "no_photo_offer.png",
                 image_frame: frame
@@ -651,8 +707,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             
             // Цена
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            //self.price_2.text = String(format: "%g", self.field_2!["price"] as! Double) + " " + symbol Мурат заменил так как меняет формат цифр
-            self.price_2.text = String(format: "%.0f", self.field_2!["price"] as! Double) + " " + symbol
+            self.price_2.text = String(format: "%g", self.field_2!["price"] as! Double) + " " + symbol
             // Наименование
             self.name_2.text = self.field_2!["name"] as? String
             // Вес/Объем
@@ -677,8 +732,7 @@ class PointTwoLevelChildrenTwoOfferCell: UITableViewCell {
             } else {
                 let order = Order()
                 let count = order.checkOfferInPoint(point_id: self.vc!.current_point_id!, offer_id: self.field_2!["id"] as! Int)
-                //let price = String(format: "%g", self.field_2!["price"] as! Double) Мурат заменил так как меняет формат цифр
-                let price = String(format: "%.0f", self.field_2!["price"] as! Double) 
+                let price = String(format: "%g", self.field_2!["price"] as! Double)
                 let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
                 var txt = String(count) + " | " + price + " " + symbol
                 
@@ -732,8 +786,12 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     
     @IBOutlet weak var headerlabel: UILabel!
     
+    private weak var pickupOnlyLabel: UILabel?
+    private weak var pickupView: UIView?
+    private weak var pickupHeaderLabel: UILabel?
+    private weak var pickupValueLabel: UILabel?
+    
     var current_point_id: Int?
-    var DELIVERY_PICKUP_METHOD: String = "delivery"
     var current_point: [String: Any]?
     var current_catalog_id: Int?
     var current_catalog_name = ""
@@ -751,6 +809,8 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     var can_refresh = true
     
     var point_in_basket = false
+    
+    var DELIVERY_PICKUP_METHOD: String = "delivery"
     
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
@@ -777,6 +837,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
         }
         
         self.table_view.register(PointSortCell.self, forCellReuseIdentifier: "sort_cell")
+        self.table_view.register(PointDeliveryPickupTitleCell.self, forCellReuseIdentifier: "delivery_pickup_title_cell")
         self.refresh_control.tintColor = COLOR_APP_PURPLE
         self.refresh_control.addTarget(self, action: #selector(refreshTable), for: .valueChanged)
     }
@@ -953,17 +1014,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     @IBOutlet weak var basketLineButton: MKButton!
     @IBAction func basketLineButton_Click(_ sender: Any) {
         GloVar.shared.delay(basketLineButton.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                let vc = self.storyboard?.instantiateViewController(withIdentifier: "BasketPageVC") as! BasketPageViewController
-                vc.is_float = true
-                self.present(
-                    vc,
-                    animated: true,
-                    completion: {
-                        ProgressHUD.dismiss()
-                    }
-                )
-            })
+            self.openBasketVC()
         }
     }
     
@@ -993,26 +1044,39 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     }
     
     func openOfferBottomSheet(field: [String: Any], index: Int) {
-        DispatchQueue.main.async(execute: {
-            if self.current_point == nil {
-                return
-            }
-            
-            GloVar.shared.current_bottom_sheet_height = self.view.frame.height - 70
-            
-            let smallVC = self.storyboard?.instantiateViewController(withIdentifier: "BottomSheetOfferInfoVC") as! BottomSheetOfferInfoViewController
-            smallVC.parentVC = self
-            smallVC.current_point = self.current_point
-            smallVC.current_offer = field
-            smallVC.sender_offer_index = index
-            smallVC.transitioningDelegate = self
-            smallVC.modalPresentationStyle = .custom
-            self.present(smallVC, animated: true, completion: nil)
-        })
+        let order = Order()
+        order.checkBasketDeliveryMethod(activity: self, delivery_pickup_method: self.DELIVERY_PICKUP_METHOD) { [weak self] in
+            guard let self = self else { return }
+            DispatchQueue.main.async(execute: {
+                if self.current_point == nil {
+                    return
+                }
+                
+                GloVar.shared.current_bottom_sheet_height = self.view.frame.height - 70
+                
+                let smallVC = self.storyboard?.instantiateViewController(withIdentifier: "BottomSheetOfferInfoVC") as! BottomSheetOfferInfoViewController
+                smallVC.parentVC = self
+                smallVC.DELIVERY_PICKUP_METHOD = self.DELIVERY_PICKUP_METHOD
+                smallVC.current_point = self.current_point
+                smallVC.current_offer = field
+                smallVC.sender_offer_index = index
+                smallVC.transitioningDelegate = self
+                smallVC.modalPresentationStyle = .fullScreen
+                self.present(smallVC, animated: true, completion: nil)
+            })
+        }
     }
     
     func openBasketVC() {
         DispatchQueue.main.async(execute: {
+            let order = Order()
+            var basket_list = order.getBasketOrderList()
+            if basket_list.count > 0 {
+                for i in 0...basket_list.count - 1 {
+                    basket_list[i]["method"] = self.DELIVERY_PICKUP_METHOD
+                }
+                order.saveBasketOrderList(basket_list: basket_list)
+            }
             let vc = self.storyboard?.instantiateViewController(withIdentifier: "BasketPageVC") as! BasketPageViewController
             vc.is_float = true
             self.present(
@@ -1082,8 +1146,54 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
         self.offer_page_size = OFFER_LIST_CNT
         
         self.LIST = Array<[String: Any]>()
+        self.OFFER_LIST = Array<[String: Any]>()
         DispatchQueue.main.async(execute: {
             self.table_view.reloadData()
+            
+            // Карточка самовывоза в header (как на PointOneLevelVC)
+            let section = self.current_point?["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            
+            let hasDelivery = self.current_point?["has_delivery"] as? Bool ?? true
+            let hasPickup   = (self.current_point?["has_pickup"]  as? Bool ?? false) && isRestaurantOrShop
+            
+            if !isRestaurantOrShop {
+                self.pickupOnlyLabel?.isHidden = true
+                
+                self.pickupView?.isHidden = false
+                self.pickupHeaderLabel?.text = setLocale(name: "ADDRESS") + ":"
+                
+                let region = self.current_point?["region"] as? String ?? ""
+                let street = self.current_point?["street"] as? String ?? ""
+                let house  = self.current_point?["house"]  as? String ?? ""
+                let address = self.current_point?["address"] as? String ?? ""
+                self.pickupValueLabel?.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                if let pv = self.pickupView {
+                    self.table_view.tableHeaderView = pv
+                }
+            } else if !hasDelivery && hasPickup {
+                self.pickupOnlyLabel?.isHidden = false
+                self.pickupOnlyLabel?.text = setLocale(name: "ONLY_PICKUP")
+                
+                self.pickupView?.isHidden = false
+                self.pickupHeaderLabel?.text = setLocale(name: "GET_HERE")
+                
+                let region = self.current_point?["region"] as? String ?? ""
+                let street = self.current_point?["street"] as? String ?? ""
+                let house  = self.current_point?["house"]  as? String ?? ""
+                let address = self.current_point?["address"] as? String ?? ""
+                self.pickupValueLabel?.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                if let pv = self.pickupView {
+                    self.table_view.tableHeaderView = pv
+                }
+            } else {
+                self.pickupOnlyLabel?.isHidden = true
+                self.pickupView?.isHidden = true
+                self.table_view.tableHeaderView = nil
+            }
         })
         //APP_IMAGE_CACHE.removeAllObjects()
         
@@ -1122,6 +1232,11 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
         params["page"] = self.offer_page_current
         params["page_size"] = self.offer_page_size
         params["sort"] = self.sort
+        if let section = self.current_point?["section"] as? [String: Any], let key = section["key"] as? String {
+            if key == "restaurant" || key == "shop" {
+                params["method"] = self.DELIVERY_PICKUP_METHOD
+            }
+        }
         offer.getOfferListFromServer(
             activity: self,
             params: params,
@@ -1136,6 +1251,11 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
                 
                 if offer_list.count > 0 {
                     
+                    var titleItem = [String: Any]()
+                    titleItem["cell"] = "delivery_pickup_title_cell"
+                    titleItem["height"] = CGFloat(UITableView.automaticDimension)
+                    self.LIST.append(titleItem)
+                    
                     var sortItem = [String: Any]()
                     sortItem["cell"] = "sort_cell"
                     sortItem["height"] = CGFloat(0)
@@ -1147,6 +1267,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
                         item["cell"] = "two_offer_cell"
                         item["height"] = CGFloat(0)
                         self.LIST.append(item)
+                        self.OFFER_LIST.append(item)
                     }
                 }
                 
@@ -1158,6 +1279,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
             },
             error: { error in
                 self.LIST = Array<[String: Any]>()
+                self.OFFER_LIST = Array<[String: Any]>()
                 DispatchQueue.main.async(execute: {
                     self.showErrorAlert(error: error)
                     self.refresh_control.endRefreshing()
@@ -1185,6 +1307,7 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     
     @IBOutlet weak var table_view: UITableView!
     var LIST = Array<[String: Any]>()
+    var OFFER_LIST = Array<[String: Any]>()
     
     let refresh_control = UIRefreshControl()
     
@@ -1198,23 +1321,28 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         
-        let div = self.LIST.count % 2 > 0 ? 1 : 0
-        let mod = Int(self.LIST.count / 2)
+        let before_rows = self.LIST.count - self.OFFER_LIST.count
+        let div = self.OFFER_LIST.count % 2 > 0 ? 1 : 0
+        let mod = Int(self.OFFER_LIST.count / 2)
         
-        return mod + div
+        return mod + div + before_rows
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        
-        if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
-            return self.LIST[indexPath.row]["height"] as! CGFloat
+        guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
+            return 0
+        }
+        if let height = self.LIST[indexPath.row]["height"] as? CGFloat, height > 0 {
+            return height
         } else {
             return UITableView.automaticDimension
         }
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        
+        guard indexPath.row >= 0 && indexPath.row < self.LIST.count else {
+            return UITableViewCell()
+        }
         let row = self.LIST[indexPath.row]
         
         let cell = tableView.dequeueReusableCell(
@@ -1224,26 +1352,41 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
         
         switch row["cell"] as! String {
         case "two_offer_cell":
-            let index_1 = indexPath.row * 2
-            var index_2 = indexPath.row * 2 + 1
-            if index_2 >= self.LIST.count {
+            let before_rows = self.LIST.count - self.OFFER_LIST.count
+            let index_1 = (indexPath.row - before_rows) * 2
+            var index_2 = (indexPath.row - before_rows) * 2 + 1
+            
+            guard index_1 >= 0 && index_1 < self.OFFER_LIST.count else {
+                return cell
+            }
+            
+            if index_2 >= self.OFFER_LIST.count {
                 index_2 = -1
             }
             
             (cell as! PointTwoLevelChildrenTwoOfferCell).refreshField_1(
-                field: self.LIST[index_1], index: indexPath.row, vc: self)
+                field: self.OFFER_LIST[index_1], index: indexPath.row, vc: self)
             
             if index_2 > -1 {
-                (cell as! PointTwoLevelChildrenTwoOfferCell).refreshField_2(field: self.LIST[index_2], index: indexPath.row)
+                (cell as! PointTwoLevelChildrenTwoOfferCell).refreshField_2(field: self.OFFER_LIST[index_2], index: indexPath.row)
             }
             break
         case "sort_cell":
             (cell as! PointSortCell).configure(vc: self)
+            break
+        case "delivery_pickup_title_cell":
+            if let titleCell = cell as? PointDeliveryPickupTitleCell {
+                if self.DELIVERY_PICKUP_METHOD == "pickup" {
+                    titleCell.titleLabel.text = setLocale(name: "GOODS_FOR_PICKUP")
+                } else {
+                    titleCell.titleLabel.text = setLocale(name: "GOODS_FOR_DELIVERY")
+                }
+            }
+            break
         default:
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     

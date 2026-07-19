@@ -62,11 +62,23 @@ class ProfileMyOrderCompleteCell: UITableViewCell {
         
         DispatchQueue.main.async(execute: {
             // Наименование заведения
-            let point = self.field!["point"] as! [String: Any]
-            self.pointNameLabel.text = point["name"] as? String
+            let pointData = self.field!["point"] as! [String: Any]
+            self.pointNameLabel.text = pointData["name"] as? String
             
             // Номер заказа
-            self.orderNumberLabel.text = setLocale(name: "ORDER") + " #" + String(self.field!["number"] as! Int)
+            let methodCode = self.field!["method"] as? String ?? "delivery"
+            let methodText = methodCode == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
+            
+            let point = self.field!["point"] as! [String: Any]
+            let section = (self.field?["section"] as? [String: Any]) ?? (point["section"] as? [String: Any])
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            
+            if isRestaurantOrShop {
+                self.orderNumberLabel.text = setLocale(name: "ORDER") + " #" + String(self.field!["number"] as! Int) + ". " + methodText
+            } else {
+                self.orderNumberLabel.text = setLocale(name: "ORDER") + " #" + String(self.field!["number"] as! Int)
+            }
             
             // Статус оплаты заказа
             DispatchQueue.main.async(execute: {

@@ -887,6 +887,14 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
     var personal_data: [String: Any]?
     var courier_comment = ""
     var order_comment = ""
+    
+    var is_iban: Bool = false
+    var is_cash: Bool = false
+    var current_payment_method: [String: Any]?
+    var need_change_amount: Bool = true
+    var need_change_amount_error: Bool = false
+    var was_switch_money_change_shown = false
+    var was_money_change_shown = false
 
     @IBOutlet weak var headerLabel: UILabel!
     
@@ -1254,179 +1262,295 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
     }
     
     func refreshOrder() {
-        self.LIST = Array<[String: Any]>()
-        
-        // Адрес
-        if self.current_order!["has_delivery"] as! Bool {
-            let address_cell = [
-                "cell": "address_cell",
+        DispatchQueue.main.async(execute: {
+            self._buildOrderList()
+        })
+    }
+    
+    func _buildOrderList() {
+            self.LIST = Array<[String: Any]>()
+            
+            var method = self.current_order?["method"] as? String
+            if method == nil {
+                let hasDelivery = self.current_order?["has_delivery"] as? Bool ?? true
+                method = hasDelivery ? "delivery" : "pickup"
+                self.current_order?["method"] = method
+            }
+            let isPickup = (method == "pickup")
+            
+            let section = self.current_order?["section"] as? [String: Any]
+            let sectionKey = section?["key"] as? String ?? ""
+            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+            
+            // Адрес
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let address_cell = [
+                    "cell": "address_cell",
+                    "height": CGFloat(0),
+                    "name": "address"
+                ] as! [String: Any]
+                self.LIST.append(address_cell)
+            }
+            
+            
+            if isPickup {
+                // Название заведения
+                let point_name_cell = [
+                    "cell": "point_name_cell",
+                    "height": CGFloat(0)
+                ] as! [String: Any]
+                self.LIST.append(point_name_cell)
+                
+                if isRestaurantOrShop {
+                    let pickup_address_cell = [
+                        "cell": "pickup_address_cell",
+                        "height": CGFloat(0)
+                    ] as! [String: Any]
+                    self.LIST.append(pickup_address_cell)
+                }
+            }
+            
+            // Подъезд/Домофон (entrance_intercom)
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let entrance_intercom_cell = [
+                    "cell": "two_field_cell",
+                    "height": CGFloat(0),
+                    "name": "entrance_intercom"
+                ] as! [String: Any]
+                self.LIST.append(entrance_intercom_cell)
+            }
+            
+            // Квартира/Этаж (apartment_floor)
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let apartment_floor_cell = [
+                    "cell": "two_field_cell",
+                    "height": CGFloat(0),
+                    "name": "apartment_floor"
+                ] as! [String: Any]
+                self.LIST.append(apartment_floor_cell)
+            }
+            
+            // Коментарий курьеру (comment_courier)
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let comment_courier_cell = [
+                    "cell": "one_field_cell",
+                    "height": CGFloat(0),
+                    "name": "comment_courier"
+                ] as! [String: Any]
+                self.LIST.append(comment_courier_cell)
+            }
+            
+            // Коментарий к заказу (comment_order)
+            if self.current_order!["has_comment"] as! Bool {
+                let comment_order_cell = [
+                    "cell": "one_field_cell",
+                    "height": CGFloat(0),
+                    "name": "comment_order"
+                ] as! [String: Any]
+                self.LIST.append(comment_order_cell)
+            }
+            
+            // Телефон
+            let phone_cell = [
+                "cell": "phone_cell",
                 "height": CGFloat(0),
-                "name": "address"
+                "name": "phone"
             ] as! [String: Any]
-            self.LIST.append(address_cell)
-        }
-        
-        // Подъезд/Домофон (entrance_intercom)
-        if self.current_order!["has_delivery"] as! Bool {
-            let entrance_intercom_cell = [
-                "cell": "two_field_cell",
+            self.LIST.append(phone_cell)
+            
+            // Звонок оператора
+            let switch_cell = [
+                "cell": "switch_cell",
                 "height": CGFloat(0),
-                "name": "entrance_intercom"
+                "name": "operator"
             ] as! [String: Any]
-            self.LIST.append(entrance_intercom_cell)
-        }
-
-        // Квартира/Этаж (apartment_floor)
-        if self.current_order!["has_delivery"] as! Bool {
-            let apartment_floor_cell = [
-                "cell": "two_field_cell",
-                "height": CGFloat(0),
-                "name": "apartment_floor"
-            ] as! [String: Any]
-            self.LIST.append(apartment_floor_cell)
-        }
-
-        // Коментарий курьеру (comment_courier)
-        if self.current_order!["has_delivery"] as! Bool {
-            let comment_courier_cell = [
-                "cell": "one_field_cell",
-                "height": CGFloat(0),
-                "name": "comment_courier"
-            ] as! [String: Any]
-            self.LIST.append(comment_courier_cell)
-        }
-
-        // Коментарий к заказу (comment_order)
-        if self.current_order!["has_comment"] as! Bool {
-            let comment_order_cell = [
-                "cell": "one_field_cell",
-                "height": CGFloat(0),
-                "name": "comment_order"
-            ] as! [String: Any]
-            self.LIST.append(comment_order_cell)
-        }
-
-        // Телефон
-        let phone_cell = [
-            "cell": "phone_cell",
-            "height": CGFloat(0),
-            "name": "phone"
-        ] as! [String: Any]
-        self.LIST.append(phone_cell)
-
-        // Электронная почта
-        if self.current_order!["has_email"] as! Bool {
-            let email_cell = [
-                "cell": "one_field_cell",
-                "height": CGFloat(0),
-                "name": "email"
-            ] as! [String: Any]
-            self.LIST.append(email_cell)
-        }
-
-        // Звонок оператора
-        let switch_cell = [
-            "cell": "switch_cell",
-            "height": CGFloat(0),
-            "name": "operator"
-        ] as! [String: Any]
-        self.LIST.append(switch_cell)
-
-        // бесконтактная доставка
-        if self.current_order!["has_delivery"] as! Bool {
-            let switch_contactless_cell = [
-                "cell": "switch_contactless_cell",
-                "height": CGFloat(0),
-                "name": "delivery_contactless"
-            ] as! [String: Any]
-            self.LIST.append(switch_contactless_cell)
-        }
-
-        // Отправить в налоговую
-        if let sunat_enabled = GloVar.shared.SETTINGS["sunat_enabled"] as? Bool, sunat_enabled, let sunatData = self.current_order!["sunat_data"] as? [String: Any] {
-            let sunat_cell = [
-                "cell": "sunat_cell",
-                "height": CGFloat(0),
-                "sunat_data": sunatData
-            ] as! [String: Any]
-            self.LIST.append(sunat_cell)
-        }
-        
-        // Стоимость
-        let cost_cell = [
-            "cell": "two_label_cell",
-            "height": CGFloat(0),
-            "name": "cost"
-        ] as! [String: Any]
-        self.LIST.append(cost_cell)
-        
-        // Списать
-        if (
-            self.current_order!["bonus_enabled"] as! Bool &&
-            self.current_order!["bonus"] as! Double > 0.0
-        ){
-            let bonus_cell = [
-                "cell": "bonuses_cell",
-                "height": CGFloat(0),
-                "name": "bonus"
-            ] as! [String: Any]
-            self.LIST.append(bonus_cell)
-        }
-
-        // Стоимость доставки
-        if self.current_order!["has_delivery"] as! Bool {
-            let delivery_cell = [
+            self.LIST.append(switch_cell)
+            
+            // бесконтактная доставка
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let switch_contactless_cell = [
+                    "cell": "switch_contactless_cell",
+                    "height": CGFloat(0),
+                    "name": "delivery_contactless"
+                ] as! [String: Any]
+                self.LIST.append(switch_contactless_cell)
+            }
+            
+            // Отправить в налоговую
+            if let sunat_enabled = GloVar.shared.SETTINGS["sunat_enabled"] as? Bool, sunat_enabled, let sunatData = self.current_order!["sunat_data"] as? [String: Any] {
+                let sunat_cell = [
+                    "cell": "sunat_cell",
+                    "height": CGFloat(0),
+                    "sunat_data": sunatData
+                ] as! [String: Any]
+                self.LIST.append(sunat_cell)
+            }
+            
+            // Стоимость
+            let cost_cell = [
                 "cell": "two_label_cell",
-                "height": CGFloat(0),
-                "name": "delivery"
+                "height": CGFloat(34),
+                "name": "cost"
             ] as! [String: Any]
-            self.LIST.append(delivery_cell)
-        }
-
-        // Итого
-        let itogo_cell = [
-            "cell": "itogo_cell",
-            "height": CGFloat(0),
-            "name": "itogo"
-        ] as! [String: Any]
-        self.LIST.append(itogo_cell)
-        
-        // Начислится
-        if (
-            self.current_order!["bonus_enabled"] as! Bool &&
-            self.current_order!["cashback"] as! Double > 0.0
-        ){
-            let cashback_cell = [
-                "cell": "bonuses_cell",
-                "height": CGFloat(0),
-                "name": "cashback"
+            self.LIST.append(cost_cell)
+            
+            // Списать
+            if (
+                self.current_order!["bonus_enabled"] as! Bool &&
+                self.current_order!["bonus"] as! Double > 0.0
+            ){
+                let bonus_cell = [
+                    "cell": "bonuses_cell",
+                    "height": CGFloat(0),
+                    "name": "bonus"
+                ] as! [String: Any]
+                self.LIST.append(bonus_cell)
+            }
+            
+            // Стоимость доставки
+            let delivery_cost = self.current_order!["delivery_cost"] as? Double ?? 0.0
+            let showDelivery = (delivery_cost > 0.0)
+            if !isPickup && self.current_order!["has_delivery"] as! Bool && showDelivery {
+                let delivery_cell = [
+                    "cell": "two_label_cell",
+                    "height": CGFloat(34),
+                    "name": "delivery"
+                ] as! [String: Any]
+                self.LIST.append(delivery_cell)
+            }
+            
+            // Стоимость сбора
+            if GloVar.shared.SETTINGS["enabled_service_cost"] as? Bool ?? false {
+                let delivery_cell = [
+                    "cell": "two_label_cell",
+                    "height": CGFloat(34),
+                    "name": "service_cost"
+                ] as! [String: Any]
+                self.LIST.append(delivery_cell)
+            }
+            
+            // Итого
+            let itogo_cell = [
+                "cell": "itogo_cell",
+                "height": CGFloat(00),
+                "name": "itogo"
             ] as! [String: Any]
-            self.LIST.append(cashback_cell)
-        }
-
-        // Тип доставки
-        if self.current_order!["has_delivery"] as! Bool {
-            let delivery_type_cell = [
+            self.LIST.append(itogo_cell)
+            
+            // Начислится
+            if (
+                self.current_order!["bonus_enabled"] as! Bool &&
+                self.current_order!["cashback"] as! Double > 0.0
+            ){
+                let cashback_cell = [
+                    "cell": "bonuses_cell",
+                    "height": CGFloat(0),
+                    "name": "cashback"
+                ] as! [String: Any]
+                self.LIST.append(cashback_cell)
+            }
+            
+            // Тип доставки
+            if !isPickup && self.current_order!["has_delivery"] as! Bool {
+                let delivery_type_cell = [
+                    "cell": "select_field_cell",
+                    "height": CGFloat(0),
+                    "name": "delivery_type"
+                ] as! [String: Any]
+                self.LIST.append(delivery_type_cell)
+            }
+            
+            if isPickup && isRestaurantOrShop {
+                let pickup_time_cell = [
+                    "cell": "select_field_cell",
+                    "height": CGFloat(0),
+                    "name": "pickup_time"
+                ] as! [String: Any]
+                self.LIST.append(pickup_time_cell)
+            }
+            
+            // Способ оплаты
+            let payment_type_cell = [
                 "cell": "select_field_cell",
                 "height": CGFloat(0),
-                "name": "delivery_type"
+                "name": "payment_type"
             ] as! [String: Any]
-            self.LIST.append(delivery_type_cell)
+            self.LIST.append(payment_type_cell)
+            
+            
+            if let payments = self.current_order!["payments"] as? [[String: Any]],
+               let paymentId = self.current_order!["payment_id"] as? String {
+                self.is_cash = false
+                for payment in payments {
+                    if let id = payment["id"] as? Int, String(id) == paymentId {
+                        self.current_payment_method = payment
+                        if let code = payment["code"] as? String {
+                            if code == "iban" {
+                                self.is_iban = true
+                                self.need_change_amount_error = false
+                                self.need_change_amount = false
+                            } else if code == "cash" {
+                                self.is_cash = true
+                            } else {
+                                self.need_change_amount_error = false
+                                self.need_change_amount = false
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+            
+            // Электронная почта
+            if (self.current_order!["has_email"] as! Bool || self.is_iban) {
+                let email_cell = [
+                    "cell": "one_field_cell",
+                    "height": CGFloat(0),
+                    "name": "email"
+                ] as! [String: Any]
+                self.LIST.append(email_cell)
+            }
+            
+            // Без сдачи
+            if self.is_cash {
+                let switch_money_change_cell = [
+                    "cell": "switch_money_change_cell",
+                    "height": CGFloat(0),
+                    "name": "switch_money_change"
+                ] as! [String: Any]
+                self.LIST.append(switch_money_change_cell)
+                
+                if self.need_change_amount {
+                    let money_change_cell = [
+                        "cell": "money_change_cell",
+                        "height": CGFloat(0),
+                        "name": "money_change"
+                    ] as! [String: Any]
+                    self.LIST.append(money_change_cell)
+                }
+            }
+            
+            let hasSwitchCell = self.LIST.contains(where: { ($0["cell"] as? String) == "switch_money_change_cell" })
+            let hasMoneyChangeCell = self.LIST.contains(where: { ($0["cell"] as? String) == "money_change_cell" })
+            
+            let shouldScroll = (!self.was_switch_money_change_shown && hasSwitchCell) || (!self.was_money_change_shown && hasMoneyChangeCell)
+            
+            self.was_switch_money_change_shown = hasSwitchCell
+            self.was_money_change_shown = hasMoneyChangeCell
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2, execute: {
+                self.table_view.reloadData()
+                self.table_view.layoutIfNeeded()
+                ProgressHUD.dismiss()
+                
+                if shouldScroll {
+                    if let index = self.LIST.lastIndex(where: { ($0["cell"] as? String) == "money_change_cell" }) ?? self.LIST.lastIndex(where: { ($0["cell"] as? String) == "switch_money_change_cell" }) {
+                        let indexPath = IndexPath(row: index, section: 0)
+                        self.table_view.scrollToRow(at: indexPath, at: .middle, animated: true)
+                    }
+                }
+            })
         }
-
-        // Способ оплаты
-        let payment_type_cell = [
-            "cell": "select_field_cell",
-            "height": CGFloat(0),
-            "name": "payment_type"
-        ] as! [String: Any]
-        self.LIST.append(payment_type_cell)
-
-        DispatchQueue.main.async(execute: {
-            self.table_view.reloadData()
-        })
-        ProgressHUD.dismiss()
-    }
 
     func sendNewOrder() {
         var delivery_date = ""
@@ -1510,6 +1634,8 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
         new_order_request["payment_id"] = self.current_order!["payment_id"]
         new_order_request["phone"] = self.personal_data!["phone"]
         new_order_request["email"] = self.personal_data!["email"]
+        let method = (self.current_order?["method"] as? String) ?? ( (self.current_order?["has_delivery"] as? Bool ?? true) ? "delivery" : "pickup" )
+        new_order_request["method"] = method
         new_order_request["address"] = self.current_default_delivery_address!["address"]
         new_order_request["street"] = self.current_default_delivery_address!["street"] == nil ? "" : self.current_default_delivery_address!["street"]
         new_order_request["house"] = self.current_default_delivery_address!["house"] == nil ? "" : self.current_default_delivery_address!["house"]

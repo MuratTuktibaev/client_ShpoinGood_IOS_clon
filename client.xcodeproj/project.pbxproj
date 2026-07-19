@@ -47,6 +47,7 @@
 		3780F0CF2BBDE58500C9D9DB /* RealtySellOutItemApplicationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3780F0CE2BBDE58500C9D9DB /* RealtySellOutItemApplicationViewController.swift */; };
 		3780F0D12BBDE59200C9D9DB /* RealtySellOutItemDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3780F0D02BBDE59200C9D9DB /* RealtySellOutItemDetailsViewController.swift */; };
 		3780F0D32BBDE5A400C9D9DB /* RealtySellOutItemCalendarViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3780F0D22BBDE5A400C9D9DB /* RealtySellOutItemCalendarViewController.swift */; };
+		378221A830084BFC000B3A60 /* PaymentSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 378221A730084BFC000B3A60 /* PaymentSessionManager.swift */; };
 		37890D5B2B684E0E003544C8 /* RealtyFavoritePageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37890D5A2B684E0E003544C8 /* RealtyFavoritePageViewController.swift */; };
 		37890D632B6974BA003544C8 /* RealtySellOutPageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37890D622B6974BA003544C8 /* RealtySellOutPageViewController.swift */; };
 		3790F3CA2BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3790F3C92BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift */; };
@@ -392,6 +393,7 @@
 		3780F0CE2BBDE58500C9D9DB /* RealtySellOutItemApplicationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemApplicationViewController.swift; sourceTree = "<group>"; };
 		3780F0D02BBDE59200C9D9DB /* RealtySellOutItemDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemDetailsViewController.swift; sourceTree = "<group>"; };
 		3780F0D22BBDE5A400C9D9DB /* RealtySellOutItemCalendarViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemCalendarViewController.swift; sourceTree = "<group>"; };
+		378221A730084BFC000B3A60 /* PaymentSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentSessionManager.swift; sourceTree = "<group>"; };
 		37890D5A2B684E0E003544C8 /* RealtyFavoritePageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtyFavoritePageViewController.swift; sourceTree = "<group>"; };
 		37890D622B6974BA003544C8 /* RealtySellOutPageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutPageViewController.swift; sourceTree = "<group>"; };
 		3790F3C92BCC8167007AE34B /* RealtySellOutItemAddPaymentValueViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtySellOutItemAddPaymentValueViewController.swift; sourceTree = "<group>"; };
@@ -1306,6 +1308,7 @@
 				54446DD0282A6A5800EB8FAB /* Constants.swift */,
 				54446DCD282A6A5700EB8FAB /* GloVar.swift */,
 				54446DCE282A6A5700EB8FAB /* Permissions.swift */,
+				378221A730084BFC000B3A60 /* PaymentSessionManager.swift */,
 			);
 			path = Global;
 			sourceTree = "<group>";
@@ -1845,6 +1848,7 @@
 				54632F4B2AF112D50049E93B /* PhotoCropViewController.swift in Sources */,
 				543662F628A79E9A00A12679 /* SettingsViewController.swift in Sources */,
 				5436630028A7A1C200A12679 /* WebPaymentViewController.swift in Sources */,
+				378221A830084BFC000B3A60 /* PaymentSessionManager.swift in Sources */,
 				54AB13372A4C3C5E004F5E13 /* DeviceEstate.swift in Sources */,
 				548534DA28BE79C600F8A1F4 /* BottomSheetOfferInfoViewController.swift in Sources */,
 				C7CE1C1E2B765FB800C968CF /* RealtySellOutPageActiveViewController.swift in Sources */,
@@ -2213,7 +2217,7 @@
 				CODE_SIGN_ENTITLEMENTS = client/client.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 13;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
@@ -2270,7 +2274,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 13;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
