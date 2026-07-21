@@ -252,273 +252,202 @@ class BottomSheetOfferInfoDescCell: UITableViewCell {
 }
 
 class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
+    // MARK: - IBOutlets
     @IBOutlet weak var txtLabel: UILabel!
     
-    @IBOutlet weak var view1: UIView!
-    @IBOutlet weak var name1Label: UILabel!
-    @IBOutlet weak var checkBox1ImageView: UIImageView!
-    @IBOutlet weak var button1: MKButton!
-    
-    @IBOutlet weak var view2: UIView!
-    @IBOutlet weak var name2Label: UILabel!
-    @IBOutlet weak var checkBox2ImageView: UIImageView!
-    @IBOutlet weak var button2: MKButton!
-    
-    @IBOutlet weak var view3: UIView!
-    @IBOutlet weak var name3Label: UILabel!
-    @IBOutlet weak var checkBox3ImageView: UIImageView!
-    @IBOutlet weak var button3: MKButton!
-    
-    @IBOutlet weak var view4: UIView!
-    @IBOutlet weak var name4Label: UILabel!
-    @IBOutlet weak var checkBox4ImageView: UIImageView!
-    @IBOutlet weak var button4: MKButton!
-    
-    @IBOutlet weak var view5: UIView!
-    @IBOutlet weak var name5Label: UILabel!
-    @IBOutlet weak var checkBox5ImageView: UIImageView!
-    @IBOutlet weak var button5: MKButton!
-    
-    @IBOutlet weak var view6: UIView!
-    @IBOutlet weak var name6Label: UILabel!
-    @IBOutlet weak var checkBox6ImageView: UIImageView!
-    @IBOutlet weak var button6: MKButton!
-    
-    @IBOutlet weak var view7: UIView!
-    @IBOutlet weak var name7Label: UILabel!
-    @IBOutlet weak var checkBox7ImageView: UIImageView!
-    @IBOutlet weak var button7: MKButton!
-    
-    @IBOutlet weak var view8: UIView!
-    @IBOutlet weak var name8Label: UILabel!
-    @IBOutlet weak var checkBox8ImageView: UIImageView!
-    @IBOutlet weak var button8: MKButton!
-    
-    @IBOutlet weak var view9: UIView!
-    @IBOutlet weak var name9Label: UILabel!
-    @IBOutlet weak var checkBox9ImageView: UIImageView!
-    @IBOutlet weak var button9: MKButton!
-    
-    @IBOutlet weak var view10: UIView!
-    @IBOutlet weak var name10Label: UILabel!
-    @IBOutlet weak var checkBox10ImageView: UIImageView!
-    @IBOutlet weak var button10: MKButton!
-    
-    
-    @IBOutlet weak var view11: UIView!
-    @IBOutlet weak var name11Label: UILabel!
-    @IBOutlet weak var checkBox11ImageView: UIImageView!
-    @IBOutlet weak var button11: MKButton!
-    
-    @IBOutlet weak var view12: UIView!
-    @IBOutlet weak var name12Label: UILabel!
-    @IBOutlet weak var checkBox12ImageView: UIImageView!
-    @IBOutlet weak var button12: MKButton!
-    
-    @IBOutlet weak var view13: UIView!
-    @IBOutlet weak var name13Label: UILabel!
-    @IBOutlet weak var checkBox13ImageView: UIImageView!
-    @IBOutlet weak var button13: MKButton!
-    
-    @IBOutlet weak var view14: UIView!
-    @IBOutlet weak var name14Label: UILabel!
-    @IBOutlet weak var checkBox14ImageView: UIImageView!
-    @IBOutlet weak var button14: MKButton!
-    
-    @IBOutlet weak var view15: UIView!
-    @IBOutlet weak var name15Label: UILabel!
-    @IBOutlet weak var checkBox15ImageView: UIImageView!
-    @IBOutlet weak var button15: MKButton!
-    
-    @IBOutlet weak var view16: UIView!
-    @IBOutlet weak var name16Label: UILabel!
-    @IBOutlet weak var checkBox16ImageView: UIImageView!
-    @IBOutlet weak var button16: MKButton!
-    
-    @IBOutlet weak var view17: UIView!
-    @IBOutlet weak var name17Label: UILabel!
-    @IBOutlet weak var checkBox17ImageView: UIImageView!
-    @IBOutlet weak var button17: MKButton!
-    
-    @IBOutlet weak var view18: UIView!
-    @IBOutlet weak var name18Label: UILabel!
-    @IBOutlet weak var checkBox18ImageView: UIImageView!
-    @IBOutlet weak var button18: MKButton!
-    
-    @IBOutlet weak var view19: UIView!
-    @IBOutlet weak var name19Label: UILabel!
-    @IBOutlet weak var checkBox19ImageView: UIImageView!
-    @IBOutlet weak var button19: MKButton!
-    
-    @IBOutlet weak var view20: UIView!
-    @IBOutlet weak var name20Label: UILabel!
-    @IBOutlet weak var checkBox20ImageView: UIImageView!
-    @IBOutlet weak var button20: MKButton!
-    
-    @IBOutlet weak var view21: UIView!
-    @IBOutlet weak var name21Label: UILabel!
-    @IBOutlet weak var checkBox21ImageView: UIImageView!
-    @IBOutlet weak var button21: MKButton!
-    
-    @IBOutlet weak var view22: UIView!
-    @IBOutlet weak var name22Label: UILabel!
-    @IBOutlet weak var checkBox22ImageView: UIImageView!
-    @IBOutlet weak var button22: MKButton!
-    
-    @IBOutlet weak var view23: UIView!
-    @IBOutlet weak var name23Label: UILabel!
-    @IBOutlet weak var checkBox23ImageView: UIImageView!
-    @IBOutlet weak var button23: MKButton!
-    
-    @IBOutlet weak var view24: UIView!
-    @IBOutlet weak var name24Label: UILabel!
-    @IBOutlet weak var checkBox24ImageView: UIImageView!
-    @IBOutlet weak var button24: MKButton!
-    
-    @IBOutlet weak var view25: UIView!
-    @IBOutlet weak var name25Label: UILabel!
-    @IBOutlet weak var checkBox25ImageView: UIImageView!
-    @IBOutlet weak var button25: MKButton!
-    
-    @IBAction func selectButton_Click(_ sender: UIButton) {
-        DispatchQueue.main.async(execute: {
-            self.selectItem(sender)
-        })
+    // MARK: - Enums & Types
+    enum SelectType {
+        case select
+        case multiselect
     }
     
-    private var alreadyUpdated = false
-    private let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-    private var views: [UIView] = []
-    private var nameLabels: [UILabel] = []
-    private var checkBoxImageViews: [UIImageView] = []
-    private var buttons: [MKButton] = []
+    private struct ItemRow {
+        let containerView: UIView
+        let nameLabel: UILabel
+        let checkBoxImageView: UIImageView
+        let button: MKButton
+    }
     
+    // MARK: - Properties
     var type: SelectType = .select
     var index: Int = -1
     var propertyIndex: Int = 0
-    
     var field: [String: Any]?
     weak var vc: BottomSheetOfferInfoViewController?
     
+    private let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
+    private var itemRows: [ItemRow] = []
+    
+    private var stackView: UIStackView? {
+        return contentView.subviews.compactMap { $0 as? UIStackView }.first
+    }
+    
+    override func awakeFromNib() {
+        super.awakeFromNib()
+        // Clear any static subviews from Storyboard template
+        stackView?.arrangedSubviews.forEach { $0.removeFromSuperview() }
+    }
+    
+    // MARK: - Actions
+    @IBAction func selectButton_Click(_ sender: UIButton) {
+        DispatchQueue.main.async {
+            self.selectItem(sender)
+        }
+    }
+    
+    // MARK: - Public Methods
     func refreshField(field: [String: Any], index: Int, vc: BottomSheetOfferInfoViewController) {
         self.field = field
         self.index = index
         self.vc = vc
-        DispatchQueue.main.async(execute: {
-            self.views = [
-                self.view1, self.view2, self.view3, self.view4, self.view5,
-                self.view6, self.view7, self.view8, self.view9, self.view10,
-                self.view11, self.view12, self.view13, self.view14, self.view15,
-                self.view16, self.view17, self.view18, self.view19, self.view20,
-                self.view21, self.view22, self.view23, self.view24, self.view25
-            ]
-            self.nameLabels = [
-                self.name1Label, self.name2Label, self.name3Label, self.name4Label, self.name5Label,
-                self.name6Label, self.name7Label, self.name8Label, self.name9Label, self.name10Label,
-                self.name11Label, self.name12Label, self.name13Label, self.name14Label, self.name15Label,
-                self.name16Label, self.name17Label, self.name18Label, self.name19Label, self.name20Label,
-                self.name21Label, self.name22Label, self.name23Label, self.name24Label, self.name25Label
-            ]
-            
-            self.checkBoxImageViews = [
-                self.checkBox1ImageView, self.checkBox2ImageView, self.checkBox3ImageView, self.checkBox4ImageView, self.checkBox5ImageView,
-                self.checkBox6ImageView, self.checkBox7ImageView, self.checkBox8ImageView, self.checkBox9ImageView, self.checkBox10ImageView,
-                self.checkBox11ImageView, self.checkBox12ImageView, self.checkBox13ImageView, self.checkBox14ImageView, self.checkBox15ImageView,
-                self.checkBox16ImageView, self.checkBox17ImageView, self.checkBox18ImageView, self.checkBox19ImageView, self.checkBox20ImageView,
-                self.checkBox21ImageView, self.checkBox22ImageView, self.checkBox23ImageView, self.checkBox24ImageView, self.checkBox25ImageView
-            ]
-            
-            self.buttons = [
-                self.button1, self.button2, self.button3, self.button4, self.button5,
-                self.button6, self.button7, self.button8, self.button9, self.button10,
-                self.button11, self.button12, self.button13, self.button14, self.button15,
-                self.button16, self.button17, self.button18, self.button19, self.button20,
-                self.button21, self.button22, self.button23, self.button24, self.button25
-            ]
-            
-            self.propertyIndex = field["propertyIndex"] as! Int
+        
+        DispatchQueue.main.async {
+            self.propertyIndex = field["propertyIndex"] as? Int ?? 0
             self.setProperties()
-        })
+        }
     }
     
-    
-    fileprivate func setProperties() {
+    // MARK: - Private Setup Helpers
+    private func setProperties() {
         guard let properties = field?["properties"] as? [String: Any],
               let items = properties["items"] as? [[String: Any]] else {
             return
         }
         
-        
         type = (properties["type"] as? String) == "select" ? .select : .multiselect
+        updateTitleLabel(properties: properties)
         
+        // Hide all rows initially
+        itemRows.forEach { $0.containerView.isHidden = true }
+        
+        for itemIndex in 0..<items.count {
+            guard let itemRow = getItemRow(at: itemIndex) else { break }
+            
+            let item = items[itemIndex]
+            let itemName = item["name"] as? String ?? ""
+            let price = item["price"] as? Int ?? 0
+            let quantity = item["quantity"] as? Int ?? 0
+            let unit = item["unit"] as? String ?? ""
+            
+            itemRow.containerView.isHidden = false
+            itemRow.button.tag = itemIndex
+            
+            let isSelected = calculateIsSelected(itemIndex: itemIndex)
+            itemRow.nameLabel.attributedText = createAttributedString(
+                itemName: itemName,
+                quantity: quantity,
+                unit: unit,
+                price: price,
+                isSelected: isSelected
+            )
+            updateCheckBoxImageView(itemRow: itemRow, isSelected: isSelected)
+        }
+    }
+    
+    private func updateTitleLabel(properties: [String: Any]) {
         let mutableString = NSMutableAttributedString(string: "")
         
-        let nameAttributedString = NSAttributedString(string: (properties["name"] as? String)!, attributes: [
-            .font: UIFont(name: "Rubik", size: 16)!,
-            .foregroundColor: UIColor.init(hex: "#333333")!
-        ])
+        if let name = properties["name"] as? String {
+            let nameAttributedString = NSAttributedString(string: name, attributes: [
+                .font: UIFont(name: "Rubik", size: 16)!,
+                .foregroundColor: UIColor(hex: "#333333")!
+            ])
+            mutableString.append(nameAttributedString)
+        }
         
-        let priceAttributedString = NSAttributedString(string: "\n" + setLocale(name: "SELECT_TO_COUNT").replacingOccurrences(of: "{number}", with: String(properties["max_select"] as! Int)), attributes: [
-            .font: UIFont(name: "Rubik", size: 14)!,
-            .foregroundColor: UIColor.init(hex: "#6D7885")!
-        ])
-        
-        mutableString.append(nameAttributedString)
-        if properties["max_select"] as! Int != 0 {
+        if let maxSelect = properties["max_select"] as? Int, maxSelect != 0 {
+            let priceAttributedString = NSAttributedString(
+                string: "\n" + setLocale(name: "SELECT_TO_COUNT").replacingOccurrences(of: "{number}", with: String(maxSelect)),
+                attributes: [
+                    .font: UIFont(name: "Rubik", size: 14)!,
+                    .foregroundColor: UIColor(hex: "#6D7885")!
+                ]
+            )
             mutableString.append(priceAttributedString)
         }
         
         txtLabel.attributedText = mutableString
-        views.forEach { $0.isHidden = true }
-        for itemIndex in 0..<items.count {
-            let itemName = items[itemIndex]["name"] as? String ?? ""
-            let price = items[itemIndex]["price"] as? Int ?? 0
-            let quantity = items[itemIndex]["quantity"] as? Int ?? 0
-            let unit = items[itemIndex]["unit"] as? String ?? ""
-            
-            views[itemIndex].isHidden = false
-            buttons[itemIndex].tag = itemIndex
-            
-            let isSelected = calculateIsSelected(itemIndex: itemIndex)
-            
-            let mutableString = createAttributedString(itemName: itemName, quantity: quantity, unit: unit, price: price, isSelected: isSelected)
-            
-            nameLabels[itemIndex].attributedText = mutableString
-            updateCheckBoxImageView(itemIndex: itemIndex, isSelected: isSelected)
-            
-            //            if itemIndex == items.count - 1 {
-            //                if !alreadyUpdated {
-            //                    vc?.table_view.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
-            //                }
-            //            }
-        }
-        
-        //        if !alreadyUpdated {
-        //            vc?.table_view.reloadRows(at: [IndexPath(row: index, section: 0)], with: .automatic)
-        //            alreadyUpdated = true
-        //        }
     }
     
-    fileprivate func calculateIsSelected(itemIndex: Int) -> Bool {
+    private func getItemRow(at index: Int) -> ItemRow? {
+        if index < itemRows.count {
+            return itemRows[index]
+        }
+        
+        guard let newRow = createDynamicItemRow() else { return nil }
+        itemRows.append(newRow)
+        return newRow
+    }
+    
+    private func createDynamicItemRow() -> ItemRow? {
+        guard let targetStackView = stackView else { return nil }
+        
+        let containerView = UIView()
+        containerView.translatesAutoresizingMaskIntoConstraints = false
+        containerView.backgroundColor = .white
+        
+        let label = UILabel()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.font = UIFont(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
+        label.textColor = UIColor(named: "AppColorTextDark") ?? UIColor(hex: "#333333")
+        label.numberOfLines = 1
+        label.lineBreakMode = .byTruncatingTail
+        containerView.addSubview(label)
+        
+        let imageView = UIImageView()
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.contentMode = .scaleAspectFit
+        imageView.image = UIImage(named: "icon_check_disable")
+        imageView.adjustsImageSizeForAccessibilityContentSizeCategory = true
+        containerView.addSubview(imageView)
+        
+        let button = MKButton()
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.maskEnabled = true
+        button.addTarget(self, action: #selector(selectButton_Click(_:)), for: .touchUpInside)
+        containerView.addSubview(button)
+        
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            label.topAnchor.constraint(equalTo: containerView.topAnchor),
+            label.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            
+            imageView.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            imageView.topAnchor.constraint(equalTo: containerView.topAnchor),
+            imageView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
+            imageView.widthAnchor.constraint(equalToConstant: 28),
+            imageView.heightAnchor.constraint(equalToConstant: 28),
+            imageView.leadingAnchor.constraint(greaterThanOrEqualTo: label.trailingAnchor, constant: 20),
+            
+            button.leadingAnchor.constraint(equalTo: containerView.leadingAnchor),
+            button.trailingAnchor.constraint(equalTo: containerView.trailingAnchor),
+            button.topAnchor.constraint(equalTo: containerView.topAnchor),
+            button.bottomAnchor.constraint(equalTo: containerView.bottomAnchor)
+        ])
+        
+        targetStackView.addArrangedSubview(containerView)
+        return ItemRow(containerView: containerView, nameLabel: label, checkBoxImageView: imageView, button: button)
+    }
+    
+    private func calculateIsSelected(itemIndex: Int) -> Bool {
         guard var properties = field?["properties"] as? [String: Any],
               var items = properties["items"] as? [[String: Any]],
               let offer = field?["offer"] as? [String: Any],
-              let propertyIds = offer["property_ids"] as? [Int] else {
+              let propertyIds = offer["property_ids"] as? [Int],
+              itemIndex < items.count else {
             return false
         }
         
         let isSelected = propertyIds.contains(where: { $0 == (items[itemIndex]["id"] as? Int ?? 0) })
         items[itemIndex]["status"] = isSelected ? "selected" : "not_selected"
         
-        
         properties["items"] = items
         self.field!["properties"] = properties
         
-        // Теперь проверьте статус элемента с индексом itemIndex
         return isSelected
     }
     
-    fileprivate func selectItem(_ sender: UIButton) {
+    private func selectItem(_ sender: UIButton) {
         guard var properties = self.field?["properties"] as? [String: Any],
               var items = properties["items"] as? [[String: Any]] else {
             return
@@ -526,7 +455,6 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
         
         let minSelect = properties["min_select"] as? Int ?? 0
         let maxSelect = properties["max_select"] as? Int ?? 0
-        
         let buttonIndex = sender.tag
         
         if type == .multiselect {
@@ -564,7 +492,6 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
         var offer = field!["offer"] as! [String: Any]
         var currentPropertyIds = offer["property_ids"] as! [Int]
         
-        // Обновление propertyIds
         for item in items {
             if let id = item["id"] as? Int {
                 if item["status"] as? String == "selected" && !currentPropertyIds.contains(id) {
@@ -574,7 +501,6 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
                 }
             }
         }
-        
         
         properties["items"] = items
         self.field!["properties"] = properties
@@ -600,7 +526,7 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
                 self.refreshField(field: self.field!, index: self.index, vc: self.vc!)
                 
                 if self.vc!.isEditingMode {
-                    self.vc!.getOfferItemPrice(property_ids: selectedItemsIds, offer_id:  self.vc!.current_offer!["id"] as! Int) { price in
+                    self.vc!.getOfferItemPrice(property_ids: selectedItemsIds, offer_id: self.vc!.current_offer!["id"] as! Int) { price in
                         self.vc!.current_offer!["price"] = Double(price)
                         let indexPath = IndexPath(row: self.vc!.LIST.count - 1, section: 0)
                         DispatchQueue.main.async {
@@ -608,12 +534,8 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
                         }
                     }
                 }
-                
             }
-            
         }
-        
-        
     }
     
     private func createAttributedString(itemName: String, quantity: Int, unit: String, price: Int, isSelected: Bool) -> NSMutableAttributedString {
@@ -621,12 +543,12 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
         
         let nameAttributedString = NSAttributedString(string: itemName + " (\(quantity) \(unit))", attributes: [
             .font: UIFont(name: "Rubik", size: 14)!,
-            .foregroundColor: isSelected ? UIColor.appColorPurple : UIColor.init(hex: "#333333")!
+            .foregroundColor: isSelected ? UIColor.appColorPurple : UIColor(hex: "#333333")!
         ])
         
         let priceAttributedString = NSAttributedString(string: " +\(price) \(symbol)", attributes: [
             .font: UIFont(name: "Rubik", size: 14)!,
-            .foregroundColor: UIColor.init(hex: "#6D7885")!
+            .foregroundColor: UIColor(hex: "#6D7885")!
         ])
         
         mutableString.append(nameAttributedString)
@@ -635,16 +557,10 @@ class BottomSheetOfferInfoComboSelectCell: UITableViewCell {
         return mutableString
     }
     
-    private func updateCheckBoxImageView(itemIndex: Int, isSelected: Bool) {
-        checkBoxImageViews[itemIndex].image = (type == .select) ?
-        UIImage(named: isSelected ? "icon_radio_active" : "icon_radio_unactive")!.withRenderingMode(.alwaysOriginal) :
-        UIImage(named: isSelected ? "icon_check_order_active" : "icon_check_order_unactive")!.withRenderingMode(.alwaysOriginal)
-    }
-    
-    
-    enum SelectType {
-        case select
-        case multiselect
+    private func updateCheckBoxImageView(itemRow: ItemRow, isSelected: Bool) {
+        itemRow.checkBoxImageView.image = (type == .select) ?
+            UIImage(named: isSelected ? "icon_radio_active" : "icon_radio_unactive")!.withRenderingMode(.alwaysOriginal) :
+            UIImage(named: isSelected ? "icon_check_order_active" : "icon_check_order_unactive")!.withRenderingMode(.alwaysOriginal)
     }
 }
 

@@ -251,7 +251,7 @@ public class Order {
                             new_order["items"] = items
                             
                             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-                            button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%0f", new_offer["price"] as! Double) + " " + symbol
+                            button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%g", new_offer["price"] as! Double) + " " + symbol
                             basket_list[i] = new_order
                         }
                         // Пересохраняем список заказов в корзине
@@ -396,7 +396,7 @@ public class Order {
                         basket_list[i] = new_order
                         
                         let price = Double((new_offer["count"] as! Int)) * (new_offer["price"] as! Double)
-                        button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%0f", price) + " " + symbol
+                        button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%g", price) + " " + symbol
                         
                         // Пересохраняем список заказов в корзине
                         self.saveBasketOrderList(basket_list: basket_list)
@@ -727,7 +727,7 @@ public class Order {
                                                 items[j] = new_offer
                                                 new_order["items"] = items
                                                 let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-                                                button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%0f",  (Double(new_offer["count"] as! Int) * (new_offer["price"] as! Double))) + " " + symbol
+                                                button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%g",  (Double(new_offer["count"] as! Int) * (new_offer["price"] as! Double))) + " " + symbol
                                                 basket_list[i] = new_order
                                                 break
                                             }
@@ -740,7 +740,7 @@ public class Order {
                                             items[j] = new_offer
                                             new_order["items"] = items
                                             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-                                            button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%0f", new_offer["price"] as! Double) + " " + symbol
+                                            button_text = String(new_offer["count"] as! Int) + " | " + String(format: "%g", new_offer["price"] as! Double) + " " + symbol
                                             basket_list[i] = new_order
                                             break
                                         }

@@ -148,7 +148,7 @@ PODS:
   - nanopb/encode (2.30909.1)
   - PanModal (1.2.7)
   - ProgressHUD (2.70)
-  - PromisesObjC (2.4.0)
+  - PromisesObjC (2.4.1)
   - RippleEffect (0.1.1)
   - SnapKit (5.7.1)
   - SVPinView (1.0.11)
@@ -260,7 +260,7 @@ SPEC CHECKSUMS:
   nanopb: d4d75c12cd1316f4a64e3c6963f879ecd4b5e0d5
   PanModal: 3e16ead1a907fb06f4df3f13492fd00149fa4974
   ProgressHUD: e603e8b8622c47d8818b9fb38b3cfe9d3e7ca421
-  PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
+  PromisesObjC: 752c3227f599e3467650e47ea36f433eeb10c273
   RippleEffect: 7193ffbe95a791bc38603477f28fc93b545bad12
   SnapKit: d612e99e678a2d3b95bf60b0705ed0a35c03484a
   SVPinView: 9b538d0ba68cdb092afe4f0f67ec84cbed079466
