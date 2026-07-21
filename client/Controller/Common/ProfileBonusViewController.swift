@@ -208,8 +208,16 @@ class ProfileBonusPurpleButtonCell: UITableViewCell {
     @IBAction func purpleButton_Click(_ sender: Any) {
         GloVar.shared.delay(purpleButton.rippleDuration) {
             DispatchQueue.main.async(execute: {
-                var text = setLocale(name: "REFERRAL_CODE_MESSAGE")
-                text = text.replacingOccurrences(of: "{code}", with: self.vc!.referral_code.uppercased())
+                // Если сервер вернул готовый текст приглашения — используем его напрямую,
+                // иначе формируем текст по старому шаблону с подстановкой {code}
+                let text: String
+                if let shareText = self.vc?.referral_share_text, !shareText.isEmpty {
+                    text = shareText.replacingOccurrences(of: "\\n", with: "\n")
+                } else {
+                    var templateText = setLocale(name: "REFERRAL_CODE_MESSAGE")
+                    templateText = templateText.replacingOccurrences(of: "{code}", with: self.vc!.referral_code.uppercased())
+                    text = templateText
+                }
 
                 let textToShare = [ text ]
                 let activityViewController = UIActivityViewController(activityItems: textToShare, applicationActivities: nil)
@@ -322,6 +330,7 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
     var show_level = false
     var show_progress = false
     var referral_code = ""
+    var referral_share_text: String? = nil  // Готовый текст приглашения от сервера (share_text)
     var bonus_json: [String: Any]?
     
     // ******************************************
@@ -581,12 +590,15 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
             self.LIST.append(bring_friend_cell)
             
             // Код рефералки с описанием
-            self.referral_code = (referral as! [String: Any])["code"] as! String
+            let referralDict = referral as! [String: Any]
+            self.referral_code = referralDict["code"] as! String
+            // Готовый текст приглашения от сервера (если есть)
+            self.referral_share_text = referralDict["share_text"] as? String
             let referral_code_cell = [
                 "cell": "referral_code_cell" as Any,
                 "height": CGFloat(0) as Any,
                 "code": self.referral_code,
-                "info": (referral as! [String: Any])["info"] as! String
+                "info": referralDict["info"] as! String
             ] as! [String: Any]
             self.LIST.append(referral_code_cell)
             
