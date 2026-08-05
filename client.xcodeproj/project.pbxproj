@@ -757,16 +757,8 @@
 			isa = PBXGroup;
 			children = (
 				3734030B2C9EEA1C0042ECC9 /* Main */,
-				3734030A2C9EE9FD0042ECC9 /* NewArchExtensions */,
 			);
 			path = Velosharing;
-			sourceTree = "<group>";
-		};
-		3734030A2C9EE9FD0042ECC9 /* NewArchExtensions */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = NewArchExtensions;
 			sourceTree = "<group>";
 		};
 		3734030B2C9EEA1C0042ECC9 /* Main */ = {
@@ -2217,7 +2209,7 @@
 				CODE_SIGN_ENTITLEMENTS = client/client.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
@@ -2247,7 +2239,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.2.1;
+				MARKETING_VERSION = 6.2.2;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xfrontend -warn-long-function-bodies=100 -Xfrontend -warn-long-expression-type-checking=100";
 				PRODUCT_BUNDLE_IDENTIFIER = shop.yaberry.client.shopinghud;
@@ -2274,7 +2266,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2305,7 +2297,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.2.1;
+				MARKETING_VERSION = 6.2.2;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS";
 				PRODUCT_BUNDLE_IDENTIFIER = shop.yaberry.client.shopinghud;
 				PRODUCT_NAME = "$(TARGET_NAME)";

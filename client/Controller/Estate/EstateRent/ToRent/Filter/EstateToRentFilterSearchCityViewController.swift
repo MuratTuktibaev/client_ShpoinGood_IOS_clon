@@ -31,6 +31,7 @@ class EstateToRentFilterSearchCityCell: UITableViewCell {
                     }
                 }
             }
+            GloVar.shared.estate_filter_selected_city_id = self.field!["id"] as? Int
             GloVar.shared.setPref(key: PREF_ESTATE_TO_RENT_FILTER, value: array_to_json_str(from: filters)!)
             self.vc!.parentVC?.filters = filters
 

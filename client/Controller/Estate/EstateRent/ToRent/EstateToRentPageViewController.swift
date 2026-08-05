@@ -1427,6 +1427,20 @@ class EstateToRentPageViewController: UIViewController, UITableViewDataSource, U
             }
         }
         
+        // Город: если пользователь специально выбрал город в фильтре во время этой сессии — используем его.
+        // Иначе (или при старте приложения) — берем city_id из основного адреса доставки (геолокации/текущего адреса).
+        if let selectedCityId = GloVar.shared.estate_filter_selected_city_id {
+            json_request["city_id"] = selectedCityId
+        } else {
+            let geo = Geo()
+            let address = geo.getDefaultDeliveryAddress()
+            if let defaultCityId = address["city_id"], !(defaultCityId is NSNull) {
+                json_request["city_id"] = defaultCityId
+            } else {
+                json_request.removeValue(forKey: "city_id")
+            }
+        }
+        
         // Иконка наличия фильтра
         DispatchQueue.main.async(execute: {
             if all_filter_is_null {

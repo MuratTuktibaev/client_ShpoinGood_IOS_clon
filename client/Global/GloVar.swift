@@ -54,6 +54,7 @@ class GloVar {
     var estate_back_active = false
     var go_to_estate_main_from_booking = false
     var rent_out_item_after_complete: Int?
+    var estate_filter_selected_city_id: Int?
 
     //var CUR_LANG = ""
     public func getCurrentLocale() -> String {

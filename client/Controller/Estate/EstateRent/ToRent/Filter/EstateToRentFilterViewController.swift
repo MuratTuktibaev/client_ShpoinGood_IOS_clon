@@ -764,6 +764,7 @@ class EstateToRentFilterViewController: UIViewController, UITableViewDataSource,
     @IBOutlet weak var resetFilterButton: MKButton!
     @IBAction func resetFilterButton_Click(_ sender: Any) {
         GloVar.shared.delay(resetFilterButton.rippleDuration) {
+            GloVar.shared.estate_filter_selected_city_id = nil
             self.filters = Array<[String: Any]>()
             GloVar.shared.setPref(key: PREF_ESTATE_TO_RENT_FILTER, value: "[]")
             self.filters_short = Array<[String: Any]>()
