@@ -218,17 +218,10 @@ class FavoriteCell: UITableViewCell {
                    let nextDay = self.field!["next_working_day"] as? String {
                     let hasDelivery = self.field!["has_delivery"] as? Bool ?? true
                     let hasPickup = self.field!["has_pickup"] as? Bool ?? false
-                    let section = self.field!["section"] as? [String: Any]
-                    let sectionKey = section?["key"] as? String ?? ""
-                    let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
                     
                     let closedPrefix: String
                     if !hasDelivery && hasPickup {
-                        if isRestaurantOrShop {
-                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
-                        } else {
-                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "NO_DELIVERY") + ": "
-                        }
+                        closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
                     } else {
                         closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "WILL_DELIVER") + ": "
                     }
@@ -301,10 +294,7 @@ class FavoriteCell: UITableViewCell {
                 }
             } else {
                 // Нет доставки — проверяем самовывоз (как на Android)
-                let section = self.field!["section"] as? [String: Any]
-                let sectionKey = section?["key"] as? String ?? ""
-                let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-                let hasPickup = isRestaurantOrShop
+                let hasPickup = self.field!["has_pickup"] as? Bool ?? false
                 self.deliveryTimeLabel.text = hasPickup ? setLocale(name: "PICKUP") : setLocale(name: "NO_DELIVERY")
                 
                 if let superview = self.deliveryTimeLabel.superview,

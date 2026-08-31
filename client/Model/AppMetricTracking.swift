@@ -36,16 +36,19 @@ public class AppMetricTracking {
             req: params,
             headers: server.createDefaultHeaders(bearer: true),
             result: { response in
-                let answer = response!["answer"] as! String
-                let err = response!["error"] as! String
-                let result = response!["result"] as! [String: Any]
+                guard let response = response else {
+                    error("Empty response")
+                    return
+                }
+                
+                let answer = response["answer"] as? String ?? ""
+                let err = response["error"] as? String ?? ""
+                let result = response["result"] as? [String: Any] ?? [:]
 
                 if answer == "ok" {
                     
                     // Проводятся технические работы
-                    let server = result["server"] as! [String: Any]
-                    if server["active"] as! Bool == false {
-                        
+                    if let server = result["server"] as? [String: Any], server["active"] as? Bool == false {
                         if activity is LaunchViewController {
                             let vc = activity.storyboard?.instantiateViewController(withIdentifier: "UnderConstructionVC") as! UnderConstructionViewController
                             activity.present(vc, animated: true, completion: nil)
@@ -60,21 +63,16 @@ public class AppMetricTracking {
                     }
                     
                     // Проверяем статус ответа
-                    let status = result["status"] as! String
+                    let status = result["status"] as? String ?? ""
                     if status == "ok" {
-                        
-                        let data = result["data"] as! [String: Any]
-                        
+                        let data = result["data"] as? [String: Any] ?? [:]
                         success(data)
-                        
                     } else {
-                        let alert_text = GloVar.shared.getErrorAnswer(error: err, answer: object_to_json_str(from: result)!)
-                        
+                        let alert_text = GloVar.shared.getErrorAnswer(error: err, answer: object_to_json_str(from: result) ?? "")
                         error(alert_text)
                     }
                 } else {
-                    let alert_text = GloVar.shared.getErrorAnswer(error: err, answer: object_to_json_str(from: result)!)
-                    
+                    let alert_text = GloVar.shared.getErrorAnswer(error: err, answer: object_to_json_str(from: result) ?? "")
                     error(alert_text)
                 }
             }

@@ -2516,11 +2516,7 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             self.LIST.append(point_name_cell)
             
             let method = (self.current_order?["method"] as? String) ?? "delivery"
-            let section = self.current_order?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
-            if method == "pickup" && isRestaurantOrShop {
+            if method == "pickup" {
                 // Адрес самовывоза с кнопкой копирования
                 let pickup_addr_cell = [
                     "cell": "pickup_address_cell",
@@ -2560,11 +2556,7 @@ class BasketPageViewController: UIViewController, UITableViewDataSource, UITable
             self.LIST.append(discount_cell)
             
             // Доставка
-            
-            let delivery_cost = self.current_order!["delivery_cost"] as? Double ?? 0.0
-            let showDelivery = (isRestaurantOrShop || delivery_cost > 0.0)
-            
-            if method != "pickup" && self.current_order!["has_delivery"] as! Bool && showDelivery {
+            if method != "pickup" && (self.current_order!["has_delivery"] as? Bool ?? false) {
                 let delivery_cell = [
                     "cell": "two_text_cell",
                     "height": CGFloat(0),

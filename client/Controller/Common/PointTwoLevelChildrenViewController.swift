@@ -1151,29 +1151,10 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
             self.table_view.reloadData()
             
             // Карточка самовывоза в header (как на PointOneLevelVC)
-            let section = self.current_point?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
             let hasDelivery = self.current_point?["has_delivery"] as? Bool ?? true
-            let hasPickup   = (self.current_point?["has_pickup"]  as? Bool ?? false) && isRestaurantOrShop
+            let hasPickup   = self.current_point?["has_pickup"]  as? Bool ?? false
             
-            if !isRestaurantOrShop {
-                self.pickupOnlyLabel?.isHidden = true
-                
-                self.pickupView?.isHidden = false
-                self.pickupHeaderLabel?.text = setLocale(name: "ADDRESS") + ":"
-                
-                let region = self.current_point?["region"] as? String ?? ""
-                let street = self.current_point?["street"] as? String ?? ""
-                let house  = self.current_point?["house"]  as? String ?? ""
-                let address = self.current_point?["address"] as? String ?? ""
-                self.pickupValueLabel?.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
-                
-                if let pv = self.pickupView {
-                    self.table_view.tableHeaderView = pv
-                }
-            } else if !hasDelivery && hasPickup {
+            if !hasDelivery && hasPickup {
                 self.pickupOnlyLabel?.isHidden = false
                 self.pickupOnlyLabel?.text = setLocale(name: "ONLY_PICKUP")
                 
@@ -1232,10 +1213,8 @@ class PointTwoLevelChildrenViewController: UIViewController, UITableViewDataSour
         params["page"] = self.offer_page_current
         params["page_size"] = self.offer_page_size
         params["sort"] = self.sort
-        if let section = self.current_point?["section"] as? [String: Any], let key = section["key"] as? String {
-            if key == "restaurant" || key == "shop" {
-                params["method"] = self.DELIVERY_PICKUP_METHOD
-            }
+        if !self.DELIVERY_PICKUP_METHOD.isEmpty {
+            params["method"] = self.DELIVERY_PICKUP_METHOD
         }
         offer.getOfferListFromServer(
             activity: self,

@@ -93,23 +93,37 @@ class WebPaymentSavedCardsViewController: UIViewController, WKNavigationDelegate
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if let url = navigationAction.request.url?.absoluteString {
-            if url.contains(paymentSuccessUrl) || url.contains("/success") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: {
-                    // TODO: handle payment success
-                    self.dismiss(animated: true)
-                    self.endPairCard?(true)
-                })
-                
-            } else if url.contains(paymentFailureUrl) || url.contains("/failure") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: {
-                    // TODO: handle payment failure
-                    self.dismiss(animated: true)
-                    self.endPairCard?(false)
-                })
-            }
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.allow)
+            return
         }
-        
+
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme != "http" && scheme != "https" && scheme != "about" {
+            if UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            } else {
+                // Приложение не установлено
+            }
+            decisionHandler(.cancel)
+            return
+        }
+
+        let urlString = url.absoluteString
+        if urlString.contains(paymentSuccessUrl) || urlString.contains("/success") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: {
+                // TODO: handle payment success
+                self.dismiss(animated: true)
+                self.endPairCard?(true)
+            })
+        } else if urlString.contains(paymentFailureUrl) || urlString.contains("/failure") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0, execute: {
+                // TODO: handle payment failure
+                self.dismiss(animated: true)
+                self.endPairCard?(false)
+            })
+        }
+
         decisionHandler(.allow)
     }
 

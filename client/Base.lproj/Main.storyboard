@@ -37021,64 +37021,21 @@
                                     <outlet property="delegate" destination="bwi-SI-FKa" id="rua-LQ-LzQ"/>
                                 </connections>
                             </tableView>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="hcQ-IF-gAp">
-                                <rect key="frame" x="0.0" y="774" width="430" height="90"/>
-                                <subviews>
-                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="6SS-Uw-X0e" customClass="MKButton" customModule="RippleEffect">
-                                        <rect key="frame" x="20" y="19.666666666666629" width="390" height="51"/>
-                                        <color key="backgroundColor" name="AppColorPurple"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="51" id="B0g-kr-OPv"/>
-                                        </constraints>
-                                        <color key="tintColor" name="AppColorWhite"/>
-                                        <state key="normal" title=""/>
-                                        <buttonConfiguration key="configuration" style="plain"/>
-                                        <userDefinedRuntimeAttributes>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="cornerRadius">
-                                                <real key="value" value="12"/>
-                                            </userDefinedRuntimeAttribute>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="elevation">
-                                                <real key="value" value="2"/>
-                                            </userDefinedRuntimeAttribute>
-                                            <userDefinedRuntimeAttribute type="boolean" keyPath="maskEnabled" value="YES"/>
-                                            <userDefinedRuntimeAttribute type="boolean" keyPath="rippleEnabled" value="YES"/>
-                                            <userDefinedRuntimeAttribute type="boolean" keyPath="backgroundAnimationEnabled" value="YES"/>
-                                            <userDefinedRuntimeAttribute type="color" keyPath="rippleLayerColor">
-                                                <color key="value" name="AppRippleColor"/>
-                                            </userDefinedRuntimeAttribute>
-                                        </userDefinedRuntimeAttributes>
-                                        <connections>
-                                            <action selector="findResultButton_Click:" destination="bwi-SI-FKa" eventType="touchUpInside" id="S7M-0f-vdd"/>
-                                        </connections>
-                                    </button>
-                                </subviews>
-                                <color key="backgroundColor" name="AppColorWhite"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" constant="90" id="Aq6-Nd-eGD"/>
-                                    <constraint firstItem="6SS-Uw-X0e" firstAttribute="leading" secondItem="hcQ-IF-gAp" secondAttribute="leading" constant="20" id="GOa-1f-Jjj"/>
-                                    <constraint firstItem="6SS-Uw-X0e" firstAttribute="centerY" secondItem="hcQ-IF-gAp" secondAttribute="centerY" id="SmW-9Y-W5i"/>
-                                    <constraint firstAttribute="trailing" secondItem="6SS-Uw-X0e" secondAttribute="trailing" constant="20" id="wR9-sj-Umk"/>
-                                </constraints>
-                            </view>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="UxT-mQ-Met"/>
                         <color key="backgroundColor" name="AppColorWhite"/>
                         <constraints>
-                            <constraint firstItem="hcQ-IF-gAp" firstAttribute="trailing" secondItem="UxT-mQ-Met" secondAttribute="trailing" id="6lj-Hi-Xpu"/>
                             <constraint firstItem="UxT-mQ-Met" firstAttribute="trailing" secondItem="bYw-vl-zUq" secondAttribute="trailing" id="Gx6-HP-x2a"/>
                             <constraint firstItem="eJc-hG-l7i" firstAttribute="top" secondItem="UxT-mQ-Met" secondAttribute="top" id="RT8-vj-HMT"/>
                             <constraint firstItem="bYw-vl-zUq" firstAttribute="leading" secondItem="UxT-mQ-Met" secondAttribute="leading" id="cGG-TN-S9K"/>
                             <constraint firstItem="bYw-vl-zUq" firstAttribute="top" secondItem="eJc-hG-l7i" secondAttribute="bottom" id="cp6-FA-fUO"/>
-                            <constraint firstItem="hcQ-IF-gAp" firstAttribute="top" secondItem="bYw-vl-zUq" secondAttribute="bottom" id="fjw-1z-6Jy"/>
-                            <constraint firstItem="hcQ-IF-gAp" firstAttribute="leading" secondItem="UxT-mQ-Met" secondAttribute="leading" id="iMw-GP-NY2"/>
                             <constraint firstItem="eJc-hG-l7i" firstAttribute="trailing" secondItem="UxT-mQ-Met" secondAttribute="trailing" id="kPC-kX-FaP"/>
-                            <constraint firstItem="UxT-mQ-Met" firstAttribute="bottom" secondItem="hcQ-IF-gAp" secondAttribute="bottom" id="mWb-WO-hUT"/>
+                            <constraint firstItem="UxT-mQ-Met" firstAttribute="bottom" secondItem="bYw-vl-zUq" secondAttribute="bottom" id="mWb-WO-hUT"/>
                             <constraint firstItem="eJc-hG-l7i" firstAttribute="leading" secondItem="UxT-mQ-Met" secondAttribute="leading" id="oWT-3k-GPA"/>
                         </constraints>
                     </view>
                     <connections>
                         <outlet property="backButton" destination="WGc-uC-r0Q" id="qa6-8K-TFd"/>
-                        <outlet property="findResultButton" destination="6SS-Uw-X0e" id="L9l-I7-aN6"/>
                         <outlet property="headerLabel" destination="1Ce-Lh-UUw" id="CnQ-jC-egH"/>
                         <outlet property="resetFilterButton" destination="p7r-BJ-Ldb" id="wP9-8S-l1Y"/>
                         <outlet property="resetFilterLabel" destination="Nf1-Kd-AXX" id="Ix7-05-D2w"/>

@@ -99,7 +99,8 @@ class SearchAddressSuggestCell: UITableViewCell {
                                         // Очищаем избранные
                                         favorite.saveFavoriteList(favorite_list: Array<[String : Any]>())
                                         
-                                        self.chooseAddress()
+                                        // Используем уже загруженный адрес — без повторного запроса
+                                        self.chooseAddress(cachedAddress: address)
                                     }
                                 )
                                 let cancelAction = UIAlertAction(
@@ -115,7 +116,8 @@ class SearchAddressSuggestCell: UITableViewCell {
                                 
                                 ProgressHUD.dismiss()
                             } else {
-                                self.chooseAddress()
+                                // Используем уже загруженный адрес — без повторного запроса
+                                self.chooseAddress(cachedAddress: address)
                             }
                         })
                     },
@@ -133,8 +135,12 @@ class SearchAddressSuggestCell: UITableViewCell {
         }
     }
     
-    func chooseAddress() {
-        let country = Country()
+    func chooseAddress(cachedAddress: [String: Any]? = nil) {
+        // Если адрес уже загружен (из проверки смены страны) — используем его без повторного запроса
+        if let address = cachedAddress {
+            self.handleAddressResult(address)
+            return
+        }
         
         let suggest = self.field!
         let geo = Geo()
@@ -147,24 +153,7 @@ class SearchAddressSuggestCell: UITableViewCell {
             url: self.vc!.current_country["domain_api"] as! String,
             params: params,
             success: { data in
-                let address = data
-                if address["kind"] as! String == "house" || address["kind"] as! String == "establishment" {
-                    DispatchQueue.main.async(execute: {
-                        self.vc!.didSelectedAddress?(address)
-                        self.vc!.dismiss(animated: true)
-                    })
-                } else {
-                    
-                    DispatchQueue.main.async(execute: {
-                        self.vc!.statusTextLabel.text = setLocale(name: "ENTER_FULL_ADDRESS")
-                        self.vc?.findAddressTextField.text = address["short"] as? String
-                        
-                        self.vc?.findAddressTextField.becomeFirstResponder()
-                        let newPosition = self.vc?.findAddressTextField.endOfDocument
-                        self.vc?.findAddressTextField.selectedTextRange = self.vc?.findAddressTextField.textRange(from: newPosition!, to: newPosition!)
-                    })
-                }
-
+                self.handleAddressResult(data)
             },
             error: { error in
                 self.vc!.showErrorAlert(error: error)
@@ -176,6 +165,24 @@ class SearchAddressSuggestCell: UITableViewCell {
                 })
             }
         )
+    }
+    
+    private func handleAddressResult(_ address: [String: Any]) {
+        if address["kind"] as! String == "house" || address["kind"] as! String == "establishment" {
+            DispatchQueue.main.async(execute: {
+                self.vc!.didSelectedAddress?(address)
+                self.vc!.dismiss(animated: true)
+            })
+        } else {
+            DispatchQueue.main.async(execute: {
+                self.vc!.statusTextLabel.text = setLocale(name: "ENTER_FULL_ADDRESS")
+                self.vc?.findAddressTextField.text = address["short"] as? String
+                
+                self.vc?.findAddressTextField.becomeFirstResponder()
+                let newPosition = self.vc?.findAddressTextField.endOfDocument
+                self.vc?.findAddressTextField.selectedTextRange = self.vc?.findAddressTextField.textRange(from: newPosition!, to: newPosition!)
+            })
+        }
     }
     
     func refreshField(field: [String: Any], index: Int, vc: SearchAddressViewController) {
@@ -281,7 +288,7 @@ class SearchAddressCell: UITableViewCell {
     
     func chooseAddress() {
         
-        if self.field!["house"] as! String == "house" || self.field!["house"] as! String == "establishment" {
+        if self.field!["kind"] as! String == "house" || self.field!["kind"] as! String == "establishment" {
             DispatchQueue.main.async(execute: {
                 self.vc!.didSelectedAddress?(self.field ?? [:])
                 self.vc!.dismiss(animated: true)
@@ -335,6 +342,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
     var text_changed = false
     
     var searchTimer: Timer?
+    private var searchWorkItem: DispatchWorkItem?
     var oldAddress: [String: Any] = [:]
     var FROM_ACTIVITY = ""
     var OLD_COUNTRY: [String: Any]?
@@ -349,6 +357,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
             self.LIST = Array<[String: Any]>()
             self.table_view.reloadData()
             self.text_changed = true
+            self.debounceSearch()
         })
     }
     
@@ -427,6 +436,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
     override func viewWillDisappear(_ animated: Bool) {
         IS_SHOWN = false
         // GloVar.shared.FOREGROUND_VC = nil
+        searchWorkItem?.cancel()
         self.parentVC = nil
         super.viewWillDisappear(animated)
     }
@@ -442,6 +452,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
     // ТАЙМЕР (НАЧАЛО)
     // ******************************************
     @objc func timerShedule(theTimer: Timer) {
+        // Legacy timer — kept for backward compatibility but debounce is now primary
         DispatchQueue.main.async(execute: {
             ProgressHUD.dismiss()
             if self.timer_is_busy == false && self.text_changed {
@@ -454,6 +465,34 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
                 }
             }
         })
+    }
+    
+    /// Debounce поиска — запускает поиск через 0.5 сек после последнего ввода
+    func debounceSearch() {
+        searchWorkItem?.cancel()
+        
+        let workItem = DispatchWorkItem { [weak self] in
+            guard let self = self else { return }
+            ProgressHUD.dismiss()
+            if self.timer_is_busy == false && self.text_changed {
+                if self.findAddressTextField.text!.count >= GEOCODER_MIN_SYMBOLS {
+                    self.timer_is_busy = true
+                    self.text_changed = false
+                    self.statusTextLabel.text = setLocale(name: "IN_SEARCH")
+                    self.getAddressFromServerSuggest()
+                    
+                    // Таймаут: сбрасываем timer_is_busy если ответ не пришёл за 15 секунд
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in
+                        if self?.timer_is_busy == true {
+                            self?.timer_is_busy = false
+                        }
+                    }
+                }
+            }
+        }
+        
+        searchWorkItem = workItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem)
     }
     // ******************************************
     // ТАЙМЕР (КОНЕЦ)
@@ -994,6 +1033,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
             let profile = Profile()
             if profile.getCabinetToken() == "" {
                 self.MY_LIST = Array<[String: Any]>()
+                ProgressHUD.dismiss()
                 
                 if self.searchTimer == nil {
                     self.searchTimer = Timer.scheduledTimer(
@@ -1013,6 +1053,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
                         self.MY_LIST = address_data
                         
                         DispatchQueue.main.async(execute: {
+                            ProgressHUD.dismiss()
                             if self.searchTimer == nil {
                                 self.searchTimer = Timer.scheduledTimer(
                                     timeInterval: TIMER_SEARCH_DURATION,
@@ -1028,6 +1069,7 @@ class SearchAddressViewController: UIViewController, UITableViewDataSource, UITa
                         //self.showErrorAlert(error: error)
                         
                         DispatchQueue.main.async(execute: {
+                            ProgressHUD.dismiss()
                             if self.searchTimer == nil {
                                 self.searchTimer = Timer.scheduledTimer(
                                     timeInterval: TIMER_SEARCH_DURATION,

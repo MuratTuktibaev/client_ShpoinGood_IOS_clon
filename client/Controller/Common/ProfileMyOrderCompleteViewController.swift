@@ -66,15 +66,8 @@ class ProfileMyOrderCompleteCell: UITableViewCell {
             self.pointNameLabel.text = pointData["name"] as? String
             
             // Номер заказа
-            let methodCode = self.field!["method"] as? String ?? "delivery"
-            let methodText = methodCode == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
-            
-            let point = self.field!["point"] as! [String: Any]
-            let section = (self.field?["section"] as? [String: Any]) ?? (point["section"] as? [String: Any])
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
-            if isRestaurantOrShop {
+            if let methodCode = self.field!["method"] as? String, !methodCode.isEmpty {
+                let methodText = methodCode == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
                 self.orderNumberLabel.text = setLocale(name: "ORDER") + " #" + String(self.field!["number"] as! Int) + ". " + methodText
             } else {
                 self.orderNumberLabel.text = setLocale(name: "ORDER") + " #" + String(self.field!["number"] as! Int)

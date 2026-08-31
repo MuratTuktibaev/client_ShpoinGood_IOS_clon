@@ -54,18 +54,9 @@ class MyOrderItemCell: UITableViewCell {
             let orderFont = UIFont(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14)
             let textColor = self.orderNumberLabel.textColor ?? .black
             
-            let isRestaurantOrShop: Bool
-            if let currentPoint = self.vc?.current_point {
-                let section = currentPoint["section"] as? [String: Any]
-                let sectionKey = section?["key"] as? String ?? ""
-                isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            } else {
-                isRestaurantOrShop = false
-            }
-            
             let attrString = NSMutableAttributedString()
              
-            if isRestaurantOrShop {
+            if !methodCode.isEmpty {
                 attrString.append(NSAttributedString(
                     string: methodText + "\n",
                     attributes: [.font: methodFont, .foregroundColor: textColor]
@@ -420,15 +411,6 @@ class MyOrderItemStatusCell: UITableViewCell {
     private func updatePickupTimeBlockVisibility() {
         guard let currentOrder = vc?.current_order else { return }
         
-        let isRestaurantOrShop: Bool
-        if let currentPoint = vc?.current_point {
-            let section = currentPoint["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-        } else {
-            isRestaurantOrShop = false
-        }
-        
         if let timeData = currentOrder["time"] as? [String: Any],
            let method = currentOrder["method"] as? String {
             
@@ -444,7 +426,7 @@ class MyOrderItemStatusCell: UITableViewCell {
                 show = false
             }
             
-            if show && isRestaurantOrShop && method == "pickup" {
+            if show && method == "pickup" {
                 setupPickupTimeBlock()
                 pickupTimeBlockView?.isHidden = false
                 
@@ -1626,14 +1608,6 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             let point = self.current_order!["point"] as! [String: Any]
             let payment = self.current_order!["payment"] as! [String: Any]
             let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-            let isRestaurantOrShop: Bool
-            if let currentPoint = self.current_point {
-                let section = currentPoint["section"] as? [String: Any]
-                let sectionKey = section?["key"] as? String ?? ""
-                isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            } else {
-                isRestaurantOrShop = false
-            }
             // Заказ
             let number = String(self.current_order!["number"] as! Int)
             let order_field = [
@@ -1670,7 +1644,7 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             if methodCode == nil {
                 shouldShowStatus = hasDelivery
             } else {
-                shouldShowStatus = isRestaurantOrShop
+                shouldShowStatus = true
             }
             
             if shouldShowStatus {
@@ -1711,7 +1685,7 @@ class ProfileMyOrderItemViewController: UIViewController, UITableViewDataSource,
             
             // Адрес
             var addressText = ""
-            if methodCode == "pickup" && isRestaurantOrShop {
+            if methodCode == "pickup" {
                 let city = self.current_order!["city"] as? [String: Any]
                 let cityName = city?["name"] as? String ?? ""
                 let pointStreet = point["street"] as? String ?? ""

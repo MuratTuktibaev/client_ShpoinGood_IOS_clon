@@ -202,14 +202,38 @@ class PointOneLevelCouponMinCostDeliveryCell: UITableViewCell {
         self.vc = vc
         
         DispatchQueue.main.async(execute: {
-            let section = self.vc?.current_point?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
             let hasDelivery = self.vc?.current_point?["has_delivery"] as? Bool ?? true
-            let hasPickup  = (self.vc?.current_point?["has_pickup"]  as? Bool ?? false) && isRestaurantOrShop
+            let hasPickup  = self.vc?.current_point?["has_pickup"]  as? Bool ?? false
             
-            if !isRestaurantOrShop {
+            if !hasDelivery && hasPickup {
+                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
+                    titleLbl.text = setLocale(name: "GET_HERE")
+                }
+                self.deliveryPriceViewAndLabel.0.isHidden = true
+                self.pickupOnlyLabel.isHidden = false
+                self.pickupOnlyLabel.text = setLocale(name: "ONLY_PICKUP")
+                self.stackView.distribution = .fill
+                self.mainSpacer.isHidden = false
+                
+                self.pickupWrapper.isHidden = false
+                
+                let region = self.vc?.current_point?["region"] as? String ?? ""
+                let street = self.vc?.current_point?["street"] as? String ?? ""
+                let house  = self.vc?.current_point?["house"]  as? String ?? ""
+                let address = self.vc?.current_point?["address"] as? String ?? ""
+                self.pickupViewAndLabel.1.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
+                
+                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
+                if let min_cost_val = self.vc?.current_point?["min_cost"] as? Double, min_cost_val > 0 {
+                    self.minCostViewAndLabel.0.isHidden = false
+                    self.minCostViewAndLabel.1.text = String(format: "%g", min_cost_val) + symbol
+                } else {
+                    self.minCostViewAndLabel.0.isHidden = true
+                }
+                
+                self.timeViewAndLabel.0.isHidden = true
+                
+            } else if !hasDelivery && !hasPickup {
                 self.pickupOnlyLabel.isHidden = true
                 self.pickupWrapper.isHidden = false
                 if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
@@ -231,39 +255,6 @@ class PointOneLevelCouponMinCostDeliveryCell: UITableViewCell {
                 }
                 
                 self.deliveryPriceViewAndLabel.0.isHidden = true
-                self.timeViewAndLabel.0.isHidden = true
-                
-            } else if !hasDelivery && hasPickup {
-                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
-                    titleLbl.text = setLocale(name: "GET_HERE")
-                }
-                self.deliveryPriceViewAndLabel.0.isHidden = true
-                
-                let hasDelivery = self.vc?.current_point?["has_delivery"] as? Bool ?? true
-                if !hasDelivery {
-                    self.pickupOnlyLabel.isHidden = false
-                    self.pickupOnlyLabel.text = setLocale(name: "ONLY_PICKUP")
-                } else {
-                    self.pickupOnlyLabel.isHidden = true
-                }
-                self.stackView.distribution = .fill
-                self.mainSpacer.isHidden = false
-                self.pickupWrapper.isHidden = false
-                
-                let region = self.vc?.current_point?["region"] as? String ?? ""
-                let street = self.vc?.current_point?["street"] as? String ?? ""
-                let house  = self.vc?.current_point?["house"]  as? String ?? ""
-                let address = self.vc?.current_point?["address"] as? String ?? ""
-                self.pickupViewAndLabel.1.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
-                
-                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
-                if let min_cost_val = self.vc?.current_point?["min_cost"] as? Double, min_cost_val > 0 {
-                    self.minCostViewAndLabel.0.isHidden = false
-                    self.minCostViewAndLabel.1.text = String(format: "%g", min_cost_val) + symbol
-                } else {
-                    self.minCostViewAndLabel.0.isHidden = true
-                }
-                
                 self.timeViewAndLabel.0.isHidden = true
                 
             } else {

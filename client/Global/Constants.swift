@@ -99,6 +99,7 @@ let NO_PHOTO_BANENR_IMAGE = "no_photo_banner.png"
 let NO_PHOTO_OFFER_IMAGE = "no_photo_offer.png"
 let NO_PHOTO_POINT_IMAGE = "no_photo_point.png"
 
+let PREF_APP_METRICA_ID = "app_metrica_id"
 let PREF_APP_METRICA_ID_IS_NEW = "app_metrica_id_is_new"
 let PREF_DEEP_LINK = "deep_link"
 

@@ -254,16 +254,9 @@ class SectionTagsWithPointsTagPointItemCell: UICollectionViewCell {
                    let nextDay = self.field!["next_working_day"] as? String {
                     let hasDelivery = self.field!["has_delivery"] as? Bool ?? true
                     let hasPickup = self.field!["has_pickup"] as? Bool ?? false
-                    let section = self.field!["section"] as? [String: Any]
-                    let sectionKey = section?["key"] as? String ?? ""
-                    let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
                     let closedPrefix: String
                     if !hasDelivery && hasPickup {
-                        if isRestaurantOrShop {
-                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
-                        } else {
-                            closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "NO_DELIVERY") + ": "
-                        }
+                        closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "PICKUP") + ": "
                     } else {
                         closedPrefix = setLocale(name: "CLOSED") + ". " + setLocale(name: "WILL_DELIVER") + ": "
                     }

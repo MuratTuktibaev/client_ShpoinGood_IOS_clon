@@ -83,11 +83,11 @@ class BasketPlacingPointNameCell: UITableViewCell {
     func refreshField(field: [String: Any], index: Int, vc: BasketPlacingViewController) {
         self.nameLabel?.text = vc.current_order?["name"] as? String
 
-        let section = vc.current_order?["section"] as? [String: Any]
-        let sectionKey = section?["key"] as? String ?? ""
-        let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
+        let method = vc.current_order?["method"] as? String
+        let offersType = vc.current_order?["offers_type"] as? String ?? ""
+        let isProducts = (offersType == "products" || offersType.isEmpty)
 
-        if isRestaurantOrShop {
+        if let method = method, isProducts {
             nameBottomConstraint?.isActive = false
             // method label below name
             if self.methodLabel == nil {
@@ -106,7 +106,6 @@ class BasketPlacingPointNameCell: UITableViewCell {
             }
             NSLayoutConstraint.activate(methodLabelConstraints)
             self.methodLabel?.isHidden = false
-            let method = vc.current_order?["method"] as? String ?? "delivery"
             self.methodLabel?.text = method == "pickup" ? setLocale(name: "PICKUP") : setLocale(name: "DELIVERY")
         } else {
             NSLayoutConstraint.deactivate(methodLabelConstraints)
@@ -1278,10 +1277,6 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
             }
             let isPickup = (method == "pickup")
             
-            let section = self.current_order?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
             // Адрес
             if !isPickup && self.current_order!["has_delivery"] as! Bool {
                 let address_cell = [
@@ -1292,7 +1287,6 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 self.LIST.append(address_cell)
             }
             
-            
             if isPickup {
                 // Название заведения
                 let point_name_cell = [
@@ -1301,13 +1295,11 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 ] as! [String: Any]
                 self.LIST.append(point_name_cell)
                 
-                if isRestaurantOrShop {
-                    let pickup_address_cell = [
-                        "cell": "pickup_address_cell",
-                        "height": CGFloat(0)
-                    ] as! [String: Any]
-                    self.LIST.append(pickup_address_cell)
-                }
+                let pickup_address_cell = [
+                    "cell": "pickup_address_cell",
+                    "height": CGFloat(0)
+                ] as! [String: Any]
+                self.LIST.append(pickup_address_cell)
             }
             
             // Подъезд/Домофон (entrance_intercom)
@@ -1460,7 +1452,7 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 self.LIST.append(delivery_type_cell)
             }
             
-            if isPickup && isRestaurantOrShop {
+            if isPickup {
                 let pickup_time_cell = [
                     "cell": "select_field_cell",
                     "height": CGFloat(0),

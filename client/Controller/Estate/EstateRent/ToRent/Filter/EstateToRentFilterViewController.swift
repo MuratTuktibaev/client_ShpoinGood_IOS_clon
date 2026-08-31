@@ -753,11 +753,8 @@ class EstateToRentFilterViewController: UIViewController, UITableViewDataSource,
     }
     
     func backFunction() {
-        if !filtersChanged {
-            self.parentVC?.can_refresh = false
-        } else {
-            self.parentVC?.can_refresh = true
-        }
+        self.parentVC?.can_refresh = true
+        self.parentVC?.refreshList(clear: true)
         self.performSegueToReturnBack()
     }
 
@@ -771,14 +768,6 @@ class EstateToRentFilterViewController: UIViewController, UITableViewDataSource,
             GloVar.shared.setPref(key: PREF_ESTATE_TO_RENT_FILTER_SHORT, value: "[]")
             self.filtersChanged = true
             self.refreshFilter()
-        }
-    }
-
-    @IBOutlet weak var findResultButton: MKButton!
-    @IBAction func findResultButton_Click(_ sender: Any) {
-        self.filtersChanged = true
-        GloVar.shared.delay(findResultButton.rippleDuration) {
-            self.backFunction()
         }
     }
     
@@ -1103,13 +1092,10 @@ class EstateToRentFilterViewController: UIViewController, UITableViewDataSource,
                     ProgressHUD.dismiss()
                     DispatchQueue.main.async(execute: {
                         
-                        // Количество записей
-                        var total_count_text = setEstateLocale(name: "NUMBER_OF_ADS_FOUND")
-                        total_count_text = total_count_text.replacingOccurrences(of: "{number}", with: String(estate_data["total_count"] as! Int))
-                        self.findResultButton.setTitle(total_count_text, for: .normal)
-
                         self.table_view.reloadData()
                         self.can_refresh = true
+                        self.parentVC?.can_refresh = true
+                        self.parentVC?.refreshList(clear: true)
                     })
                 })
             },

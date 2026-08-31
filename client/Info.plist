@@ -68,6 +68,55 @@
 			</array>
 		</dict>
 	</dict>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>sberpay</string>
+        <string>mirpay</string>
+        <string>tpay</string>
+        <string>tbankpay</string>
+        <string>tinkoffpay</string>
+        <string>bank100000000001</string>
+        <string>bank100000000003</string>
+        <string>bank100000000004</string>
+        <string>bank100000000005</string>
+        <string>bank100000000006</string>
+        <string>bank100000000007</string>
+        <string>bank100000000008</string>
+        <string>bank100000000009</string>
+        <string>bank100000000010</string>
+        <string>bank100000000011</string>
+        <string>bank100000000012</string>
+        <string>bank100000000013</string>
+        <string>bank100000000014</string>
+        <string>bank100000000015</string>
+        <string>bank100000000016</string>
+        <string>bank100000000017</string>
+        <string>bank100000000018</string>
+        <string>bank100000000020</string>
+        <string>bank100000000022</string>
+        <string>bank100000000025</string>
+        <string>bank100000000026</string>
+        <string>bank100000000027</string>
+        <string>bank100000000030</string>
+        <string>bank100000000031</string>
+        <string>bank100000000032</string>
+        <string>bank100000000036</string>
+        <string>bank100000000041</string>
+        <string>bank100000000044</string>
+        <string>bank100000000064</string>
+        <string>bank100000000065</string>
+        <string>bank100000000082</string>
+        <string>bank100000000090</string>
+        <string>bank100000000095</string>
+        <string>bank100000000096</string>
+        <string>bank100000000111</string>
+        <string>bank100000000128</string>
+        <string>bank100000000142</string>
+        <string>bank100000000150</string>
+        <string>bank100000000177</string>
+        <string>bank100000000215</string>
+    </array>
+    
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

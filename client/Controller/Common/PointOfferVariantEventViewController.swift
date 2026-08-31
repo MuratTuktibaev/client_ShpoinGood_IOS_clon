@@ -635,18 +635,15 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
             self.refreshVariants()
             
             // Карточка самовывоза в header (как на PointOneLevelVC)
-            let section = self.current_point?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
             let hasDelivery = self.current_point?["has_delivery"] as? Bool ?? true
-            let hasPickup   = (self.current_point?["has_pickup"]  as? Bool ?? false) && isRestaurantOrShop
+            let hasPickup   = self.current_point?["has_pickup"]  as? Bool ?? false
             
-            if !isRestaurantOrShop {
-                self.pickupOnlyLabel?.isHidden = true
+            if !hasDelivery && hasPickup {
+                self.pickupOnlyLabel?.isHidden = false
+                self.pickupOnlyLabel?.text = setLocale(name: "ONLY_PICKUP")
                 
                 self.pickupView?.isHidden = false
-                self.pickupHeaderLabel?.text = setLocale(name: "ADDRESS") + ":"
+                self.pickupHeaderLabel?.text = setLocale(name: "GET_HERE")
                 
                 let region = self.current_point?["region"] as? String ?? ""
                 let street = self.current_point?["street"] as? String ?? ""
@@ -657,12 +654,11 @@ class PointOfferVariantEventViewController: UIViewController, UITableViewDataSou
                 if let pv = self.pickupView {
                     self.table_view.tableHeaderView = pv
                 }
-            } else if !hasDelivery && hasPickup {
-                self.pickupOnlyLabel?.isHidden = false
-                self.pickupOnlyLabel?.text = setLocale(name: "ONLY_PICKUP")
+            } else if !hasDelivery && !hasPickup {
+                self.pickupOnlyLabel?.isHidden = true
                 
                 self.pickupView?.isHidden = false
-                self.pickupHeaderLabel?.text = setLocale(name: "GET_HERE")
+                self.pickupHeaderLabel?.text = setLocale(name: "ADDRESS") + ":"
                 
                 let region = self.current_point?["region"] as? String ?? ""
                 let street = self.current_point?["street"] as? String ?? ""

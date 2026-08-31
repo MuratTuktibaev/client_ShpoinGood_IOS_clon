@@ -1840,135 +1840,80 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                 }
             }
             
-        //    func getAppMetricaTrackingId() {
-        //        if (GloVar.shared.getPref(key: PREF_APP_METRICA_ID_IS_NEW, def: "") == "") {
-        //            var app_metrica_id = ""
-        //            YMMYandexMetrica.requestAppMetricaDeviceID(withCompletionQueue: .main) { id, error in
-        //                app_metrica_id = id ?? ""
-        //                if app_metrica_id != "" {
-        //
-        //                    let dt_str = getFormatStringFromDate(date: Date(), format_string: "yyyy-dd-MM HH:mm:ss")
-        //
-        //                    let geo = Geo()
-        //                    self.current_default_delivery_address = geo.getDefaultDeliveryAddress()
-        //                    var city_id: Any?
-        //                    if self.current_default_delivery_address["city_id"] is NSNull {
-        //                        city_id = NSNull()
-        //                    } else {
-        //                        city_id = self.current_default_delivery_address["city_id"] as! Int
-        //                    }
-        //
-        //                    let device = Device()
-        //                    let appMetricTracking = AppMetricTracking()
-        //                    var params = [String: Any]()
-        //                    params["device_id"] = device.getDeviceId()
-        //                    params["city_id"] = city_id
-        //                    params["package_name"] = Bundle.main.bundleIdentifier
-        //                    params["click_time"] = dt_str
-        //                    params["reqid"] = NSNull()
-        //                    params["ip"] = NSNull()
-        //                    params["ua"] = NSNull()
-        //                    params["engagement_time"] = dt_str
-        //                    params["device_model"] = UIDevice.current.model
-        //                    params["device_type"] = UIDevice.current.userInterfaceIdiom == .pad ? "TABLET" : "PHONE"
-        //                    params["gps_adid"] = NSNull()
-        //                    params["installed_at"] = dt_str
-        //                    params["idfa"] = appMetricTracking.getIDFA()
-        //                    params["match_type"] = "identifier"
-        //                    params["os"] = "ios"
-        //                    params["os_version"] = UIDevice.current.systemVersion
-        //                    params["win_adid"] = NSNull()
-        //                    params["tracker"] = "appmetrica"
-        //                    params["transaction_id"] = NSNull()
-        //                    params["tracker_device_id"] = app_metrica_id
-        //                    params["event_link_type"] = "install"
-        //                    appMetricTracking.sendAppMetricToServer(
-        //                        activity: self,
-        //                        params: params,
-        //                        success: { tracking_data in
-        //                            GloVar.shared.setPref(key: PREF_APP_METRICA_ID_IS_NEW, value: "1")
-        //                        },
-        //                        error: { error in
-        //                            self.showErrorAlert(error: error)
-        //                        }
-        //                    )
-        //                }
-        //            }
-        //        }
-        //    }
-    
-//    func getAdvertisingId() -> String? {
-//        if #available(iOS 14, *) {
-//            if ATTrackingManager.trackingAuthorizationStatus == .authorized {
-//                return ASIdentifierManager.shared().advertisingIdentifier.uuidString
-//            } else {
-//                return nil
-//            }
-//        } else {
-//            if ASIdentifierManager.shared().isAdvertisingTrackingEnabled {
-//                return ASIdentifierManager.shared().advertisingIdentifier.uuidString
-//            } else {
-//                return nil
-//            }
-//        }
-//    }
+    func getAdvertisingId() -> String? {
+        if #available(iOS 14, *) {
+            if ATTrackingManager.trackingAuthorizationStatus == .authorized {
+                return ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            } else {
+                return nil
+            }
+        } else {
+            if ASIdentifierManager.shared().isAdvertisingTrackingEnabled {
+                return ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            } else {
+                return nil
+            }
+        }
+    }
     
     func getAppMetricaTrackingId() {
-//        if (GloVar.shared.getPref(key: PREF_APP_METRICA_ID_IS_NEW, def: "") == "") {
-//            var app_metrica_id = ""
-//            YMMYandexMetrica.requestAppMetricaDeviceID(withCompletionQueue: .main) { id, error in
-//                // Получаем или генерируем уникальный ID для трекера
-//                app_metrica_id = id ?? UUID().uuidString
-//                if app_metrica_id != "" {
-//                    
-//                    let dt_str = getFormatStringFromDate(date: Date(), format_string: "yyyy-dd-MM HH:mm:ss")
-//                    
-//                    let geo = Geo()
-//                    self.current_default_delivery_address = geo.getDefaultDeliveryAddress()
-//                    var city_id: Any?
-//                    if self.current_default_delivery_address["city_id"] is NSNull {
-//                        city_id = NSNull()
-//                    } else {
-//                        city_id = self.current_default_delivery_address["city_id"] as! Int
-//                    }
-//                    
-//                    let device = Device()
-//                    let appMetricTracking = AppMetricTracking()
-//                    var params = [String: Any]()
-//                    params["device_id"] = device.getDeviceId()
-//                    params["city_id"] = city_id
-//                    params["package_name"] = Bundle.main.bundleIdentifier
-//                    params["click_time"] = dt_str
-//                    params["reqid"] = NSNull()
-//                    params["ip"] = NSNull()
-//                    params["ua"] = NSNull()
-//                    params["engagement_time"] = dt_str
-//                    params["device_model"] = UIDevice.current.model
-//                    params["device_type"] = UIDevice.current.userInterfaceIdiom == .pad ? "TABLET" : "PHONE"
-//                    params["gps_adid"] = NSNull()
-//                    params["installed_at"] = dt_str
-//                    params["idfa"] = appMetricTracking.getIDFA()
-//                    params["match_type"] = "identifier"
-//                    params["os"] = "ios"
-//                    params["os_version"] = UIDevice.current.systemVersion
-//                    params["win_adid"] = self.getAdvertisingId() ?? NSNull()
-//                    params["tracker"] = "custom-tracker"
-//                    params["transaction_id"] = NSNull()
-//                    params["tracker_device_id"] = app_metrica_id
-//                    params["event_link_type"] = "install"
-//                    appMetricTracking.sendAppMetricToServer(
-//                        activity: self,
-//                        params: params,
-//                        success: { tracking_data in
-//                            GloVar.shared.setPref(key: PREF_APP_METRICA_ID_IS_NEW, value: "1")
-//                        },
-//                        error: { error in
-//                            self.showErrorAlert(error: error)
-//                        }
-//                    )
-//                }
-//            }
-//        }
+        if (GloVar.shared.getPref(key: PREF_APP_METRICA_ID_IS_NEW, def: "") == "") {
+            var app_metrica_id = GloVar.shared.getPref(key: PREF_APP_METRICA_ID, def: "")
+            if app_metrica_id == "" {
+                app_metrica_id = UUID().uuidString
+                GloVar.shared.setPref(key: PREF_APP_METRICA_ID, value: app_metrica_id)
+            }
+            if app_metrica_id != "" {
+                
+                let dt_str = getFormatStringFromDate(date: Date(), format_string: "yyyy-MM-dd HH:mm:ss")
+                
+                let geo = Geo()
+                self.current_default_delivery_address = geo.getDefaultDeliveryAddress()
+                var city_id: Any?
+                if self.current_default_delivery_address["city_id"] == nil || self.current_default_delivery_address["city_id"] is NSNull {
+                    city_id = NSNull()
+                } else {
+                    city_id = self.current_default_delivery_address["city_id"] as? Int ?? NSNull()
+                }
+                
+                let device = Device()
+                let appMetricTracking = AppMetricTracking()
+                var params = [String: Any]()
+                params["device_id"] = device.getDeviceId()
+                params["city_id"] = city_id
+                params["package_name"] = Bundle.main.bundleIdentifier
+                params["click_time"] = dt_str
+                params["reqid"] = NSNull()
+                params["ip"] = NSNull()
+                params["ua"] = NSNull()
+                params["engagement_time"] = dt_str
+                params["device_model"] = UIDevice.current.model
+                params["device_type"] = UIDevice.current.userInterfaceIdiom == .pad ? "TABLET" : "PHONE"
+                params["gps_adid"] = NSNull()
+                params["installed_at"] = dt_str
+                params["idfa"] = appMetricTracking.getIDFA()
+                params["match_type"] = "identifier"
+                params["os"] = "ios"
+                params["os_version"] = UIDevice.current.systemVersion
+                params["win_adid"] = self.getAdvertisingId() ?? NSNull()
+                params["tracker"] = "custom-tracker"
+                params["transaction_id"] = NSNull()
+                params["tracker_device_id"] = app_metrica_id
+                params["event_link_type"] = "install"
+                appMetricTracking.sendAppMetricToServer(
+                    activity: self,
+                    params: params,
+                    success: { tracking_data in
+                        GloVar.shared.setPref(key: PREF_APP_METRICA_ID_IS_NEW, value: "1")
+                    },
+                    error: { error in
+                        if GloVar.shared.IS_DEBUG {
+                            print("AppMetric error: \(error)")
+                        }
+                    }
+                )
+            }
+        }
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -1985,6 +1930,9 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
 
         IS_SHOWN = true
         //GloVar.shared.FOREGROUND_VC = self
+        
+        // Tracking link
+        self.getAppMetricaTrackingId()
         
         // Отправляем FCM токен
         self.sendDevice()

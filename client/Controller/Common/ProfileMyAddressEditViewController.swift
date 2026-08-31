@@ -58,6 +58,20 @@ class ProfileMyAddressEditAddressCell: UITableViewCell {
                 
                 let locationManager = CLLocationManager()
                 
+                let vc = WelcomeMapVC()
+                vc.modalPresentationStyle = .overFullScreen
+                vc.FROM_ACTIVITY = "ProfileMyAddressEditVC"
+                let country = Country()
+                vc.OLD_COUNTRY = country.getCurrentCountry()
+                self.vc!.present(
+                    vc,
+                    animated: true,
+                    completion: {
+                        ProgressHUD.dismiss()
+                    }
+                )
+                 
+                
                 //if CLLocationManager.locationServicesEnabled() {
                     switch CLLocationManager.authorizationStatus() {
                     case .notDetermined:
@@ -65,40 +79,16 @@ class ProfileMyAddressEditAddressCell: UITableViewCell {
                         ProgressHUD.dismiss()
                         break
                     case .restricted, .denied:
-                        
-                        let vc = self.vc!.storyboard?.instantiateViewController(withIdentifier: "SearchCityVC") as! SearchCityViewController
-                        vc.FROM_ACTIVITY = "ProfileMyAddressEditVC"
-                        let country = Country()
-                        vc.OLD_COUNTRY = country.getCurrentCountry()
-                        self.vc!.present(
-                            vc,
-                            animated: true,
-                            completion: {
-                                ProgressHUD.dismiss()
-                            }
-                        )
-
+                         
                         break
                     case .authorizedAlways, .authorizedWhenInUse:
-                        
-                        let vc = WelcomeMapVC()
-                        vc.modalPresentationStyle = .overFullScreen
-                        vc.FROM_ACTIVITY = "ProfileMyAddressEditVC"
-                        let country = Country()
-                        vc.OLD_COUNTRY = country.getCurrentCountry()
-                        self.vc!.present(
-                            vc,
-                            animated: true,
-                            completion: {
-                                ProgressHUD.dismiss()
-                            }
-                        )
-                        
+                         
                         break
                     @unknown default:
                         print("Location services are not enabled")
                         ProgressHUD.dismiss()
                     }
+                
                 //} else {
                 //    print("Location services are not enabled")
                 //    ProgressHUD.dismiss()

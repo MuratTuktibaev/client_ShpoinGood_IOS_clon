@@ -202,35 +202,7 @@ class PointTwoLevelMinCostDeliveryCell: UITableViewCell {
         self.vc = vc
         
         DispatchQueue.main.async(execute: {
-            let section = self.vc?.current_point?["section"] as? [String: Any]
-            let sectionKey = section?["key"] as? String ?? ""
-            let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-            
-            if !isRestaurantOrShop {
-                self.pickupOnlyLabel.isHidden = true
-                self.pickupWrapper.isHidden = false
-                if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
-                    titleLbl.text = setLocale(name: "ADDRESS") + ":"
-                }
-                
-                let region = self.vc?.current_point?["region"] as? String ?? ""
-                let street = self.vc?.current_point?["street"] as? String ?? ""
-                let house  = self.vc?.current_point?["house"]  as? String ?? ""
-                let address = self.vc?.current_point?["address"] as? String ?? ""
-                self.pickupViewAndLabel.1.text = (region.isEmpty && street.isEmpty) ? address : [region, street, house].filter { !$0.isEmpty }.joined(separator: ", ")
-                
-                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
-                if let min_cost_val = self.vc?.current_point?["min_cost"] as? Double, min_cost_val > 0 {
-                    self.minCostViewAndLabel.0.isHidden = false
-                    self.minCostViewAndLabel.1.text = String(format: "%g", min_cost_val) + symbol
-                } else {
-                    self.minCostViewAndLabel.0.isHidden = true
-                }
-                
-                self.deliveryPriceViewAndLabel.0.isHidden = true
-                self.timeViewAndLabel.0.isHidden = true
-                
-            } else if self.vc?.DELIVERY_PICKUP_METHOD == "pickup" {
+            if self.vc?.DELIVERY_PICKUP_METHOD == "pickup" {
                 if let titleLbl = self.pickupWrapper.viewWithTag(1001) as? UILabel {
                     titleLbl.text = setLocale(name: "GET_HERE")
                 }
@@ -275,25 +247,28 @@ class PointTwoLevelMinCostDeliveryCell: UITableViewCell {
                 self.stackView.distribution = .fill
                 self.mainSpacer.isHidden = false
                 
-                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as! String
-                let min_cost = String(format: "%g", self.vc!.current_point!["min_cost"] as! Double)
+                let symbol = GloVar.shared.SETTINGS["currency_symbol"] as? String ?? "₸"
+                let min_cost_val = self.vc?.current_point?["min_cost"] as? Double ?? 0
+                let min_cost = String(format: "%g", min_cost_val)
                 self.minCostViewAndLabel.1.text = min_cost + symbol
                 
-                if self.vc!.current_point!["has_delivery"] as! Bool {
-                    if self.vc!.current_point!["zone_status"] as! String == "out" {
+                let hasDelivery = self.vc?.current_point?["has_delivery"] as? Bool ?? false
+                if hasDelivery {
+                    let zoneStatus = self.vc?.current_point?["zone_status"] as? String ?? ""
+                    if zoneStatus == "out" {
                         self.deliveryPriceViewAndLabel.1.text = setLocale(name: "DELIVERY_OUT")
                     } else {
-                        if let delivery_cost_label = Int(self.vc!.current_point!["delivery_cost_label"] as? String ?? "0") {
+                        if let delivery_cost_label = Int(self.vc?.current_point?["delivery_cost_label"] as? String ?? "0") {
                             if delivery_cost_label == 0 {
                                 self.deliveryPriceViewAndLabel.1.text = setLocale(name: "FREE")
                             } else {
                                 self.deliveryPriceViewAndLabel.1.text = String(delivery_cost_label) + symbol
                             }
                         } else {
-                            if self.vc!.current_point!["delivery_cost"] as! Double == 0.0 {
+                            if (self.vc?.current_point?["delivery_cost"] as? Double ?? 0.0) == 0.0 {
                                 self.deliveryPriceViewAndLabel.1.text = setLocale(name: "FREE")
                             } else {
-                                self.deliveryPriceViewAndLabel.1.text = String(self.vc!.current_point!["delivery_cost"] as! Double) + symbol
+                                self.deliveryPriceViewAndLabel.1.text = String(self.vc?.current_point?["delivery_cost"] as? Double ?? 0.0) + symbol
                             }
                         }
                     }
@@ -301,9 +276,9 @@ class PointTwoLevelMinCostDeliveryCell: UITableViewCell {
                     self.deliveryPriceViewAndLabel.1.text = setLocale(name: "NO_DELIVERY")
                 }
                 
-                if self.vc!.current_point!["has_delivery"] as! Bool {
-                    let time_min = Int(self.vc!.current_point!["delivery_time_min"] as? String ?? "0") ?? 0
-                    let time_max = Int(self.vc!.current_point!["delivery_time_max"] as? String ?? "0") ?? 0
+                if hasDelivery {
+                    let time_min = Int(self.vc?.current_point?["delivery_time_min"] as? String ?? "0") ?? 0
+                    let time_max = Int(self.vc?.current_point?["delivery_time_max"] as? String ?? "0") ?? 0
                     let delivery = Int((time_min + time_max) / 2)
                     self.timeViewAndLabel.1.text = "~\(delivery) min"
                     self.timeViewAndLabel.0.isHidden = false
@@ -2458,10 +2433,6 @@ class PointTwoLevelViewController: UIViewController, UITableViewDataSource, UITa
             success: {point_data in
                 self.current_point = point_data
                 
-                let section = point_data["section"] as? [String: Any]
-                let sectionKey = section?["key"] as? String ?? ""
-                let isRestaurantOrShop = (sectionKey == "restaurant" || sectionKey == "shop")
-                
                 let has_pickup = (point_data["has_pickup"] as? Bool ?? false)
                 let has_delivery = point_data["has_delivery"] as? Bool ?? false
                 
@@ -2819,10 +2790,8 @@ class PointTwoLevelViewController: UIViewController, UITableViewDataSource, UITa
         params["page"] = self.offer_page_current
         params["page_size"] = self.offer_page_size
         params["sort"] = self.sort
-        if let section = self.current_point?["section"] as? [String: Any], let key = section["key"] as? String {
-            if key == "restaurant" || key == "shop" {
-                params["method"] = self.DELIVERY_PICKUP_METHOD
-            }
+        if !self.DELIVERY_PICKUP_METHOD.isEmpty {
+            params["method"] = self.DELIVERY_PICKUP_METHOD
         }
         offer.getOfferListFromServer(
             activity: self,

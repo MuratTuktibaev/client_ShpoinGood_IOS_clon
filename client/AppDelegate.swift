@@ -136,6 +136,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
             
             GloVar.shared.setPref(key: PREF_SHOW_REFERRAL_BANNER, value: "")
             GloVar.shared.setPref(key: PREF_REFERRAL_CODE, value: "")
+            GloVar.shared.setPref(key: PREF_APP_METRICA_ID, value: "")
             GloVar.shared.setPref(key: PREF_APP_METRICA_ID_IS_NEW, value: "")
             
             // Недвижимость (начало)
@@ -412,7 +413,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, MessagingDelegate, UNUser
         
         
         GloVar.shared.setPref(key: PREF_DEVICE_ID, value: new_token)
-        //sendNewTokenToServer(token: new_token)
+//        sendNewTokenToServer(token: new_token)
     }
      
     

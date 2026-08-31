@@ -227,6 +227,24 @@ class WebPaymentViewController: UIViewController, WKNavigationDelegate {
     // ПОКАЗ СООБЩЕНИЙ (КОНЕЦ)
     // ******************************************
     
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let url = navigationAction.request.url else {
+            decisionHandler(.allow)
+            return
+        }
+        let scheme = url.scheme?.lowercased() ?? ""
+        if scheme != "http" && scheme != "https" && scheme != "about" {
+            if UIApplication.shared.canOpenURL(url) {
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+            } else {
+                // Приложение не установлено
+            }
+            decisionHandler(.cancel)
+            return
+        }
+        decisionHandler(.allow)
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         ProgressHUD.dismiss()
     }
