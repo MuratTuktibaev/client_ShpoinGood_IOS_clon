@@ -625,6 +625,9 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
             case "payment_type":
                 self.vc!.openPaymentMethodList()
                 break
+            case "payment_card":
+                self.vc!.openCardListBottom()
+                break
             default:
                 break
             }
@@ -640,6 +643,7 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
         DispatchQueue.main.async(execute: {
             switch self.field!["name"] as! String {
             case "delivery_type":
+                self.headerLabel.isHidden = false
                 self.headerLabel.text = setLocale(name: "DELIVERY_TYPE")
                 
                 self.valueLabel.textColor = COLOR_APP_TEXT_DARK
@@ -651,7 +655,37 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
                 }
                 
                 break
+            case "payment_type":
+                self.headerLabel.isHidden = false
+                self.headerLabel.text = setLocale(name: "PAYMENT_METHOD")
+                
+                if self.vc!.current_order!["payment_name"] as? String == "" {
+                    self.valueLabel.text = setLocale(name: "SELECT_PAYMENT_METHOD")
+                    self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                } else {
+                    self.valueLabel.text = self.vc!.current_order!["payment_name"] as? String
+                    self.valueLabel.textColor = COLOR_APP_TEXT_DARK
+                }
+                
+                break
+            case "payment_card":
+                self.headerLabel.isHidden = true
+                self.headerLabel.text = ""
+                
+                if let cardPan = self.vc!.current_order!["card_pan"] as? String, !cardPan.isEmpty {
+                    self.valueLabel.text = cardPan
+                    self.valueLabel.textColor = COLOR_APP_TEXT_DARK
+                } else if self.vc!.current_order!["pay_another_card"] as? Bool == true {
+                    self.valueLabel.text = setLocale(name: "PAY_WITH_ANOTHER_CARD")
+                    self.valueLabel.textColor = COLOR_APP_TEXT_DARK
+                } else {
+                    self.valueLabel.text = setLocale(name: "SELECT_CARD")
+                    self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                }
+                
+                break
             case "pickup_time":
+                self.headerLabel.isHidden = false
                 self.headerLabel.text = setLocale(name: "PICKUP_TIME")
                 
                 let deliveryDate = self.vc!.current_order!["delivery_date"] as! String
@@ -664,18 +698,6 @@ class BasketPlacingSelectFieldCell: UITableViewCell {
                     self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
                 } else {
                     self.valueLabel.text = deliveryDate + " " + deliveryTime
-                    self.valueLabel.textColor = COLOR_APP_TEXT_DARK
-                }
-                
-                break
-            case "payment_type":
-                self.headerLabel.text = setLocale(name: "PAYMENT_METHOD")
-                
-                if self.vc!.current_order!["payment_name"] as? String == "" {
-                    self.valueLabel.text = setLocale(name: "SELECT_PAYMENT_METHOD")
-                    self.valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
-                } else {
-                    self.valueLabel.text = self.vc!.current_order!["payment_name"] as? String
                     self.valueLabel.textColor = COLOR_APP_TEXT_DARK
                 }
                 
@@ -1162,10 +1184,55 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
             let smallVC = self.storyboard?.instantiateViewController(withIdentifier: "BottomSheetPaymentVC") as! BottomSheetPaymentViewController
             smallVC.parentVC = self
             smallVC.current_order = self.current_order!
+            smallVC.didUpdateCurrenPaymentData = { [weak self] payment_id, payment_name in
+                guard let self else { return }
+                self.is_iban = false
+                self.current_order!["payment_id"] = payment_id
+                self.current_order!["payment_name"] = payment_name
+                self.current_order?.removeValue(forKey: "card_id")
+                self.current_order?.removeValue(forKey: "card_pan")
+                self.current_order?.removeValue(forKey: "pay_another_card")
+                self.refreshOrder()
+            }
             smallVC.transitioningDelegate = self
             smallVC.modalPresentationStyle = .custom
             self.present(smallVC, animated: true, completion: nil)
         })
+    }
+    
+    func openCardListBottom() {
+        guard let cards = self.current_payment_method?["cards"] as? [[String: Any]], !cards.isEmpty else { return }
+        DispatchQueue.main.async {
+            let count = CGFloat(cards.count + 1)
+            GloVar.shared.current_bottom_sheet_height = min(count * 64 + 90, UIScreen.main.bounds.height * 0.75)
+            
+            let cardListVC = BottomSheetCardListViewController()
+            cardListVC.cards = cards
+            cardListVC.selectedCardId = self.current_order?["card_id"] as? String
+            cardListVC.onCardSelected = { [weak self] card in
+                guard let self = self else { return }
+                let cardIdStr: String
+                if let idInt = card["id"] as? Int {
+                    cardIdStr = String(idInt)
+                } else {
+                    cardIdStr = card["id"] as? String ?? ""
+                }
+                self.current_order?["card_id"] = cardIdStr
+                self.current_order?["card_pan"] = card["pan"] as? String ?? ""
+                self.current_order?.removeValue(forKey: "pay_another_card")
+                self.refreshOrder()
+            }
+            cardListVC.onAnotherCardSelected = { [weak self] in
+                guard let self = self else { return }
+                self.current_order?.removeValue(forKey: "card_id")
+                self.current_order?.removeValue(forKey: "card_pan")
+                self.current_order?["pay_another_card"] = true
+                self.refreshOrder()
+            }
+            cardListVC.transitioningDelegate = self
+            cardListVC.modalPresentationStyle = .custom
+            self.present(cardListVC, animated: true, completion: nil)
+        }
     }
     
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
@@ -1493,6 +1560,17 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
                 }
             }
             
+            // Карта банка
+            if let code = self.current_payment_method?["code"] as? String, code == "online",
+               let cards = self.current_payment_method?["cards"] as? [[String: Any]], !cards.isEmpty {
+                let card_cell = [
+                    "cell": "select_field_cell",
+                    "height": CGFloat(0),
+                    "name": "payment_card"
+                ] as! [String: Any]
+                self.LIST.append(card_cell)
+            }
+            
             // Электронная почта
             if (self.current_order!["has_email"] as! Bool || self.is_iban) {
                 let email_cell = [
@@ -1649,6 +1727,11 @@ class BasketPlacingViewController: UIViewController, UITableViewDataSource, UITa
             new_order_request["sunat_name"] = (sunatData["name"] as? String) ?? ""
             
             new_order_request["sunat_number"] = (sunatData["number"] as? String) ?? ""
+        }
+        
+        // Карта банка
+        if let cardId = self.current_order?["card_id"] as? String, !cardId.isEmpty {
+            new_order_request["card_id"] = cardId
         }
         
         let order = Order()

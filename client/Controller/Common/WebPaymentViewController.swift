@@ -28,6 +28,7 @@ class WebPaymentViewController: UIViewController, WKNavigationDelegate {
     var payment_failure = ""
     
     @IBOutlet weak var webView: WKWebView!
+    @IBOutlet weak var titleLabel: UILabel!
     
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
@@ -197,7 +198,7 @@ class WebPaymentViewController: UIViewController, WKNavigationDelegate {
     // ******************************************
     func setCurrentText() {
         DispatchQueue.main.async(execute: {
-            self.backButton.setTitle(setLocale(name: "EXIT"), for: .normal)
+            self.titleLabel.text = setLocale(name: "PAYMENT")
         })
     }
     // ******************************************

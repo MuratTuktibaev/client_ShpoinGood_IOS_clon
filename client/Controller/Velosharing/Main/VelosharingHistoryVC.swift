@@ -58,7 +58,7 @@ class VelosharingHistoryVC: UIViewController {
 }
 
 extension VelosharingHistoryVC {
-    private func getData() {
+    func getData() {
         let velosharing = Velosharing()
         var params: [String: Any] = ["page": 1,
                                      "page_size": 20,

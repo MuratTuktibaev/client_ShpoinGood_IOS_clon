@@ -711,7 +711,7 @@ OPEN_PREPARE = "Готовим открытие";
 NO_FILLED_REQUIRED_FIELDS = "Вы заполнили не все обязательные поля";
 FILL_REQUIRED_FIELDS = "Заполните обязательные поля";
 HISTORY = "История";
-CASHBACK = "Кэшбэк";
+CASHBACK = "Cashback";
 BASIC = "Основные";
 
 
@@ -897,3 +897,10 @@ GOODS_FOR_DELIVERY = "Articoli per la consegna";
 PICKUP_TIME_SELECT_ALERT = "Il ritiro funziona da {time_begin} a {time_end}. Si prega di selezionare un momento adatto per effettuare un ordine.";
 HARRY_TO_GET_ORDER = "Fai in tempo a ritirare l'ordine";
 TIME_EARLY_30_MIN = "Si prega di selezionare un orario almeno 30 minuti dopo l'orario attuale";
+
+PAY_WITH_ANOTHER_CARD = "Оплатить другой картой";
+
+
+ACCUMULATED = "Accumulato";
+MAXIMUM_LEVEL_DESC = "Hai raggiunto\nil livello massimo";
+FIRST_LEVEL_DESC = "Accumulato dagli acquisti\nper passare al livello successivo";

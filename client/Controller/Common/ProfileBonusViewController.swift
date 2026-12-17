@@ -9,6 +9,438 @@ import UIKit
 import AVFoundation
 import RippleEffect
 import ProgressHUD
+import SnapKit
+
+// MARK: - WaveProgressView (Dynamic S-Curve Bezier matching SVG)
+class WaveProgressView: UIView {
+    private let gradientLayer = CAGradientLayer()
+    private let shapeMask = CAShapeLayer()
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+    
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+    
+    private func setup() {
+        isUserInteractionEnabled = false
+        clipsToBounds = true
+        layer.addSublayer(gradientLayer)
+        gradientLayer.mask = shapeMask
+        gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.0)
+        gradientLayer.endPoint = CGPoint(x: 0.5, y: 1.0)
+    }
+    
+    var gradientColors: [UIColor] = [] {
+        didSet {
+            gradientLayer.colors = gradientColors.map { $0.cgColor }
+        }
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = bounds
+        updatePath()
+    }
+    
+    private func updatePath() {
+        guard bounds.width > 0, bounds.height > 0 else {
+            shapeMask.path = nil
+            return
+        }
+        let w = bounds.width * (222.0 / 335.0)
+        let h = bounds.height
+        let scaleY = h / 120.0
+        
+        // Exact cubic Bezier curve matching SVG M0 120 H198 C... H0 V120Z
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: 0, y: 0))
+        path.addLine(to: CGPoint(x: max(0, w - 5.31 * scaleY), y: 0))
+        
+        path.addCurve(
+            to: CGPoint(x: w + 6.51 * scaleY, y: 34.1538 * scaleY),
+            controlPoint1: CGPoint(x: w - 5.31 * scaleY, y: 0),
+            controlPoint2: CGPoint(x: w + 9.508 * scaleY, y: 10.1538 * scaleY)
+        )
+        path.addCurve(
+            to: CGPoint(x: w - 11.01 * scaleY, y: 89.5385 * scaleY),
+            controlPoint1: CGPoint(x: w + 3.503 * scaleY, y: 58.1538 * scaleY),
+            controlPoint2: CGPoint(x: w - 9.509 * scaleY, y: 65.2527 * scaleY)
+        )
+        path.addCurve(
+            to: CGPoint(x: w, y: h),
+            controlPoint1: CGPoint(x: w - 12.512 * scaleY, y: 113.824 * scaleY),
+            controlPoint2: CGPoint(x: w, y: h)
+        )
+        
+        path.addLine(to: CGPoint(x: 0, y: h))
+        path.close()
+        
+        shapeMask.path = path.cgPath
+    }
+}
+
+// MARK: - ProfileBonusBannerCell (1:1 Loyalty Program Banners)
+class ProfileBonusBannerCell: UITableViewCell {
+    
+    var index: Int = -1
+    var field: [String: Any]?
+    weak var vc: ProfileBonusViewController?
+    
+    weak var bannerView: UIView?
+    weak var bannerImageView: UIImageView?
+    weak var waveProgressView: WaveProgressView?
+    weak var countLabel: UILabel?
+    weak var firstLevelDescLabel: UILabel?
+    weak var levelBackView: UIView?
+    weak var levelLabel: UILabel?
+    weak var cashbackLabel: UILabel?
+    weak var rightCountLabel: UILabel?
+    
+    // Double tap gesture cycles through states for instant preview:
+    // 0: real data, 1: purple base, 2: silver, 3: gold, 4: platinum
+    private var previewMode: Int = 0
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        makeUIForView()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    private func makeUIForView() {
+        contentView.backgroundColor = .clear
+        backgroundColor = .clear
+        selectionStyle = .none
+        
+        let bannerView = UIView()
+        bannerView.backgroundColor = .clear
+        bannerView.layer.cornerRadius = 16
+        bannerView.layer.masksToBounds = true
+        bannerView.clipsToBounds = true
+        bannerView.isUserInteractionEnabled = true
+        
+        contentView.addSubview(bannerView)
+        bannerView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.top.equalToSuperview().inset(8)
+            make.bottom.equalToSuperview().inset(8)
+            make.height.equalTo(120)
+        }
+        
+        let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleBannerDoubleTap))
+        doubleTap.numberOfTapsRequired = 2
+        bannerView.addGestureRecognizer(doubleTap)
+        
+        let bannerImageView = UIImageView()
+        bannerImageView.image = UIImage(named: "bonus_banner_clear")
+        bannerImageView.contentMode = .scaleToFill
+        bannerImageView.clipsToBounds = true
+        
+        bannerView.addSubview(bannerImageView)
+        bannerImageView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+            make.height.equalTo(120)
+        }
+        
+        let waveProgressView = WaveProgressView()
+        bannerView.addSubview(waveProgressView)
+        waveProgressView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        // Base Level Views
+        let countLabel = UILabel()
+        countLabel.font = UIFont(name: "Rubik-Medium", size: 20) ?? UIFont.boldSystemFont(ofSize: 20)
+        countLabel.textColor = .appColorWhite
+        countLabel.textAlignment = .left
+        
+        bannerView.addSubview(countLabel)
+        countLabel.snp.makeConstraints { make in
+            make.top.equalToSuperview().inset(16)
+            make.leading.equalToSuperview().inset(16)
+            make.trailing.lessThanOrEqualToSuperview().inset(20)
+        }
+        
+        let firstLevelDescLabel = UILabel()
+        firstLevelDescLabel.font = UIFont(name: "Rubik-Regular", size: 12) ?? UIFont.systemFont(ofSize: 12)
+        firstLevelDescLabel.textColor = .appColorWhite
+        firstLevelDescLabel.numberOfLines = 2
+        firstLevelDescLabel.textAlignment = .left
+        
+        bannerView.addSubview(firstLevelDescLabel)
+        firstLevelDescLabel.snp.makeConstraints { make in
+            make.top.equalTo(countLabel.snp.bottom).offset(4)
+            make.leading.equalToSuperview().inset(16)
+            make.trailing.lessThanOrEqualToSuperview().inset(20)
+        }
+        
+        // Tier Level Views: Pill Badge
+        let levelBackView = UIView()
+        levelBackView.layer.cornerRadius = 11
+        levelBackView.clipsToBounds = true
+        
+        let levelLabel = UILabel()
+        levelLabel.font = UIFont(name: "Rubik-Regular", size: 12) ?? UIFont.systemFont(ofSize: 12)
+        levelLabel.textColor = .appColorTextDark
+        levelLabel.textAlignment = .center
+        
+        bannerView.addSubview(levelBackView)
+        levelBackView.snp.makeConstraints { make in
+            make.top.equalToSuperview().inset(14)
+            make.leading.equalToSuperview().inset(16)
+            make.height.equalTo(22)
+            make.trailing.lessThanOrEqualToSuperview().inset(60)
+        }
+        
+        levelBackView.addSubview(levelLabel)
+        levelLabel.snp.makeConstraints { make in
+            make.centerY.equalToSuperview()
+            make.leading.trailing.equalToSuperview().inset(10)
+        }
+        
+        // Tier Level Views: Bottom-Left Cashback
+        let cashbackLabel = UILabel()
+        cashbackLabel.numberOfLines = 2
+        cashbackLabel.textAlignment = .left
+        
+        bannerView.addSubview(cashbackLabel)
+        cashbackLabel.snp.makeConstraints { make in
+            make.bottom.equalToSuperview().inset(14)
+            make.leading.equalToSuperview().inset(16)
+            make.trailing.lessThanOrEqualToSuperview().inset(100)
+        }
+        
+        // Tier Level Views: Bottom-Right Progress / Max level
+        let rightCountLabel = UILabel()
+        rightCountLabel.numberOfLines = 2
+        rightCountLabel.textAlignment = .right
+        
+        bannerView.addSubview(rightCountLabel)
+        rightCountLabel.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(16)
+            make.bottom.equalToSuperview().inset(14)
+            make.leading.greaterThanOrEqualTo(cashbackLabel.snp.trailing).offset(8)
+        }
+        
+        self.bannerView = bannerView
+        self.bannerImageView = bannerImageView
+        self.waveProgressView = waveProgressView
+        self.countLabel = countLabel
+        self.firstLevelDescLabel = firstLevelDescLabel
+        self.levelBackView = levelBackView
+        self.levelLabel = levelLabel
+        self.cashbackLabel = cashbackLabel
+        self.rightCountLabel = rightCountLabel
+    }
+    
+    @objc private func handleBannerDoubleTap() {
+        previewMode = (previewMode + 1) % 5
+        applyState()
+    }
+    
+    func refreshField(field: [String: Any], index: Int, vc: ProfileBonusViewController) {
+        self.field = field
+        self.index = index
+        self.vc = vc
+        applyState()
+    }
+    
+    func applyState() {
+        let bonus_data = field?["bonus_data"] as? [String: Any] ?? [:]
+        
+        var level = bonus_data["level"] as? [String: Any]
+        var progress = bonus_data["progress"] as? [String: Any] ?? [:]
+        var cost_current = progress["cost_current"] as? Int ?? 0
+        var cost_next = progress["cost_next"] as? Int ?? 0
+        var levelColor = level?["color"] as? String ?? ""
+        var levelName = level?["name"] as? String ?? ""
+        var cashbackPercent = level?["percent"] as? Int ?? 5
+        
+        // Handle developer double-tap preview states:
+        if previewMode == 1 { // Purple Base
+            level = nil
+            cost_current = 7500
+            cost_next = 10000
+        } else if previewMode == 2 { // Silver
+            level = ["name": "Серебряный уровень", "color": "silver", "percent": 5]
+            levelColor = "silver"
+            levelName = "Серебряный уровень"
+            cashbackPercent = 5
+            cost_current = 40000
+            cost_next = 50000
+        } else if previewMode == 3 { // Gold
+            level = ["name": "Золотой уровень", "color": "gold", "percent": 10]
+            levelColor = "gold"
+            levelName = "Золотой уровень"
+            cashbackPercent = 10
+            cost_current = 70000
+            cost_next = 100000
+        } else if previewMode == 4 { // Platinum
+            level = ["name": "Платиновый уровень", "color": "blue", "percent": 15]
+            levelColor = "blue"
+            levelName = "Платиновый уровень"
+            cashbackPercent = 15
+            cost_current = 150000
+            cost_next = 150000
+        }
+        
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.groupingSeparator = " "
+        let currentStr = formatter.string(from: NSNumber(value: cost_current)) ?? "\(cost_current)"
+        let nextStr = formatter.string(from: NSNumber(value: cost_next)) ?? "\(cost_next)"
+        
+        let updateUI = { [weak self] in
+            guard let self = self else { return }
+            
+            if let _ = level {
+                // Tier Level reached (Silver, Gold, or Platinum)
+                self.levelBackView?.isHidden = false
+                let localizedBadge: String
+                switch levelColor.lowercased() {
+                case "gray", "silver":
+                    localizedBadge = setLocale(name: "SILVER_LEVEL")
+                case "gold", "yellow":
+                    localizedBadge = setLocale(name: "GOLD_LEVEL")
+                case "blue", "platinum":
+                    localizedBadge = setLocale(name: "PLATINUM_LEVEL")
+                default:
+                    localizedBadge = levelName
+                }
+                self.levelLabel?.text = localizedBadge.isEmpty ? levelName : localizedBadge
+                self.rightCountLabel?.isHidden = false
+                self.countLabel?.isHidden = true
+                self.firstLevelDescLabel?.isHidden = true
+                self.cashbackLabel?.isHidden = false
+                
+                // Formatted Cashback label
+                let pStyle = NSMutableParagraphStyle()
+                pStyle.lineSpacing = 1
+                let cashbackAttr = NSMutableAttributedString(
+                    string: "\(setLocale(name: "CASHBACK"))\n",
+                    attributes: [
+                        .font: UIFont(name: "Rubik-Regular", size: 14) ?? UIFont.systemFont(ofSize: 14),
+                        .foregroundColor: UIColor.appColorTextDark,
+                        .paragraphStyle: pStyle
+                    ]
+                )
+                cashbackAttr.append(NSAttributedString(
+                    string: "\(cashbackPercent)%",
+                    attributes: [
+                        .font: UIFont(name: "Rubik-Medium", size: 28) ?? UIFont.boldSystemFont(ofSize: 28),
+                        .foregroundColor: UIColor.appColorTextDark
+                    ]
+                ))
+                self.cashbackLabel?.attributedText = cashbackAttr
+                
+                switch levelColor.lowercased() {
+                case "gray", "silver":
+                    self.bannerImageView?.image = UIImage(named: "bonus_banner_gray")
+                    self.levelBackView?.backgroundColor = UIColor(red: 217/255, green: 217/255, blue: 217/255, alpha: 1.0) // #D9D9D9
+                    self.waveProgressView?.isHidden = false
+                    self.waveProgressView?.gradientColors = [
+                        UIColor(red: 220/255, green: 222/255, blue: 225/255, alpha: 0.6),
+                        UIColor(red: 195/255, green: 198/255, blue: 202/255, alpha: 0.6)
+                    ]
+                    
+                    let rightAttr = NSMutableAttributedString(
+                        string: "\(setLocale(name: "ACCUMULATED"))\n",
+                        attributes: [
+                            .font: UIFont(name: "Rubik-Regular", size: 11) ?? UIFont.systemFont(ofSize: 11),
+                            .foregroundColor: UIColor.appColorTextDark
+                        ]
+                    )
+                    rightAttr.append(NSAttributedString(
+                        string: "\(currentStr) / \(nextStr)",
+                        attributes: [
+                            .font: UIFont(name: "Rubik-Medium", size: 14) ?? UIFont.boldSystemFont(ofSize: 14),
+                            .foregroundColor: UIColor.appColorTextDark
+                        ]
+                    ))
+                    self.rightCountLabel?.attributedText = rightAttr
+                    
+                case "gold", "yellow":
+                    self.bannerImageView?.image = UIImage(named: "bonus_banner_gold")
+                    self.levelBackView?.backgroundColor = UIColor(red: 255/255, green: 209/255, blue: 91/255, alpha: 1.0) // #FFD15B
+                    self.waveProgressView?.isHidden = false
+                    self.waveProgressView?.gradientColors = [
+                        UIColor(red: 254/255, green: 215/255, blue: 118/255, alpha: 0.75),
+                        UIColor(red: 245/255, green: 190/255, blue: 71/255, alpha: 0.75)
+                    ]
+                    
+                    let rightAttr = NSMutableAttributedString(
+                        string: "\(setLocale(name: "ACCUMULATED"))\n",
+                        attributes: [
+                            .font: UIFont(name: "Rubik-Regular", size: 11) ?? UIFont.systemFont(ofSize: 11),
+                            .foregroundColor: UIColor.appColorTextDark
+                        ]
+                    )
+                    rightAttr.append(NSAttributedString(
+                        string: "\(currentStr) / \(nextStr)",
+                        attributes: [
+                            .font: UIFont(name: "Rubik-Medium", size: 14) ?? UIFont.boldSystemFont(ofSize: 14),
+                            .foregroundColor: UIColor.appColorTextDark
+                        ]
+                    ))
+                    self.rightCountLabel?.attributedText = rightAttr
+                    
+                case "blue", "platinum":
+                    self.bannerImageView?.image = UIImage(named: "bonus_banner_platinum")
+                    self.levelBackView?.backgroundColor = UIColor(red: 203/255, green: 227/255, blue: 255/255, alpha: 1.0) // #CBE3FF
+                    self.waveProgressView?.isHidden = true
+                    
+                    let pStyleRight = NSMutableParagraphStyle()
+                    pStyleRight.alignment = .right
+                    pStyleRight.lineSpacing = 2
+                    self.rightCountLabel?.attributedText = NSAttributedString(
+                        string: setLocale(name: "MAXIMUM_LEVEL_DESC"),
+                        attributes: [
+                            .font: UIFont(name: "Rubik-Regular", size: 12) ?? UIFont.systemFont(ofSize: 12),
+                            .foregroundColor: UIColor.appColorTextDark,
+                            .paragraphStyle: pStyleRight
+                        ]
+                    )
+                    
+                default:
+                    self.bannerImageView?.image = UIImage(named: "bonus_banner_clear")
+                    self.levelBackView?.backgroundColor = UIColor(white: 1.0, alpha: 0.4)
+                    self.waveProgressView?.isHidden = true
+                }
+                
+            } else {
+                // Base / Purple card (No level achieved yet)
+                self.bannerImageView?.image = UIImage(named: "bonus_banner_clear")
+                self.levelBackView?.isHidden = true
+                self.cashbackLabel?.isHidden = true
+                self.rightCountLabel?.isHidden = true
+                
+                self.countLabel?.isHidden = false
+                self.countLabel?.text = "\(currentStr) / \(nextStr)"
+                
+                self.firstLevelDescLabel?.isHidden = false
+                self.firstLevelDescLabel?.text = setLocale(name: "FIRST_LEVEL_DESC")
+                
+                self.waveProgressView?.isHidden = true
+            }
+            
+            self.setNeedsLayout()
+            self.layoutIfNeeded()
+        }
+        
+        if Thread.isMainThread {
+            updateUI()
+        } else {
+            DispatchQueue.main.async(execute: updateUI)
+        }
+    }
+}
 
 class ProfileBonusLevelNameCell: UITableViewCell {
     @IBOutlet weak var backView: RoundedUIView!
@@ -344,6 +776,11 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
         // Скрываем клавиатуру при нажатии на любое место
         self.hideKeyboardWhenTappedAround()
 
+        // Регистрация ячеек баннера программы лояльности
+        self.table_view.register(ProfileBonusBannerCell.self, forCellReuseIdentifier: "bonus_banner_cell")
+        self.table_view.rowHeight = UITableView.automaticDimension
+        self.table_view.estimatedRowHeight = 150
+
         // BROADCAST
         self.registerBroadcast()
         
@@ -522,63 +959,35 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
             let info = bonus_data["info"] as! [String: Any]
             let info_questions = info["questions"] as! Array<[String: Any]>
             
-            // Наименование уровня
-            if level is NSNull {
-                
-            } else {
-                let level_name_cell = [
-                    "cell": "level_name_cell" as Any,
-                    "height": CGFloat(0) as Any,
-                    "name": (level as! [String: Any])["name"] as! String,
-                    "color": (level as! [String: Any])["color"] as! String
-                ] as! [String: Any]
-                self.LIST.append(level_name_cell)
-            }
-            
             // Баланс
+            let balanceFormatter = NumberFormatter()
+            balanceFormatter.numberStyle = .decimal
+            balanceFormatter.groupingSeparator = " "
+            let balanceCurrentStr = balanceFormatter.string(from: NSNumber(value: balance_current)) ?? String(format: "%g", balance_current)
             let balance_cell = [
                 "cell": "balance_cell" as Any,
                 "height": CGFloat(0) as Any,
-                "current": String(format: "%g", balance_current)
+                "current": balanceCurrentStr
             ] as! [String: Any]
             self.LIST.append(balance_cell)
             
-            // Описание уровня
-            if level is NSNull {
-                
-            } else {
-                let level_info_cell = [
-                    "cell": "text_p_cell" as Any,
+            // Баннер программы лояльности
+            let bonus_banner_cell = [
+                "cell": "bonus_banner_cell" as Any,
+                "height": CGFloat(0) as Any,
+                "bonus_data": bonus_data
+            ] as! [String: Any]
+            self.LIST.append(bonus_banner_cell)
+            
+            // До уровня ... осталось сделать покупки на ... ₽ (только до достижения серебряного уровня)
+            if level == nil || level is NSNull {
+                let progress_body_cell = [
+                    "cell": "progress_body_cell" as Any,
                     "height": CGFloat(0) as Any,
-                    "label": (level as! [String: Any])["info"] as! String
-                ] as! [String: Any]
-                self.LIST.append(level_info_cell)
-            }
-            
-            // Кнопка прогресса
-            if progress is NSNull {
-                
-            } else {
-                let progress_button_cell = [
-                    "cell": "progress_button_cell" as Any,
-                    "height": CGFloat(0) as Any
-                ] as! [String: Any]
-                self.LIST.append(progress_button_cell)
-            }
-            
-            // Тело прогресса
-            if progress is NSNull {
-                
-            } else {
-                if self.show_progress {
-                    let progress_body_cell = [
-                        "cell": "progress_body_cell" as Any,
-                        "height": CGFloat(0) as Any,
-                        "info": (progress as! [String: Any])["info"] as! String,
-                        "desc": (progress as! [String: Any])["desc"] as! String
-                    ] as! [String: Any]
-                    self.LIST.append(progress_body_cell)
-                }
+                    "info": (progress as? [String: Any])?["info"] as? String ?? "",
+                    "desc": (progress as? [String: Any])?["desc"] as? String ?? ""
+                ] as [String: Any]
+                self.LIST.append(progress_body_cell)
             }
             
             // Приведи друга
@@ -692,12 +1101,32 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+        let row = self.LIST[indexPath.row]
+        let cellType = row["cell"] as? String ?? ""
+        if cellType == "bonus_banner_cell" {
+            let screenWidth = tableView.bounds.width > 0 ? tableView.bounds.width : UIScreen.main.bounds.width
+            let cardWidth = max(0, screenWidth - 40.0)
+            let cardHeight = cardWidth * (120.0 / 335.0)
+            return ceil(cardHeight + 16.0)
+        }
         
         if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
             return self.LIST[indexPath.row]["height"] as! CGFloat
         } else {
             return UITableView.automaticDimension
         }
+    }
+    
+    func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        let row = self.LIST[indexPath.row]
+        let cellType = row["cell"] as? String ?? ""
+        if cellType == "bonus_banner_cell" {
+            let screenWidth = tableView.bounds.width > 0 ? tableView.bounds.width : UIScreen.main.bounds.width
+            let cardWidth = max(0, screenWidth - 40.0)
+            let cardHeight = cardWidth * (120.0 / 335.0)
+            return ceil(cardHeight + 16.0)
+        }
+        return UITableView.automaticDimension
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -710,6 +1139,9 @@ class ProfileBonusViewController: UIViewController, UITableViewDataSource, UITab
         )
         
         switch row["cell"] as! String {
+        case "bonus_banner_cell":
+            (cell as! ProfileBonusBannerCell).refreshField(field: row, index: indexPath.row, vc: self)
+            break
         case "level_name_cell":
             (cell as! ProfileBonusLevelNameCell).refreshField(field: row, index: indexPath.row, vc: self)
             break

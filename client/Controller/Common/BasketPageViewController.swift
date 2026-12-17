@@ -280,7 +280,9 @@ class BasketPagePromoCodeCell: UITableViewCell {
             if promotions.count == 0 && self.vc!.bonus_enabled == false {
 //                self.promoRadioImage.isHidden = true
 //                self.promoSelectButton.isHidden = true
-                self.promoField.isHidden = false
+                // Поле промокода (с текстом "Нет") не показываем принудительно:
+                // его видимость определяется только promo_selected выше,
+                // иначе при высоте 0 текст "Нет" вылезает поверх "Скидки"
 //                self.bottomConstraint?.isActive = false
                 self.promoLabel.text = setLocale(name: "NO")
             } else {

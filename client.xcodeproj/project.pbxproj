@@ -335,6 +335,7 @@
 		F48E0C842DD48BA900971059 /* WelcomeVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = F48E0C832DD48BA900971059 /* WelcomeVC.swift */; };
 		F48E0C862DD60C9600971059 /* PointSortCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = F48E0C852DD60C9600971059 /* PointSortCell.swift */; };
 		F48E0C882DD60C9B00971059 /* PointSortVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = F48E0C872DD60C9B00971059 /* PointSortVC.swift */; };
+		F51259E6FE8D1D7526033923 /* BottomSheetCardListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68357069FDAA3DCA2B5AE654 /* BottomSheetCardListViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -698,6 +699,7 @@
 		54C846312B033D64004DC98D /* ExtraCountryListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtraCountryListViewController.swift; sourceTree = "<group>"; };
 		54C919DD2A68F99500973673 /* EstateBottomSheetFilterShortListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EstateBottomSheetFilterShortListViewController.swift; sourceTree = "<group>"; };
 		54FEC7442879DCCB003CE077 /* SectionTagsWithPointsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SectionTagsWithPointsViewController.swift; sourceTree = "<group>"; };
+		68357069FDAA3DCA2B5AE654 /* BottomSheetCardListViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BottomSheetCardListViewController.swift; sourceTree = "<group>"; };
 		6E00ABBB556021B691C219F9 /* Pods-client.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-client.debug.xcconfig"; path = "Target Support Files/Pods-client/Pods-client.debug.xcconfig"; sourceTree = "<group>"; };
 		C7CE1C092B7638C900C968CF /* RealtyProfileEmptyViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtyProfileEmptyViewController.swift; sourceTree = "<group>"; };
 		C7CE1C0B2B76406E00C968CF /* RealtyProfileBannedViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RealtyProfileBannedViewController.swift; sourceTree = "<group>"; };
@@ -892,6 +894,7 @@
 				F48E0C832DD48BA900971059 /* WelcomeVC.swift */,
 				540A16092865955E008DF783 /* WelcomeViewController.swift */,
 				5205650CCA3C635D87E330B2 /* PointDeliveryPickupSegmentCell.swift */,
+				68357069FDAA3DCA2B5AE654 /* BottomSheetCardListViewController.swift */,
 			);
 			path = Common;
 			sourceTree = "<group>";
@@ -1997,6 +2000,7 @@
 				5403C3B7287B1D6600705691 /* Device.swift in Sources */,
 				54A9AD062A7807AA000B962E /* EstateToRentItemMapViewController.swift in Sources */,
 				E0AD113E657AE1D35307BDD9 /* PointDeliveryPickupSegmentCell.swift in Sources */,
+				F51259E6FE8D1D7526033923 /* BottomSheetCardListViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2209,7 +2213,7 @@
 				CODE_SIGN_ENTITLEMENTS = client/client.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 22;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				"EXCLUDED_ARCHS[sdk=iphonesimulator*]" = arm64;
@@ -2239,7 +2243,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.2.6;
+				MARKETING_VERSION = 6.2.8;
 				ONLY_ACTIVE_ARCH = YES;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS -Xfrontend -warn-long-function-bodies=100 -Xfrontend -warn-long-expression-type-checking=100";
 				PRODUCT_BUNDLE_IDENTIFIER = shop.yaberry.client.shopinghud;
@@ -2266,7 +2270,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 19;
+				CURRENT_PROJECT_VERSION = 22;
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = P4F4ZP88LF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -2297,7 +2301,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 6.2.6;
+				MARKETING_VERSION = 6.2.8;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D COCOAPODS";
 				PRODUCT_BUNDLE_IDENTIFIER = shop.yaberry.client.shopinghud;
 				PRODUCT_NAME = "$(TARGET_NAME)";

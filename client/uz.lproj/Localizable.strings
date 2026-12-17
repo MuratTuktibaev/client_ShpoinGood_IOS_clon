@@ -865,3 +865,10 @@ GOODS_FOR_DELIVERY = "Yetkazib berish uchun tovarlar";
 PICKUP_TIME_SELECT_ALERT = "Olib ketish {time_begin} dan {time_end} gacha ishlaydi. Iltimos, buyurtma rasmiylashtirish uchun mos vaqtni tanlang.";
 HARRY_TO_GET_ORDER = "Buyurtmani olib ketishga ulguring";
 TIME_EARLY_30_MIN = "Joriy vaqtdan kamida 30 daqiqa keyin bo'lgan vaqtni tanlang";
+
+PAY_WITH_ANOTHER_CARD = "Оплатить другой картой";
+
+
+ACCUMULATED = "To'plangan";
+MAXIMUM_LEVEL_DESC = "Siz maksimal\ndarajaga erishdingiz";
+FIRST_LEVEL_DESC = "Xaridlardan to'plangan\nyangi darajaga o'tish uchun";

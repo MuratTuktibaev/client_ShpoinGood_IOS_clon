@@ -568,7 +568,7 @@ public class Velosharing {
         
         let server = Server()
         server.sendRequestToServer(
-            url_string: self.getVelosharingRequestUrl() + "/orders" + "/\(id)" + "/renew-prepare",
+            url_string: self.getVelosharingRequestUrl() + "/orders" + "/\(id)" + "/renewal-prepare",
             req_type: "POST",
             req: params,
             headers: server.createDefaultHeaders(bearer: true),
@@ -628,7 +628,7 @@ public class Velosharing {
         
         let server = Server()
         server.sendRequestToServer(
-            url_string: self.getVelosharingRequestUrl() + "/orders" + "/\(id)" + "/renew",
+            url_string: self.getVelosharingRequestUrl() + "/orders" + "/\(id)" + "/renewal-create",
             req_type: "POST",
             req: params,
             headers: server.createDefaultHeaders(bearer: true),
@@ -1403,23 +1403,42 @@ struct VelosharingHistoryDetail {
     
     struct VelosharingButtonsData {
         var can_cancel: Bool
-        var can_renew: Bool
+        var can_renewal: Bool
+        var can_renew: Bool {
+            return can_renewal
+        }
         var can_penalty: Bool
         var can_penalty_label: String
+        var can_take: Bool
+        var can_return: Bool
+        var can_warehouse: Bool
+        var can_refresh: Bool
+        var can_pay: Bool
         
         init(dictionary: [String: Any]) {
             self.can_cancel = dictionary["can_cancel"] as? Bool ?? false
-            self.can_renew = dictionary["can_renew"] as? Bool ?? false
+            self.can_renewal = dictionary["can_renewal"] as? Bool ?? (dictionary["can_renew"] as? Bool ?? false)
             self.can_penalty = dictionary["can_penalty"] as? Bool ?? false
             self.can_penalty_label = dictionary["can_penalty_label"] as? String ?? ""
+            self.can_take = dictionary["can_take"] as? Bool ?? false
+            self.can_return = dictionary["can_return"] as? Bool ?? false
+            self.can_warehouse = dictionary["can_warehouse"] as? Bool ?? false
+            self.can_refresh = dictionary["can_refresh"] as? Bool ?? false
+            self.can_pay = dictionary["can_pay"] as? Bool ?? false
         }
         
         func toDictionary() -> [String: Any] {
             return [
                 "can_cancel": can_cancel,
-                "can_renew": can_renew,
+                "can_renewal": can_renewal,
+                "can_renew": can_renewal,
                 "can_penalty": can_penalty,
                 "can_penalty_label": can_penalty_label,
+                "can_take": can_take,
+                "can_return": can_return,
+                "can_warehouse": can_warehouse,
+                "can_refresh": can_refresh,
+                "can_pay": can_pay
             ]
         }
     }

@@ -711,7 +711,7 @@ OPEN_PREPARE = "Ашылуға дайындық";
 NO_FILLED_REQUIRED_FIELDS = "Сіз барлық қажетті өрістерді толтырмадыңыз.";
 FILL_REQUIRED_FIELDS = "Қажетті өрістерді толтырыңыз";
 HISTORY = "Тарих";
-CASHBACK = "Кэшбэк";
+CASHBACK = "Кешбэк";
 BASIC = "Басты";
 
 
@@ -901,3 +901,10 @@ GOODS_FOR_DELIVERY = "Жеткізуге арналған тауарлар";
 PICKUP_TIME_SELECT_ALERT = "Алып кету {time_begin} бастап {time_end} аралығында жұмыс істейді. Тапсырыс беру үшін қолайлы уақытты таңдаңыз.";
 HARRY_TO_GET_ORDER = "Тапсырысты алуға асығыңыз";
 TIME_EARLY_30_MIN = "Ағымдағы уақыттан кем дегенде 30 минуттан кейін уақытты таңдаңыз";
+
+PAY_WITH_ANOTHER_CARD = "Басқа картамен төлеу";
+
+
+ACCUMULATED = "Жиналды";
+MAXIMUM_LEVEL_DESC = "Сіз ең жоғарғы\nдеңгейге жеттіңіз";
+FIRST_LEVEL_DESC = "Сатып алулардан жиналды\nжаңа деңгейге өту үшін";

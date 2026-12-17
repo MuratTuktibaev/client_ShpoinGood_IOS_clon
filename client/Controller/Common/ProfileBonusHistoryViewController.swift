@@ -9,19 +9,43 @@ import UIKit
 import AVFoundation
 import RippleEffect
 import ProgressHUD
+import SnapKit
 
 class ProfileBonusHistoryDateCell: UITableViewCell {
-    @IBOutlet weak var valueLabel: UILabel!
+    let valueLabel = UILabel()
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        selectionStyle = .none
+        backgroundColor = .white
+        contentView.backgroundColor = .white
+        
+        valueLabel.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+        valueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        contentView.addSubview(valueLabel)
+        valueLabel.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.top.equalToSuperview().offset(18)
+            make.bottom.equalToSuperview().offset(-8)
+        }
+    }
     
     func refreshField(field: [String: Any], index: Int, vc: ProfileBonusHistoryViewController) {
-        
         self.field = field
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.valueLabel.text = self.field!["value"] as? String
-        })
+        let text = (field["value"] as? String) ?? (field["date"] as? String) ?? ""
+        valueLabel.text = text
     }
     
     var index: Int = -1
@@ -30,21 +54,109 @@ class ProfileBonusHistoryDateCell: UITableViewCell {
 }
 
 class ProfileBonusHistoryEarnedCell: UITableViewCell {
-    @IBOutlet weak var nameLabel: UILabel!
-    @IBOutlet weak var descLabel: UILabel!
-    @IBOutlet weak var valueLabel: UILabel!
+    let nameLabel = UILabel()
+    let descLabel = UILabel()
+    let valueLabel = UILabel()
+    let coinImageView = UIImageView()
+    let separatorView = UIView()
+    private let textStackView = UIStackView()
+    private let rightStackView = UIStackView()
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        selectionStyle = .none
+        backgroundColor = .white
+        contentView.backgroundColor = .white
+        
+        // Right side: value + coin
+        coinImageView.image = UIImage(named: "icon_coin")
+        coinImageView.contentMode = .scaleAspectFit
+        coinImageView.snp.makeConstraints { make in
+            make.width.height.equalTo(16)
+        }
+        
+        valueLabel.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        valueLabel.textColor = COLOR_APP_GREEN
+        valueLabel.textAlignment = .right
+        
+        rightStackView.axis = .horizontal
+        rightStackView.spacing = 6
+        rightStackView.alignment = .center
+        rightStackView.distribution = .fill
+        rightStackView.addArrangedSubview(valueLabel)
+        rightStackView.addArrangedSubview(coinImageView)
+        
+        contentView.addSubview(rightStackView)
+        rightStackView.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(20)
+            make.centerY.equalToSuperview()
+        }
+        rightStackView.setContentHuggingPriority(.required, for: .horizontal)
+        rightStackView.setContentCompressionResistancePriority(.required, for: .horizontal)
+        valueLabel.setContentHuggingPriority(.required, for: .horizontal)
+        valueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
+        // Left side: title + subtitle
+        nameLabel.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        nameLabel.textColor = COLOR_APP_TEXT_DARK
+        nameLabel.numberOfLines = 0
+        
+        descLabel.font = UIFont(name: "Rubik-Regular", size: 13) ?? .systemFont(ofSize: 13)
+        descLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        descLabel.numberOfLines = 0
+        
+        textStackView.axis = .vertical
+        textStackView.spacing = 4
+        textStackView.alignment = .leading
+        textStackView.distribution = .fill
+        textStackView.addArrangedSubview(nameLabel)
+        textStackView.addArrangedSubview(descLabel)
+        
+        contentView.addSubview(textStackView)
+        textStackView.snp.makeConstraints { make in
+            make.leading.equalToSuperview().inset(20)
+            make.top.equalToSuperview().offset(14)
+            make.bottom.equalToSuperview().offset(-14)
+            make.trailing.lessThanOrEqualTo(rightStackView.snp.leading).offset(-12)
+        }
+        
+        // Bottom separator (0.5pt, #EBEDF0)
+        separatorView.backgroundColor = UIColor(hexString: "#EBEDF0")
+        contentView.addSubview(separatorView)
+        separatorView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.bottom.equalToSuperview()
+            make.height.equalTo(0.5)
+        }
+    }
     
     func refreshField(field: [String: Any], index: Int, vc: ProfileBonusHistoryViewController) {
-        
         self.field = field
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.nameLabel.text = self.field!["name"] as? String
-            self.descLabel.text = self.field!["desc"] as? String
-            self.valueLabel.text = self.field!["value"] as? String
-        })
+        let name = (field["name"] as? String) ?? ""
+        let desc = (field["desc"] as? String) ?? ""
+        let val = (field["value"] as? String) ?? ""
+        
+        nameLabel.text = name
+        if desc.isEmpty {
+            descLabel.isHidden = true
+            descLabel.text = nil
+        } else {
+            descLabel.isHidden = false
+            descLabel.text = desc
+        }
+        valueLabel.text = val
     }
     
     var index: Int = -1
@@ -53,21 +165,109 @@ class ProfileBonusHistoryEarnedCell: UITableViewCell {
 }
 
 class ProfileBonusHistorySpentCell: UITableViewCell {
-    @IBOutlet weak var nameLabel: UILabel!
-    @IBOutlet weak var descLabel: UILabel!
-    @IBOutlet weak var valueLabel: UILabel!
+    let nameLabel = UILabel()
+    let descLabel = UILabel()
+    let valueLabel = UILabel()
+    let coinImageView = UIImageView()
+    let separatorView = UIView()
+    private let textStackView = UIStackView()
+    private let rightStackView = UIStackView()
+    
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+    
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        setupUI()
+    }
+    
+    private func setupUI() {
+        selectionStyle = .none
+        backgroundColor = .white
+        contentView.backgroundColor = .white
+        
+        // Right side: value + coin
+        coinImageView.image = UIImage(named: "icon_coin")
+        coinImageView.contentMode = .scaleAspectFit
+        coinImageView.snp.makeConstraints { make in
+            make.width.height.equalTo(16)
+        }
+        
+        valueLabel.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        valueLabel.textColor = UIColor(hexString: "#FD0000", alpha: 1)
+        valueLabel.textAlignment = .right
+        
+        rightStackView.axis = .horizontal
+        rightStackView.spacing = 6
+        rightStackView.alignment = .center
+        rightStackView.distribution = .fill
+        rightStackView.addArrangedSubview(valueLabel)
+        rightStackView.addArrangedSubview(coinImageView)
+        
+        contentView.addSubview(rightStackView)
+        rightStackView.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(20)
+            make.centerY.equalToSuperview()
+        }
+        rightStackView.setContentHuggingPriority(.required, for: .horizontal)
+        rightStackView.setContentCompressionResistancePriority(.required, for: .horizontal)
+        valueLabel.setContentHuggingPriority(.required, for: .horizontal)
+        valueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        
+        // Left side: title + subtitle
+        nameLabel.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        nameLabel.textColor = COLOR_APP_TEXT_DARK
+        nameLabel.numberOfLines = 0
+        
+        descLabel.font = UIFont(name: "Rubik-Regular", size: 13) ?? .systemFont(ofSize: 13)
+        descLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        descLabel.numberOfLines = 0
+        
+        textStackView.axis = .vertical
+        textStackView.spacing = 4
+        textStackView.alignment = .leading
+        textStackView.distribution = .fill
+        textStackView.addArrangedSubview(nameLabel)
+        textStackView.addArrangedSubview(descLabel)
+        
+        contentView.addSubview(textStackView)
+        textStackView.snp.makeConstraints { make in
+            make.leading.equalToSuperview().inset(20)
+            make.top.equalToSuperview().offset(14)
+            make.bottom.equalToSuperview().offset(-14)
+            make.trailing.lessThanOrEqualTo(rightStackView.snp.leading).offset(-12)
+        }
+        
+        // Bottom separator (0.5pt, #EBEDF0)
+        separatorView.backgroundColor = UIColor(hexString: "#EBEDF0")
+        contentView.addSubview(separatorView)
+        separatorView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.bottom.equalToSuperview()
+            make.height.equalTo(0.5)
+        }
+    }
     
     func refreshField(field: [String: Any], index: Int, vc: ProfileBonusHistoryViewController) {
-        
         self.field = field
         self.index = index
         self.vc = vc
         
-        DispatchQueue.main.async(execute: {
-            self.nameLabel.text = self.field!["name"] as? String
-            self.descLabel.text = self.field!["desc"] as? String
-            self.valueLabel.text = self.field!["value"] as? String
-        })
+        let name = (field["name"] as? String) ?? ""
+        let desc = (field["desc"] as? String) ?? ""
+        let val = (field["value"] as? String) ?? ""
+        
+        nameLabel.text = name
+        if desc.isEmpty {
+            descLabel.isHidden = true
+            descLabel.text = nil
+        } else {
+            descLabel.isHidden = false
+            descLabel.text = desc
+        }
+        valueLabel.text = val
     }
     
     var index: Int = -1
@@ -102,19 +302,72 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
     @IBOutlet weak var selectPeriodBeginValueLabel: UILabel!
     @IBOutlet weak var selectPeriodEndValueLabel: UILabel!
     
+    @IBOutlet weak var backButton: MKButton!
+    @IBOutlet weak var periodSelectButton: MKButton!
+    @IBOutlet weak var selectPeriodBeginButton: MKButton!
+    @IBOutlet weak var selectPeriodEndButton: MKButton!
+    @IBOutlet weak var selectPeriodCancelButton: UIButton!
+    @IBOutlet weak var selectPeriodSelectButton: UIButton!
+    @IBOutlet weak var table_view: UITableView!
+    
+    var LIST = Array<[String: Any]>()
+    
     var date_from = ""
     var date_to = ""
-    var selected_date = ""
     
     var datePicker = UIDatePicker()
     var toolBar = UIToolbar()
     var toolBarLabel: UIBarButtonItem!
+    
+    // MARK: - Custom Warning Alert Modal
+    private let alertOverlayView: UIView = {
+        let view = UIView()
+        view.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        view.isHidden = true
+        return view
+    }()
+
+    private let alertCardView: UIView = {
+        let view = UIView()
+        view.backgroundColor = .white
+        view.layer.cornerRadius = 16
+        view.clipsToBounds = true
+        return view
+    }()
+
+    private let alertTitleLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont(name: "Rubik-Medium", size: 16) ?? .systemFont(ofSize: 16, weight: .medium)
+        label.textColor = COLOR_APP_TEXT_DARK
+        return label
+    }()
+
+    private let alertMessageLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+        label.textColor = COLOR_APP_TEXT_MIDDLE
+        label.numberOfLines = 0
+        return label
+    }()
+
+    private let alertOkButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Ок", for: .normal)
+        button.setTitleColor(.appColorPurple, for: .normal)
+        button.titleLabel?.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        return button
+    }()
     
     // ******************************************
     // СОБЫТИЯ ФОРМЫ (НАЧАЛО)
     // ******************************************
     override func viewDidLoad() {
         super.viewDidLoad()
+        
+        if #available(iOS 13.0, *) {
+            self.overrideUserInterfaceStyle = .light
+            self.view.overrideUserInterfaceStyle = .light
+        }
         
         GloVar.shared.CUR_ACTIVITY = ACTIVITY_NAME
     
@@ -124,21 +377,17 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
         // BROADCAST
         self.registerBroadcast()
         
-        DispatchQueue.main.async(execute: {
-            // Устанавливаем надписи элементов
+        setupTopUI()
+        setupSelectPeriodModal()
+        setupCustomAlert()
+        
+        DispatchQueue.main.async {
             self.setCurrentText()
-            
-            self.balanceBackView.isHidden = true
             self.selectPeriodBackView.isHidden = true
-        })
+        }
     }
-        
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-    }
-
+    
     override func viewDidAppear(_ animated: Bool) {
-        
         super.viewDidAppear(animated)
         
         if GloVar.shared.go_to_main_from_basket {
@@ -154,16 +403,169 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
     
     override func viewWillDisappear(_ animated: Bool) {
         IS_SHOWN = false
-        // GloVar.shared.FOREGROUND_VC = nil
         super.viewWillDisappear(animated)
+        self.toolBar.removeFromSuperview()
+        self.datePicker.removeFromSuperview()
     }
     
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
+    // ******************************************
+    // НАСТРОЙКА UI
+    // ******************************************
+    private func setupTopUI() {
+        view.backgroundColor = .white
+        
+        headerLabel.text = setLocale(name: "HISTORY")
+        headerLabel.font = UIFont(name: "Rubik-Medium", size: 20) ?? .systemFont(ofSize: 20, weight: .medium)
+        headerLabel.textColor = COLOR_APP_TEXT_DARK
+        
+        availableHeaderLabel.text = setLocale(name: "AVAILABLE")
+        availableHeaderLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? .systemFont(ofSize: 16, weight: .medium)
+        availableHeaderLabel.textColor = COLOR_APP_TEXT_DARK
+        
+        availableValueLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? .systemFont(ofSize: 16, weight: .medium)
+        availableValueLabel.textColor = COLOR_APP_TEXT_DARK
+        
+        periodHeaderLabel.text = setLocale(name: "PERIOD")
+        periodHeaderLabel.font = UIFont(name: "Rubik-Medium", size: 16) ?? .systemFont(ofSize: 16, weight: .medium)
+        periodHeaderLabel.textColor = COLOR_APP_TEXT_DARK
+        
+        periodValueLabel.font = UIFont(name: "Rubik-Regular", size: 13) ?? .systemFont(ofSize: 13)
+        periodValueLabel.text = setLocale(name: "SELECT_PERIOD")
+        periodValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        
+        // Remove balanceBackView as it's not present in the new design
+        balanceBackView?.isHidden = true
+        balanceBackView?.removeFromSuperview()
+        
+        // Add separator under period container
+        if let periodContainer = periodHeaderLabel.superview {
+            let separator = UIView()
+            separator.backgroundColor = UIColor(hexString: "#EBEDF0")
+            periodContainer.superview?.addSubview(separator)
+            separator.snp.makeConstraints { make in
+                make.leading.trailing.equalToSuperview().inset(20)
+                make.top.equalTo(periodContainer.snp.bottom)
+                make.height.equalTo(0.5)
+            }
+            
+            table_view.snp.remakeConstraints { make in
+                make.top.equalTo(separator.snp.bottom)
+                make.leading.trailing.bottom.equalToSuperview()
+            }
+        }
+        
+        table_view.backgroundColor = .white
+        table_view.separatorStyle = .none
+        table_view.estimatedRowHeight = 64
+        table_view.rowHeight = UITableView.automaticDimension
+        table_view.register(ProfileBonusHistoryDateCell.self, forCellReuseIdentifier: "date_cell")
+        table_view.register(ProfileBonusHistoryEarnedCell.self, forCellReuseIdentifier: "earned_cell")
+        table_view.register(ProfileBonusHistorySpentCell.self, forCellReuseIdentifier: "spent_cell")
     }
-    // ******************************************
-    // СОБЫТИЯ ФОРМЫ (КОНЕЦ)
-    // ******************************************
+    
+    private func setupSelectPeriodModal() {
+        if #available(iOS 13.0, *) {
+            selectPeriodBackView.overrideUserInterfaceStyle = .light
+        }
+        selectPeriodBackView.backgroundColor = UIColor.black.withAlphaComponent(0.4)
+        
+        if let card = selectPeriodHeaderLabel.superview {
+            card.layer.cornerRadius = 16
+            card.clipsToBounds = true
+            card.backgroundColor = .white
+            card.addGestureRecognizer(UITapGestureRecognizer(target: nil, action: nil))
+        }
+        
+        selectPeriodHeaderLabel.font = UIFont(name: "Rubik-Medium", size: 18) ?? .systemFont(ofSize: 18, weight: .medium)
+        selectPeriodHeaderLabel.textColor = COLOR_APP_TEXT_DARK
+        
+        if let field1 = selectPeriodBeginValueLabel.superview {
+            field1.layer.cornerRadius = 12
+            field1.layer.borderWidth = 1
+            field1.layer.borderColor = UIColor(hexString: "#EBEDF0").cgColor
+            field1.backgroundColor = .white
+        }
+        
+        selectPeriodBeginValueLabel.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+        selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        
+        if let field2 = selectPeriodEndValueLabel.superview {
+            field2.layer.cornerRadius = 12
+            field2.layer.borderWidth = 1
+            field2.layer.borderColor = UIColor(hexString: "#EBEDF0").cgColor
+            field2.backgroundColor = .white
+        }
+        
+        selectPeriodEndValueLabel.font = UIFont(name: "Rubik-Regular", size: 14) ?? .systemFont(ofSize: 14)
+        selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+        
+        selectPeriodCancelButton.setTitleColor(.appColorPurple, for: .normal)
+        selectPeriodCancelButton.titleLabel?.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        selectPeriodSelectButton.setTitleColor(.appColorPurple, for: .normal)
+        selectPeriodSelectButton.titleLabel?.font = UIFont(name: "Rubik-Medium", size: 15) ?? .systemFont(ofSize: 15, weight: .medium)
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(onModalOutsideTapped))
+        selectPeriodBackView.addGestureRecognizer(tap)
+    }
+
+    @objc private func onModalOutsideTapped() {
+        DispatchQueue.main.async {
+            self.toolBar.removeFromSuperview()
+            self.datePicker.removeFromSuperview()
+            self.selectPeriodBackView.isHidden = true
+        }
+    }
+    
+    private func setupCustomAlert() {
+        if #available(iOS 13.0, *) {
+            alertOverlayView.overrideUserInterfaceStyle = .light
+            alertCardView.overrideUserInterfaceStyle = .light
+        }
+        view.addSubview(alertOverlayView)
+        alertOverlayView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+        
+        alertOverlayView.addSubview(alertCardView)
+        alertCardView.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(24)
+            make.centerY.equalToSuperview()
+        }
+        
+        alertCardView.addSubview(alertTitleLabel)
+        alertTitleLabel.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.top.equalToSuperview().offset(20)
+        }
+        
+        alertCardView.addSubview(alertMessageLabel)
+        alertMessageLabel.snp.makeConstraints { make in
+            make.leading.trailing.equalToSuperview().inset(20)
+            make.top.equalTo(alertTitleLabel.snp.bottom).offset(12)
+        }
+        
+        alertCardView.addSubview(alertOkButton)
+        alertOkButton.snp.makeConstraints { make in
+            make.trailing.equalToSuperview().inset(20)
+            make.top.equalTo(alertMessageLabel.snp.bottom).offset(20)
+            make.bottom.equalToSuperview().offset(-16)
+        }
+        alertOkButton.addTarget(self, action: #selector(onAlertOkClicked), for: .touchUpInside)
+        
+        let tap = UITapGestureRecognizer(target: self, action: #selector(onAlertOkClicked))
+        alertOverlayView.addGestureRecognizer(tap)
+        alertCardView.addGestureRecognizer(UITapGestureRecognizer(target: nil, action: nil))
+    }
+
+    @objc private func onAlertOkClicked() {
+        DispatchQueue.main.async {
+            UIView.animate(withDuration: 0.2, animations: {
+                self.alertOverlayView.alpha = 0
+            }) { _ in
+                self.alertOverlayView.isHidden = true
+            }
+        }
+    }
 
     // ******************************************
     // BROADCAST (НАЧАЛО)
@@ -178,80 +580,29 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
 
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(self.notificationResult(notification:)),
-            name: Notification.Name(rawValue: NOTIFICATION_RESULT),
-            object: nil
-        )
-        
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(self.showNotification(notification:)),
-            name: Notification.Name(rawValue: SHOW_NOTIFICATION),
-            object: nil
-        )
-        
-        // *******************************
-        
-        NotificationCenter.default.addObserver(
-            self,
             selector: #selector(self.resetLanguage(notification:)),
             name: Notification.Name(rawValue: BROADCAST_CHANGE_LANGUAGE),
             object: nil
         )
     }
 
-    // Закрытие формы
     @objc func closeActivity(notification: NSNotification) {
         let answer: String = notification.userInfo?["answer"] as! String
         if answer == self.ACTIVITY_NAME {
             self.dismiss(animated: true, completion: nil)
         }
     }
-
-    // Для обработки уведомлений
-    @objc func notificationResult(notification: NSNotification) {
-        /*
-        let state: UIApplication.State = UIApplication.shared.applicationState
-        if state != .active {
-            self.dismiss(animated: true, completion: nil)
-        }
-        */
-    }
-
-    // Для показа уведомлений
-    @objc func showNotification(notification: NSNotification) {
-        /*
-        let answer: String = notification.userInfo?["answer"] as! String
-        let text: String = notification.userInfo?["text"] as! String
-        
-        let notif = try! JSONSerialization.jsonObject(
-            with: answer.data(using: .utf8)!,
-            options: []
-            ) as! [String : Any]
-        
-        if self.IS_SHOWN {
-            GloVar.shared.showNotificatonOnActiveApp(activity: self, text: text, notif: notif)
-        }
-         */
-    }
     
     @objc func resetLanguage(notification: NSNotification) {
-        DispatchQueue.main.async() {
-            
-            // Устанавливает тексты заново с текущим языком
+        DispatchQueue.main.async {
             self.setCurrentText()
-            
             ProgressHUD.dismiss()
         }
     }
-    // ******************************************
-    // BROADCAST (КОНЕЦ)
-    // ******************************************
 
     // ******************************************
     // КНОПКИ (НАЧАЛО)
     // ******************************************
-    @IBOutlet weak var backButton: MKButton!
     @IBAction func backButton_Click(_ sender: Any) {
         GloVar.shared.delay(backButton.rippleDuration) {
             self.backFunction()
@@ -262,37 +613,55 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
         self.performSegueToReturnBack()
     }
 
-    @IBOutlet weak var periodSelectButton: MKButton!
     @IBAction func periodSelectButton_Click(_ sender: Any) {
         GloVar.shared.delay(periodSelectButton.rippleDuration) {
-            DispatchQueue.main.async(execute: {
-                self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
-                self.selectPeriodEndValueLabel.text = setLocale(name: "END")
-                self.selectPeriodBackView.isHidden = false
-            })
-        }
-    }
-    
-    @IBOutlet weak var selectPeriodBeginButton: MKButton!
-    @IBAction func selectPeriodBeginButton_Click(_ sender: Any) {
-        GloVar.shared.delay(selectPeriodBeginButton.rippleDuration) {
-            DispatchQueue.main.async(execute: {
+            DispatchQueue.main.async {
                 self.toolBar.removeFromSuperview()
                 self.datePicker.removeFromSuperview()
                 
-                let begin_date = Date()
+                if !self.date_from.isEmpty, let dt = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd") {
+                    self.selectPeriodBeginValueLabel.text = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                    self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_DARK
+                } else {
+                    self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
+                    self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                }
+                
+                if !self.date_to.isEmpty, let dt = getDateFromFormatString(date_str: self.date_to, format_string: "yyyy-MM-dd") {
+                    self.selectPeriodEndValueLabel.text = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                    self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_DARK
+                } else {
+                    self.selectPeriodEndValueLabel.text = setLocale(name: "END")
+                    self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+                }
+                
+                self.selectPeriodBackView.isHidden = false
+            }
+        }
+    }
+    
+    @IBAction func selectPeriodBeginButton_Click(_ sender: Any) {
+        GloVar.shared.delay(selectPeriodBeginButton.rippleDuration) {
+            DispatchQueue.main.async {
+                self.toolBar.removeFromSuperview()
+                self.datePicker.removeFromSuperview()
+                
+                var begin_date = Date()
+                if let val = self.selectPeriodBeginValueLabel.text, val != setLocale(name: "BEGIN"),
+                   let parsed = getDateFromFormatString(date_str: val, format_string: "dd.MM.yyyy") {
+                    begin_date = parsed
+                }
                 let date_show_str = getFormatStringFromDate(date: begin_date, format_string: "dd.MM.yyyy")
                 self.selectPeriodBeginValueLabel.text = date_show_str
+                self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_DARK
                 let week_day_str = getFormatStringFromDate(date: begin_date, format_string: "EEEE")
                 
-                self.datePicker = UIDatePicker.init()
-                if self.traitCollection.userInterfaceStyle == .dark {
-                    self.datePicker.backgroundColor = COLOR_APP_TEXT_DARK
-                    self.datePicker.layer.backgroundColor = COLOR_APP_TEXT_DARK.cgColor
-                } else {
-                    self.datePicker.backgroundColor = COLOR_APP_BACK
-                    self.datePicker.layer.backgroundColor = COLOR_APP_BACK.cgColor
+                self.datePicker = UIDatePicker()
+                if #available(iOS 13.0, *) {
+                    self.datePicker.overrideUserInterfaceStyle = .light
                 }
+                self.datePicker.backgroundColor = COLOR_APP_BACK
+                self.datePicker.layer.backgroundColor = COLOR_APP_BACK.cgColor
 
                 if #available(iOS 13.4, *) {
                     self.datePicker.preferredDatePickerStyle = .wheels
@@ -311,8 +680,10 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
                 self.view.addSubview(self.datePicker)
                 
                 self.toolBar = UIToolbar(frame: CGRect(x: 0, y: UIScreen.main.bounds.height - 300, width: self.view.frame.width, height: 50))
-                //self.toolBar.barStyle = .blackTranslucent
                 self.toolBar.barTintColor = COLOR_APP_BACK
+                if #available(iOS 13.0, *) {
+                    self.toolBar.overrideUserInterfaceStyle = .light
+                }
                 let cancel_button = UIBarButtonItem(
                     title: setLocale(name: "CANCEL"),
                     style: .done,
@@ -351,56 +722,63 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
                 ]
                 self.toolBar.sizeToFit()
                 self.view.addSubview(self.toolBar)
-            })
+            }
         }
     }
+    
     @objc func dateBeginChanged(_ sender: UIDatePicker?) {
-        DispatchQueue.main.async(execute: {
+        DispatchQueue.main.async {
             if let date = sender?.date {
                 let date_show_str = getFormatStringFromDate(date: date, format_string: "dd.MM.yyyy")
                 let week_day_str = getFormatStringFromDate(date: date, format_string: "EEEE")
-                self.toolBarLabel.title = week_day_str
+                self.toolBarLabel?.title = week_day_str
                 
                 self.selectPeriodBeginValueLabel.text = date_show_str
+                self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_DARK
             }
-        })
+        }
     }
+    
     @objc func onDateBeginDoneButtonClick() {
-        DispatchQueue.main.async(execute: {
+        DispatchQueue.main.async {
             self.toolBar.removeFromSuperview()
             self.datePicker.removeFromSuperview()
-        })
+        }
     }
     
     @objc func onDateBeginCancelButtonClick() {
-        DispatchQueue.main.async(execute: {
-            self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
-            
+        DispatchQueue.main.async {
+            if self.date_from.isEmpty {
+                self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
+                self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+            }
             self.toolBar.removeFromSuperview()
             self.datePicker.removeFromSuperview()
-        })
+        }
     }
 
-    @IBOutlet weak var selectPeriodEndButton: MKButton!
     @IBAction func selectPeriodEndButton_Click(_ sender: Any) {
         GloVar.shared.delay(selectPeriodEndButton.rippleDuration) {
-            DispatchQueue.main.async(execute: {
+            DispatchQueue.main.async {
                 self.toolBar.removeFromSuperview()
                 self.datePicker.removeFromSuperview()
                 
-                let end_date = Date()
+                var end_date = Date()
+                if let val = self.selectPeriodEndValueLabel.text, val != setLocale(name: "END"),
+                   let parsed = getDateFromFormatString(date_str: val, format_string: "dd.MM.yyyy") {
+                    end_date = parsed
+                }
                 let date_show_str = getFormatStringFromDate(date: end_date, format_string: "dd.MM.yyyy")
                 self.selectPeriodEndValueLabel.text = date_show_str
+                self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_DARK
                 let week_day_str = getFormatStringFromDate(date: end_date, format_string: "EEEE")
                 
-                self.datePicker = UIDatePicker.init()
-                if self.traitCollection.userInterfaceStyle == .dark {
-                    self.datePicker.backgroundColor = COLOR_APP_TEXT_DARK
-                    self.datePicker.layer.backgroundColor = COLOR_APP_TEXT_DARK.cgColor
-                } else {
-                    self.datePicker.backgroundColor = COLOR_APP_BACK
-                    self.datePicker.layer.backgroundColor = COLOR_APP_BACK.cgColor
+                self.datePicker = UIDatePicker()
+                if #available(iOS 13.0, *) {
+                    self.datePicker.overrideUserInterfaceStyle = .light
                 }
+                self.datePicker.backgroundColor = COLOR_APP_BACK
+                self.datePicker.layer.backgroundColor = COLOR_APP_BACK.cgColor
 
                 if #available(iOS 13.4, *) {
                     self.datePicker.preferredDatePickerStyle = .wheels
@@ -419,8 +797,10 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
                 self.view.addSubview(self.datePicker)
                 
                 self.toolBar = UIToolbar(frame: CGRect(x: 0, y: UIScreen.main.bounds.height - 300, width: self.view.frame.width, height: 50))
-                //self.toolBar.barStyle = .blackTranslucent
                 self.toolBar.barTintColor = COLOR_APP_BACK
+                if #available(iOS 13.0, *) {
+                    self.toolBar.overrideUserInterfaceStyle = .light
+                }
                 let cancel_button = UIBarButtonItem(
                     title: setLocale(name: "CANCEL"),
                     style: .done,
@@ -459,131 +839,140 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
                 ]
                 self.toolBar.sizeToFit()
                 self.view.addSubview(self.toolBar)
-
-            })
+            }
         }
     }
+    
     @objc func dateEndChanged(_ sender: UIDatePicker?) {
-        
-        DispatchQueue.main.async(execute: {
+        DispatchQueue.main.async {
             if let date = sender?.date {
                 let date_show_str = getFormatStringFromDate(date: date, format_string: "dd.MM.yyyy")
                 let week_day_str = getFormatStringFromDate(date: date, format_string: "EEEE")
-                self.toolBarLabel.title = week_day_str
+                self.toolBarLabel?.title = week_day_str
                 
                 self.selectPeriodEndValueLabel.text = date_show_str
+                self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_DARK
             }
-        })
+        }
     }
+    
     @objc func onDateEndDoneButtonClick() {
-        
-        DispatchQueue.main.async(execute: {
+        DispatchQueue.main.async {
             self.toolBar.removeFromSuperview()
             self.datePicker.removeFromSuperview()
-        })
+        }
     }
     
     @objc func onDateEndCancelButtonClick() {
-        DispatchQueue.main.async(execute: {
-            self.selectPeriodEndValueLabel.text = setLocale(name: "END")
-            
+        DispatchQueue.main.async {
+            if self.date_to.isEmpty {
+                self.selectPeriodEndValueLabel.text = setLocale(name: "END")
+                self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+            }
             self.toolBar.removeFromSuperview()
             self.datePicker.removeFromSuperview()
-        })
+        }
     }
 
-    @IBOutlet weak var selectPeriodCancelButton: UIButton!
     @IBAction func selectPeriodCancelButton_Click(_ sender: Any) {
-        DispatchQueue.main.async(execute: {
-            self.date_from = ""
-            self.date_to = ""
-            self.periodValueLabel.text = setLocale(name: "SELECT_PERIOD")
+        DispatchQueue.main.async {
+            self.toolBar.removeFromSuperview()
+            self.datePicker.removeFromSuperview()
             self.selectPeriodBackView.isHidden = true
-            self.balanceBackView.isHidden = true
-            self.LIST = Array<[String: Any]>()
-            self.table_view.reloadData()
-        })
+        }
     }
     
-    @IBOutlet weak var selectPeriodSelectButton: UIButton!
     @IBAction func selectPeriodSelectButton_Click(_ sender: Any) {
-        DispatchQueue.main.async(execute: {
-            let period_begin_text = self.selectPeriodBeginValueLabel.text
-            let period_end_text = self.selectPeriodEndValueLabel.text
+        DispatchQueue.main.async {
+            self.toolBar.removeFromSuperview()
+            self.datePicker.removeFromSuperview()
             
-            var alert_text = ""
+            let period_begin_text = self.selectPeriodBeginValueLabel.text ?? ""
+            let period_end_text = self.selectPeriodEndValueLabel.text ?? ""
             
-            if period_begin_text == setLocale(name: "BEGIN") {
-                alert_text = setLocale(name: "NO_PERIOD_BEGIN_ALERT")
+            if period_begin_text == setLocale(name: "BEGIN") || period_begin_text.isEmpty {
+                self.showErrorAlert(error: setLocale(name: "NO_PERIOD_BEGIN_ALERT"))
+                return
             }
             
-            if period_end_text == setLocale(name: "END") {
-                if alert_text == "" {
-                    alert_text = setLocale(name: "NO_PERIOD_END_ALERT")
-                } else {
-                    alert_text = alert_text + "\n" + setLocale(name: "NO_PERIOD_END_ALERT")
-                }
+            if period_end_text == setLocale(name: "END") || period_end_text.isEmpty {
+                self.showErrorAlert(error: setLocale(name: "NO_PERIOD_END_ALERT"))
+                return
             }
             
-            var begin_dt: Date?
-            var end_dt: Date?
-            if alert_text == "" {
-                begin_dt = getDateFromFormatString(date_str: period_begin_text!, format_string: "dd.MM.yyyy")
-                end_dt = getDateFromFormatString(date_str: period_end_text!, format_string: "dd.MM.yyyy")
-                let days = Calendar.current.dateComponents([.day], from: begin_dt!, to: end_dt!).day!
-                if days > 365 {
-                    alert_text = setLocale(name: "PERIOD_LIMIT_ALERT")
-                }
-                
-                if end_dt! < begin_dt! {
-                    if alert_text == "" {
-                        alert_text = setLocale(name: "INCORRECT_PERIOD")
-                    } else {
-                        alert_text = alert_text + "\n" + setLocale(name: "INCORRECT_PERIOD")
-                    }
-                }
+            guard let begin_dt = getDateFromFormatString(date_str: period_begin_text, format_string: "dd.MM.yyyy"),
+                  let end_dt = getDateFromFormatString(date_str: period_end_text, format_string: "dd.MM.yyyy") else {
+                return
             }
             
-            if alert_text != "" {
-                self.showErrorAlert(error: alert_text)
+            if end_dt < begin_dt {
+                self.showErrorAlert(error: setLocale(name: "INCORRECT_PERIOD"))
+                return
+            }
+            
+            let days = Calendar.current.dateComponents([.day], from: begin_dt, to: end_dt).day ?? 0
+            if days > 365 {
+                self.showErrorAlert(error: setLocale(name: "PERIOD_LIMIT_ALERT"))
                 return
             }
             
             self.selectPeriodBackView.isHidden = true
             
-            self.date_from = getFormatStringFromDate(date: begin_dt!, format_string: "yyyy-MM-dd")
-            self.date_to = getFormatStringFromDate(date: end_dt!, format_string: "yyyy-MM-dd")
+            self.date_from = getFormatStringFromDate(date: begin_dt, format_string: "yyyy-MM-dd")
+            self.date_to = getFormatStringFromDate(date: end_dt, format_string: "yyyy-MM-dd")
             
             self.refreshBonusHistoryList()
-        })
+        }
     }
-    // ******************************************
-    // КНОПКИ (КОНЕЦ)
-    // ******************************************
 
     // ******************************************
-    // СПИСОК (НАЧАЛО)
+    // ДАННЫЕ И ТЕКСТЫ
     // ******************************************
     func setCurrentText() {
-        DispatchQueue.main.async(execute: {
-            self.headerLabel.text = setLocale(name: "BONUSES")
+        DispatchQueue.main.async {
+            self.headerLabel.text = setLocale(name: "HISTORY")
             self.availableHeaderLabel.text = setLocale(name: "AVAILABLE")
             self.periodHeaderLabel.text = setLocale(name: "PERIOD")
-            self.periodValueLabel.text = setLocale(name: "SELECT_PERIOD")
-            self.balanceHeaderLabel.text = setLocale(name: "BALANCE")
+            
+            if self.date_from.isEmpty || self.date_to.isEmpty {
+                self.periodValueLabel.text = setLocale(name: "SELECT_PERIOD")
+                self.periodValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+            } else {
+                let dt_from = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd")
+                let dt_from_show = dt_from != nil ? getFormatStringFromDate(date: dt_from!, format_string: "dd.MM.yyyy") : self.date_from
+
+                let dt_to = getDateFromFormatString(date_str: self.date_to, format_string: "yyyy-MM-dd")
+                let dt_to_show = dt_to != nil ? getFormatStringFromDate(date: dt_to!, format_string: "dd.MM.yyyy") : self.date_to
+                self.periodValueLabel.text = dt_from_show + " - " + dt_to_show
+                self.periodValueLabel.textColor = COLOR_APP_TEXT_DARK
+            }
             
             self.selectPeriodHeaderLabel.text = setLocale(name: "SELECT_PERIOD")
-            self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
-            self.selectPeriodEndValueLabel.text = setLocale(name: "END")
+            if !self.date_from.isEmpty, let dt = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd") {
+                self.selectPeriodBeginValueLabel.text = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_DARK
+            } else {
+                self.selectPeriodBeginValueLabel.text = setLocale(name: "BEGIN")
+                self.selectPeriodBeginValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+            }
+            
+            if !self.date_to.isEmpty, let dt = getDateFromFormatString(date_str: self.date_to, format_string: "yyyy-MM-dd") {
+                self.selectPeriodEndValueLabel.text = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_DARK
+            } else {
+                self.selectPeriodEndValueLabel.text = setLocale(name: "END")
+                self.selectPeriodEndValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
+            }
             
             self.selectPeriodCancelButton.setTitle(setLocale(name: "CANCEL"), for: .normal)
+            self.selectPeriodCancelButton.setTitleColor(.appColorPurple, for: .normal)
             self.selectPeriodSelectButton.setTitle(setLocale(name: "TO_SELECT"), for: .normal)
-        })
+            self.selectPeriodSelectButton.setTitleColor(.appColorPurple, for: .normal)
+        }
     }
     
     func refreshBonusHistory() {
-        DispatchQueue.main.async(execute: {
-            self.balanceBackView.isHidden = true
+        DispatchQueue.main.async {
             ProgressHUD.show()
             
             let profile = Profile()
@@ -591,199 +980,236 @@ class ProfileBonusHistoryViewController: UIViewController, UITableViewDataSource
                 activity: self,
                 params: "",
                 success: { bonus_data in
-                    DispatchQueue.main.async(execute: {
+                    DispatchQueue.main.async {
                         // Доступно
-                        let balance = bonus_data["balance"] as! [String: Any]
-                        self.availableValueLabel.text = String(format: "%g", balance["current"] as! Double)
+                        if let balance = bonus_data["balance"] as? [String: Any] {
+                            if let current = balance["current"] as? Double {
+                                self.availableValueLabel.text = String(format: "%g", current)
+                            } else if let currentInt = balance["current"] as? Int {
+                                self.availableValueLabel.text = "\(currentInt)"
+                            } else if let currentStr = balance["current"] as? String {
+                                self.availableValueLabel.text = currentStr
+                            }
+                        }
                         
                         // Список истории
                         self.refreshBonusHistoryList()
-                    })
+                    }
                 },
                 error: { error in
                     self.showErrorAlert(error: error)
                     ProgressHUD.dismiss()
                 }
             )
-        })
+        }
     }
     
     func refreshBonusHistoryList() {
-        DispatchQueue.main.async(execute: {
-            self.balanceBackView.isHidden = false
+        DispatchQueue.main.async {
             ProgressHUD.show()
             
-            if self.date_from == "" || self.date_to == "" {
+            var params = [String: Any]()
+            if !self.date_from.isEmpty && !self.date_to.isEmpty {
+                let dt_from = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd")
+                let dt_from_show = dt_from != nil ? getFormatStringFromDate(date: dt_from!, format_string: "dd.MM.yyyy") : self.date_from
+
+                let dt_to = getDateFromFormatString(date_str: self.date_to, format_string: "yyyy-MM-dd")
+                let dt_to_show = dt_to != nil ? getFormatStringFromDate(date: dt_to!, format_string: "dd.MM.yyyy") : self.date_to
+                self.periodValueLabel.text = dt_from_show + " - " + dt_to_show
+                self.periodValueLabel.textColor = COLOR_APP_TEXT_DARK
+                
+                params["date_from"] = self.date_from
+                params["date_to"] = self.date_to
+            } else {
                 self.periodValueLabel.text = setLocale(name: "SELECT_PERIOD")
-                self.balanceBackView.isHidden = true
-                ProgressHUD.dismiss()
-                return
+                self.periodValueLabel.textColor = COLOR_APP_TEXT_MIDDLE
             }
             
-            // Период
-            let dt_from = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd")
-            let dt_from_show = getFormatStringFromDate(date: dt_from!, format_string: "dd.MM.yyyy")
-
-            let dt_to = getDateFromFormatString(date_str: self.date_from, format_string: "yyyy-MM-dd")
-            let dt_to_show = getFormatStringFromDate(date: dt_to!, format_string: "dd.MM.yyyy")
-            self.periodValueLabel.text = dt_from_show + " - " + dt_to_show
-            
             let profile = Profile()
-            var params = [String: Any]()
-            params["date_from"] = self.date_from
-            params["date_to"] = self.date_to
             profile.getProfileBonusHistoryFromServer(
                 activity: self,
                 params: params,
                 success: { history_data in
-                    DispatchQueue.main.async(execute: {
+                    DispatchQueue.main.async {
                         self.LIST = Array<[String: Any]>()
                         
-                        var balance = 0.0
-                        if history_data.count > 0 {
-                            for i in 0...history_data.count - 1 {
-                                // Дата истории
-                                var date_show_str = history_data[i]["date"] as! String
-                                let dt = getDateFromFormatString(date_str: date_show_str, format_string: "yyyy-MM-dd")
-                                date_show_str = getFormatStringFromDate(date: dt!, format_string: "dd.MM.yyyy")
-                                let date_cell = [
-                                    "cell": "date_cell" as Any,
-                                    "height": CGFloat(0) as Any,
-                                    "value": date_show_str
-                                ]
-                                self.LIST.append(date_cell)
+                        for entry in history_data {
+                            // Check if entry has "items" array (grouped format)
+                            if let items = entry["items"] as? Array<[String: Any]>, !items.isEmpty {
+                                var date_show_str = entry["date"] as? String ?? ""
+                                if let dt = getDateFromFormatString(date_str: date_show_str, format_string: "yyyy-MM-dd") {
+                                    date_show_str = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                                } else if let dt = getDateFromFormatString(date_str: date_show_str, format_string: "yyyy-MM-dd HH:mm:ss") {
+                                    date_show_str = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                                }
                                 
-                                let items = history_data[i]["items"] as! Array<[String: Any]>
-                                if items.count > 0 {
-                                    for j in 0...items.count - 1 {
-                                        let type = items[j]["type"] as! String
-                                        let name = items[j]["name"] as! String
-                                        let desc = items[j]["desc"] as! String
-                                        let value_dbl = items[j]["cost"] as! Double
-                                        let value_str = String(format: "%g", value_dbl)
-                                        if type == "earning" {
-                                            let earned_cell = [
-                                                "cell": "earned_cell" as Any,
-                                                "height": CGFloat(0) as Any,
-                                                "name": name,
-                                                "desc": desc,
-                                                "value": "+" + value_str
-                                            ]
-                                            self.LIST.append(earned_cell)
-                                            balance = balance + value_dbl
-                                        } else {
-                                            let spent_cell = [
-                                                "cell": "spent_cell" as Any,
-                                                "height": CGFloat(0) as Any,
-                                                "name": name,
-                                                "desc": desc,
-                                                "value": "-" + value_str
-                                            ]
-                                            self.LIST.append(spent_cell)
-                                            balance = balance - value_dbl
-                                        }
+                                if !date_show_str.isEmpty {
+                                    let date_cell: [String: Any] = [
+                                        "cell": "date_cell",
+                                        "height": CGFloat(0),
+                                        "value": date_show_str
+                                    ]
+                                    self.LIST.append(date_cell)
+                                }
+                                
+                                for item in items {
+                                    self.appendHistoryItem(item)
+                                }
+                            } else {
+                                // Flat format (entry is a direct transaction item)
+                                let rawDate = (entry["date"] as? String) ?? (entry["created_at"] as? String) ?? ""
+                                var date_show_str = rawDate
+                                if let dt = getDateFromFormatString(date_str: rawDate, format_string: "yyyy-MM-dd") {
+                                    date_show_str = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                                } else if let dt = getDateFromFormatString(date_str: rawDate, format_string: "yyyy-MM-dd HH:mm:ss") {
+                                    date_show_str = getFormatStringFromDate(date: dt, format_string: "dd.MM.yyyy")
+                                }
+                                
+                                if !date_show_str.isEmpty {
+                                    let lastDate = (self.LIST.last(where: { ($0["cell"] as? String) == "date_cell" })?["value"] as? String) ?? ""
+                                    if lastDate != date_show_str {
+                                        let date_cell: [String: Any] = [
+                                            "cell": "date_cell",
+                                            "height": CGFloat(0),
+                                            "value": date_show_str
+                                        ]
+                                        self.LIST.append(date_cell)
                                     }
                                 }
+                                
+                                self.appendHistoryItem(entry)
                             }
                         }
                         
                         self.table_view.reloadData()
-                        
-                        // Баланс
-                        self.balabceValueLabel.text = String(format: "%g", balance)
-                        
                         ProgressHUD.dismiss()
-                        self.balanceBackView.isHidden = false
-                    })
+                    }
                 },
                 error: { error in
                     self.showErrorAlert(error: error)
                     ProgressHUD.dismiss()
                 }
             )
-        })
+        }
+    }
+    
+    private func appendHistoryItem(_ item: [String: Any]) {
+        let type = (item["type"] as? String) ?? "earning"
+        
+        let rawName = (item["name"] as? String) ?? (item["title"] as? String) ?? (item["comment"] as? String) ?? (item["text"] as? String) ?? (item["operation"] as? String) ?? ""
+        let rawDesc = (item["desc"] as? String) ?? (item["description"] as? String) ?? (item["subtitle"] as? String) ?? ""
+        
+        let defaultName = (type == "earning") ? "Начисление бонусов" : "Оплата заказа"
+        let name = !rawName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? rawName : defaultName
+        let desc = rawDesc.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        var costDbl = 0.0
+        if let c = item["cost"] as? Double {
+            costDbl = c
+        } else if let c = item["cost"] as? Int {
+            costDbl = Double(c)
+        } else if let c = item["cost"] as? String, let d = Double(c) {
+            costDbl = d
+        } else if let c = item["amount"] as? Double {
+            costDbl = c
+        } else if let c = item["amount"] as? Int {
+            costDbl = Double(c)
+        } else if let c = item["amount"] as? String, let d = Double(c) {
+            costDbl = d
+        }
+        
+        let costStr = String(format: "%g", abs(costDbl))
+        
+        if type == "earning" {
+            let earned_cell: [String: Any] = [
+                "cell": "earned_cell",
+                "height": CGFloat(0),
+                "name": name,
+                "desc": desc,
+                "value": "+" + costStr
+            ]
+            self.LIST.append(earned_cell)
+        } else {
+            let spent_cell: [String: Any] = [
+                "cell": "spent_cell",
+                "height": CGFloat(0),
+                "name": name,
+                "desc": desc,
+                "value": "-" + costStr
+            ]
+            self.LIST.append(spent_cell)
+        }
     }
 
-    @IBOutlet weak var table_view: UITableView!
-    var LIST = Array<[String: Any]>()
-
+    // ******************************************
+    // TABLE VIEW
+    // ******************************************
     func numberOfSections(in tableView: UITableView) -> Int {
         return 1
     }
     
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        return 1
+        return 0.001
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        return UIView(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 0.001))
+    }
+    
+    func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        return 0.001
+    }
+
+    func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        return UIView(frame: CGRect(x: 0, y: 0, width: tableView.bounds.width, height: 0.001))
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        
         return self.LIST.count
     }
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        
-        if self.LIST[indexPath.row]["height"] as! CGFloat > 0 {
-            return self.LIST[indexPath.row]["height"] as! CGFloat
-        } else {
-            return UITableView.automaticDimension
+        if let h = self.LIST[indexPath.row]["height"] as? CGFloat, h > 0 {
+            return h
         }
+        return UITableView.automaticDimension
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        
         let row = self.LIST[indexPath.row]
+        let cellId = row["cell"] as? String ?? ""
+        let cell = tableView.dequeueReusableCell(withIdentifier: cellId, for: indexPath)
         
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: row["cell"] as! String,
-            for: indexPath
-        )
-        
-        switch row["cell"] as! String {
+        switch cellId {
         case "date_cell":
-            (cell as! ProfileBonusHistoryDateCell).refreshField(field: row, index: indexPath.row, vc: self)
-            break
+            (cell as? ProfileBonusHistoryDateCell)?.refreshField(field: row, index: indexPath.row, vc: self)
         case "earned_cell":
-            (cell as! ProfileBonusHistoryEarnedCell).refreshField(field: row, index: indexPath.row, vc: self)
-            break
+            (cell as? ProfileBonusHistoryEarnedCell)?.refreshField(field: row, index: indexPath.row, vc: self)
         case "spent_cell":
-            (cell as! ProfileBonusHistorySpentCell).refreshField(field: row, index: indexPath.row, vc: self)
-            break
+            (cell as? ProfileBonusHistorySpentCell)?.refreshField(field: row, index: indexPath.row, vc: self)
         default:
             break
         }
         
-        cell.selectionStyle = .none
         return cell
     }
     
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
     }
-    // ******************************************
-    // СПИСОК (КОНЕЦ)
-    // ******************************************
 
     // ******************************************
-    // ПОКАЗ СООБЩЕНИЙ (НАЧАЛО)
+    // ПОКАЗ СООБЩЕНИЙ
     // ******************************************
     func showErrorAlert(error: String) {
-        DispatchQueue.main.async(execute: {
-            let alert = UIAlertController(
-                title: setLocale(name: "WARNING"),
-                message: error,
-                preferredStyle: .alert
-            )
-            let okAction = UIAlertAction(
-                title: "OK",
-                style: .default,
-                handler: nil
-            )
-            alert.addAction(okAction)
-            self.present(alert, animated: true, completion: nil)
-        })
+        DispatchQueue.main.async {
+            self.alertTitleLabel.text = setLocale(name: "WARNING")
+            self.alertMessageLabel.text = error
+            self.alertOverlayView.alpha = 0
+            self.alertOverlayView.isHidden = false
+            self.view.bringSubviewToFront(self.alertOverlayView)
+            UIView.animate(withDuration: 0.2) {
+                self.alertOverlayView.alpha = 1
+            }
+        }
     }
-    // ******************************************
-    // ПОКАЗ СООБЩЕНИЙ (КОНЕЦ)
-    // ******************************************
 }
-

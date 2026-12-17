@@ -122,7 +122,7 @@ class VelosharingHistoryDetailVC: UIViewController {
         bottomButton.addAction { [weak self] in
             guard let self = self else { return }
             
-            if let can_renew = self.detailInfo?.buttons.can_renew, can_renew {
+            if let can_renewal = self.detailInfo?.buttons.can_renewal, can_renewal {
                 let vc = VelosharingRentPageVC(detailProduct: VelosharingDetail(dictionary: self.detailInfo?.toDictionary() ?? [:]))
                 vc.isRenew = true
                 let store = detailInfo?.store
@@ -307,7 +307,7 @@ extension VelosharingHistoryDetailVC {
         orderPhoneLabels.1.text = setLocale(name: "PHONE_NUMBER") + ":"
         orderPhoneLabels.2.text = detailInfo.phone
         
-        orderEmailLabels.1.text = setLocale(name: "EMAIL") + ":"
+        orderEmailLabels.1.text = "Email:"
         orderEmailLabels.2.text = detailInfo.email
         
         orderRentDateLabels.1.text = setLocale(name: "RENT_DATE").replacingOccurrences(of: "{date}", with: "")
@@ -331,7 +331,7 @@ extension VelosharingHistoryDetailVC {
             bottomButton.setTitle(setLocale(name: "TO_CANCEL"), for: .normal)
         }
         
-        if detailInfo.buttons.can_renew {
+        if detailInfo.buttons.can_renewal {
             bottomButtonView.isHidden = false
             bottomButton.setTitle(setLocale(name: "EXTEND_LEASE"), for: .normal)
         }

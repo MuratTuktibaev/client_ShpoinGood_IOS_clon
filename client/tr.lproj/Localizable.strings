@@ -710,7 +710,7 @@ OPEN_PREPARE = "Готовим открытие";
 NO_FILLED_REQUIRED_FIELDS = "Вы заполнили не все обязательные поля";
 FILL_REQUIRED_FIELDS = "Заполните обязательные поля";
 HISTORY = "История";
-CASHBACK = "Кэшбэк";
+CASHBACK = "Nakit iade";
 BASIC = "Основные";
 
 
@@ -900,3 +900,10 @@ GOODS_FOR_DELIVERY = "Teslim edilecek ürünler";
 PICKUP_TIME_SELECT_ALERT = "Gel al hizmeti {time_begin} ile {time_end} arasında çalışıyor. Lütfen siparişinizi vermek için uygun bir zaman seçin.";
 HARRY_TO_GET_ORDER = "Siparişinizi almak için acele edin";
 TIME_EARLY_30_MIN = "Lütfen şu anki saatten en az 30 dakika sonrasını seçin";
+
+PAY_WITH_ANOTHER_CARD = "Başka bir kartla öde";
+
+
+ACCUMULATED = "Biriken";
+MAXIMUM_LEVEL_DESC = "Maksimum seviyeye\nulaştınız";
+FIRST_LEVEL_DESC = "Alışverişlerden biriken\nyeni seviyeye geçmek için";

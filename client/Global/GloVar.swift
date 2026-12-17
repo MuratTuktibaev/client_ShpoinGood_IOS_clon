@@ -25,7 +25,11 @@ class GloVar {
     var current_main_menu = ""
 
     // Признак отладки
+#if DEBUG
     var IS_DEBUG = true
+#else
+    var IS_DEBUG = false
+#endif
     
     //Мурат айди города
     var city_id = 0
@@ -432,10 +436,6 @@ class GloVar {
     ) -> [AppEvents.ParameterName: Any] {
         var event = [AppEvents.ParameterName: Any]()
         
-        let first_name = personal_data["first_name"] is NSNull ? "" : personal_data["first_name"] as! String
-        let phone = personal_data["phone"] is NSNull ? "" : personal_data["phone"] as! String
-        let email = personal_data["email"] is NSNull ? "" : personal_data["email"] as! String
-        
         let dt_str = getFormatStringFromDate(date: Date(), format_string: "dd.MM.yyyy HH:mm:ss")
         let device = Device()
         
@@ -455,12 +455,6 @@ class GloVar {
             event[.init("city_name")] = (point["city"] as! [String: Any])["name"] as! String
             event[.init("point_id")] = point["id"] as! Int
             event[.init("point_name")] = point["name"] as! String
-            
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
             break
         case "Show offer":
             
@@ -473,12 +467,6 @@ class GloVar {
             
             event[.init("offer_id")] = offer["id"] as! Int
             event[.init("offer_name")] = offer["name"] as! String
-            event[.init("property_ids")] = offer["property_ids"] as? [Int]
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
             break
         case "Add offer to basket":
             
@@ -491,12 +479,6 @@ class GloVar {
             
             event[.init("offer_id")] = offer["id"] as! Int
             event[.init("offer_name")] = offer["name"] as! String
-            event[.init("property_ids")] = offer["property_ids"] as? [Int]
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
             break
         case "Placing basket order":
             event[.init("country_id")] = (order["country"] as! [String: Any])["id"] as! Int
@@ -505,12 +487,6 @@ class GloVar {
             event[.init("city_name")] = (order["city"] as! [String: Any])["name"] as! String
             event[.init("point_id")] = order["id"] as! Int
             event[.init("point_name")] = order["name"] as! String
-            
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
             break
         case "Finish basket order":
             event[.init("country_id")] = (point["country"] as! [String: Any])["id"] as! Int
@@ -523,11 +499,12 @@ class GloVar {
             event[.init("payment_id")] = point["payment_id"] as! String
             event[.init("total_cost")] = point["value_to_parameters"] as! Double
 
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
+            if let orderId = point["id"] ?? order["id"] {
+                event[.init("order_id")] = getInt(orderId)
+            }
+            if let orderNum = point["number"] ?? order["number"] {
+                event[.init("order_number")] = getInt(orderNum)
+            }
             break
         case "Rating order":
             
@@ -542,12 +519,6 @@ class GloVar {
             event[.init("order_number")] = order["number"] as! Int
             event[.init("order_date")] = order["date"] as! String
             event[.init("order_rate")] = order["rate"] as! Int
-
-            event[.init("first_name")] = first_name
-            event[.init("phone")] = phone
-            event[.init("email")] = email
-            
-//            event["device_id"] = device.getDeviceId()
             break
         default:
             break
@@ -598,4 +569,13 @@ class GloVar {
     // **********************
     // FaceBook - КОНЕЦ
     // **********************
+}
+
+/// Безопасное приведение значения из JSON (Int / String / NSNumber) к Int
+fileprivate func getInt(_ value: Any?) -> Int {
+    guard let value = value, !(value is NSNull) else { return 0 }
+    if let intVal = value as? Int { return intVal }
+    if let stringVal = value as? String, let intVal = Int(stringVal) { return intVal }
+    if let numVal = value as? NSNumber { return numVal.intValue }
+    return 0
 }

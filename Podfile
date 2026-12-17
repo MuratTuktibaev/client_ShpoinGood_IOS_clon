@@ -1,9 +1,9 @@
-platform :ios, '12.0'
+platform :ios, '15.0'
 
 target 'client' do
   
   use_frameworks!
-
+  
   # Анимация иконок (Apache 2.0)
   #pod 'lottie-ios', '2.5.3'
   # Диаграммы (Apache 2.0)
@@ -36,6 +36,8 @@ target 'client' do
   # pod 'CryptoSwift'
   # Листание страниц типа TabLayout (MIT)
   pod 'XLPagerTabStrip'
+  # Маска для поля ввода (MIT)
+  # pod 'maskedTextField'
   #pod 'JMMaskTextField-Swift'
   # Ripple Effect (MIT)
   pod 'RippleEffect'
@@ -53,28 +55,30 @@ target 'client' do
   pod 'BonsaiController'
   # Pin View (MIT)
   pod 'SVPinView', '~> 1.0'
-
+  
   #pod 'APNSUtilAppExtension'
   
   # FCM
   pod 'Firebase/Core'
   pod 'Firebase/Messaging', '10.10.0' # 9.6.0
-
+  
   # AppMetrica
-  # pod 'YandexMobileMetrica/Dynamic', '4.4.0'
+  # pod 'AppMetricaCore', '~> 5.15.0'
+  
   
   # Facebook
   # pod 'FBSDKCoreKit/Swift'
-  pod 'FBSDKCoreKit', '~> 17.3.0'
-  pod 'FBSDKLoginKit', '~> 17.3.0'
-  pod 'FBSDKShareKit', '~> 17.3.0'
-  pod 'FBAudienceNetwork', '~> 6.12.0'
+  pod 'FBSDKCoreKit'
+  pod 'FBSDKLoginKit'
+  pod 'FBSDKShareKit'
+  pod 'FBSDKGamingServicesKit'
+  # pod 'FBAudienceNetwork'
   # pod 'FBSDKGamingServiceKit', '~> 8.0.0'
-#  pod 'FacebookSDK', '~> 17.1.0'
-#  pod 'FacebookSDK/LoginKit', '~> 17.1.0'
-#  pod 'FacebookSDK/ShareKit', '~> 17.1.0'
-#  pod 'FacebookSDK/PlacesKit', '~> 17.1.0'
-#  pod 'FBSDKMessengerShareKit', '~> 17.1.0'
+  #  pod 'FacebookSDK', '~> 17.1.0'
+  #  pod 'FacebookSDK/LoginKit', '~> 17.1.0'
+  #  pod 'FacebookSDK/ShareKit', '~> 17.1.0'
+  #  pod 'FacebookSDK/PlacesKit', '~> 17.1.0'
+  #  pod 'FBSDKMessengerShareKit', '~> 17.1.0'
   
   # FlexLayout (MIT)
   pod 'FlexLayout'
@@ -84,15 +88,18 @@ target 'client' do
   pod 'Kingfisher'
   pod 'IQKeyboardManagerSwift'
   
+  
 end
 
 post_install do |installer|
   installer.generated_projects.each do |project|
     project.targets.each do |target|
       target.build_configurations.each do |config|
-        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
         config.build_settings['CODE_SIGN_STYLE'] = "Automatic"
         config.build_settings['DEVELOPMENT_TEAM'] = 'P4F4ZP88LF'
+        #config.build_settings['ONLY_ACTIVE_ARCH'] = 'NO'
+        #config.build_settings['BUILD_LIBRARY_FOR_DISTRIBUTION'] = 'YES'
       end
     end
   end
@@ -100,6 +107,7 @@ post_install do |installer|
   # Disable bitcode for all frameworks to fix App Store validation
   installer.pods_project.targets.each do |target|
     target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
       config.build_settings['ENABLE_BITCODE'] = 'NO'
       
       # Fix Swift coroutines linker error for specific targets
@@ -121,10 +129,14 @@ post_install do |installer|
     if File.exist?(controller_path)
       content = File.read(controller_path)
       patch = "        if self.panContainerView.frame == .zero {\n            self.adjustPresentedViewFrame()\n        }"
+      # Check if patch is already applied (loose check)
       unless content.include?("if self.panContainerView.frame == .zero")
-        target_str = "guard let containerView = containerView\n            else { return }"
-        if content.include?(target_str)
-          content = content.sub(target_str, "#{target_str}\n\n#{patch}")
+        # Target the guard statement in presentationTransitionWillBegin
+        # We look for the exact string from the file
+        target = "guard let containerView = containerView\n            else { return }"
+        
+        if content.include?(target)
+          content = content.sub(target, "#{target}\n\n#{patch}")
           require 'fileutils'
           FileUtils.chmod("+w", controller_path)
           File.write(controller_path, content)
@@ -132,7 +144,7 @@ post_install do |installer|
         else
           puts "Warning: Could not find insertion point in PanModalPresentationController.swift"
         end
-      else
+        else
         puts "PanModalPresentationController.swift already patched"
       end
     end
@@ -142,9 +154,9 @@ post_install do |installer|
     if File.exist?(delegate_path)
       content = File.read(delegate_path)
       unless content.include?("controller.delegate = self")
-        target_str = "return controller"
-        if content.include?(target_str)
-          content = content.sub(target_str, "controller.delegate = self\n        return controller")
+        target = "return controller"
+        if content.include?(target)
+          content = content.sub(target, "controller.delegate = self\n        return controller")
           require 'fileutils'
           FileUtils.chmod("+w", delegate_path)
           File.write(delegate_path, content)
@@ -152,12 +164,11 @@ post_install do |installer|
         else
           puts "Warning: Could not find return statement in PanModalPresentationDelegate.swift"
         end
-      else
+        else
         puts "PanModalPresentationDelegate.swift already has delegate set"
       end
     end
   end
-
   # Patch InfiniteScrolling
   puts "Patching InfiniteScrolling..."
   patch_file = "InfiniteScrollingBehaviour_Patch.swift"

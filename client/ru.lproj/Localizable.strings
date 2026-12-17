@@ -709,7 +709,7 @@ OPEN_PREPARE = "Готовим открытие";
 NO_FILLED_REQUIRED_FIELDS = "Вы заполнили не все обязательные поля";
 FILL_REQUIRED_FIELDS = "Заполните обязательные поля";
 HISTORY = "История";
-CASHBACK = "Кэшбэк";
+CASHBACK = "Кешбэк";
 BASIC = "Основные";
 
 
@@ -918,3 +918,10 @@ GOODS_FOR_PICKUP = "Товары для самовывоза";
 GOODS_FOR_DELIVERY = "Товары для доставки";
 HARRY_TO_GET_ORDER = "Успейте забрать заказ";
 TIME_EARLY_30_MIN = "Выберите время не менее чем через 30 минут от текущего";
+
+PAY_WITH_ANOTHER_CARD = "Оплатить другой картой";
+
+
+ACCUMULATED = "Накоплено";
+MAXIMUM_LEVEL_DESC = "Вы достигли\nмаксимального уровня";
+FIRST_LEVEL_DESC = "Накоплено с покупок\nдля перехода на новый уровень";

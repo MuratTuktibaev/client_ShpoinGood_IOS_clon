@@ -18,12 +18,17 @@ class WebPaymentSavedCardsViewController: UIViewController, WKNavigationDelegate
     var waitLabel: UILabel!
     
     var endPairCard: ((Bool) -> ())?
+    /// Вызывается, когда пользователь сам закрыл экран кнопкой «назад»
+    var onClose: (() -> ())?
+
+    private var headerView: UIView!
 
     init(paymentUrl: String, paymentSuccessUrl: String, paymentFailureUrl: String) {
         self.paymentUrl = paymentUrl
         self.paymentSuccessUrl = paymentSuccessUrl
         self.paymentFailureUrl = paymentFailureUrl
         super.init(nibName: nil, bundle: nil)
+        self.modalPresentationStyle = .fullScreen
     }
     
     required init?(coder: NSCoder) {
@@ -32,6 +37,10 @@ class WebPaymentSavedCardsViewController: UIViewController, WKNavigationDelegate
     
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.backgroundColor = .appColorWhite
+
+        // Шапка (navigation bar) со стрелкой назад
+        setupHeader()
 
         // Настройка preloader
         preloader = UIActivityIndicatorView()
@@ -64,8 +73,8 @@ class WebPaymentSavedCardsViewController: UIViewController, WKNavigationDelegate
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
         NSLayoutConstraint.activate([
-            webView.topAnchor.constraint(equalTo: view.topAnchor),
-            webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            webView.topAnchor.constraint(equalTo: headerView.bottomAnchor),
+            webView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             webView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
@@ -74,6 +83,50 @@ class WebPaymentSavedCardsViewController: UIViewController, WKNavigationDelegate
         if let url = URL(string: paymentUrl) {
             let request = URLRequest(url: url)
             webView.load(request)
+        }
+    }
+
+    private func setupHeader() {
+        headerView = UIView()
+        headerView.backgroundColor = .appColorWhite
+        headerView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(headerView)
+
+        let backButton = UIButton(type: .custom)
+        backButton.setImage(UIImage(named: "icon_arrow_left_black.png"), for: .normal)
+        backButton.imageView?.contentMode = .scaleAspectFit
+        backButton.imageEdgeInsets = UIEdgeInsets(top: 20, left: 0, bottom: 20, right: 0)
+        backButton.addTarget(self, action: #selector(backButtonTapped), for: .touchUpInside)
+        backButton.translatesAutoresizingMaskIntoConstraints = false
+        headerView.addSubview(backButton)
+
+        let titleLabel = UILabel()
+        titleLabel.text = setLocale(name: "PAYMENT")
+        titleLabel.font = UIFont(name: "Rubik-Medium", size: 20) ?? .systemFont(ofSize: 20, weight: .medium)
+        titleLabel.textColor = COLOR_APP_TEXT_DARK
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        headerView.addSubview(titleLabel)
+
+        NSLayoutConstraint.activate([
+            headerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            headerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            headerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            headerView.heightAnchor.constraint(equalToConstant: 56),
+
+            backButton.leadingAnchor.constraint(equalTo: headerView.leadingAnchor),
+            backButton.topAnchor.constraint(equalTo: headerView.topAnchor),
+            backButton.bottomAnchor.constraint(equalTo: headerView.bottomAnchor),
+            backButton.widthAnchor.constraint(equalToConstant: 56),
+
+            titleLabel.leadingAnchor.constraint(equalTo: backButton.trailingAnchor),
+            titleLabel.trailingAnchor.constraint(equalTo: headerView.trailingAnchor, constant: -20),
+            titleLabel.centerYAnchor.constraint(equalTo: headerView.centerYAnchor)
+        ])
+    }
+
+    @objc private func backButtonTapped() {
+        dismiss(animated: true) { [weak self] in
+            self?.onClose?()
         }
     }
 

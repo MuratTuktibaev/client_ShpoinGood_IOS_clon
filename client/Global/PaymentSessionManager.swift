@@ -154,6 +154,12 @@ final class PaymentSessionManager: NSObject {
             }
         }
         
+        // Пользователь закрыл оплату кнопкой «назад» — завершаем сессию
+        webPaymentVC.onClose = { [weak self] in
+            guard let self = self, !self.isSuccessHandled else { return }
+            self.config?.onComplete?()
+        }
+        
         self.webPaymentVC = webPaymentVC
         
         // Register for deep link notification to auto-dismiss on redirect

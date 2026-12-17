@@ -20,3 +20,11 @@
 
 
 "CALL_THIS_NUMBER" = "Позвоните по этому номеру";
+
+PAY_WITH_ANOTHER_CARD = "Оплатить другой картой";
+
+
+ACCUMULATED = "Накоплено";
+MAXIMUM_LEVEL_DESC = "Вы достигли\nмаксимального уровня";
+FIRST_LEVEL_DESC = "Накоплено с покупок\nдля перехода на новый уровень";
+CASHBACK = "Кешбэк";

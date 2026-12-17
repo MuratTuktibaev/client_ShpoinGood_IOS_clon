@@ -710,7 +710,7 @@ OPEN_PREPARE = "Готовим открытие";
 NO_FILLED_REQUIRED_FIELDS = "Вы заполнили не все обязательные поля";
 FILL_REQUIRED_FIELDS = "Заполните обязательные поля";
 HISTORY = "История";
-CASHBACK = "Кэшбэк";
+CASHBACK = "كاش باك";
 BASIC = "Основные";
 
 
@@ -885,3 +885,10 @@ GOODS_FOR_DELIVERY = "عناصر للتوصيل";
 PICKUP_TIME_SELECT_ALERT = "يعمل الاستلام من {time_begin} إلى {time_end}. يرجى تحديد وقت مناسب لتقديم طلب.";
 HARRY_TO_GET_ORDER = "أسرع للحصول على طلبك";
 TIME_EARLY_30_MIN = "اختر وقتًا لا يقل عن 30 دقيقة من الوقت الحالي";
+
+PAY_WITH_ANOTHER_CARD = "Оплатить другой картой";
+
+
+ACCUMULATED = "المتراكم";
+MAXIMUM_LEVEL_DESC = "لقد وصلت إلى\nالمستوى الأقصى";
+FIRST_LEVEL_DESC = "المتراكم من المشتريات\nللإنتقال إلى مستوى جديد";

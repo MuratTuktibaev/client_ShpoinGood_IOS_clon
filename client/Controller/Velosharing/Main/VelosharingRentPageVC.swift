@@ -184,12 +184,67 @@ class VelosharingRentPageVC: UIViewController {
                 guard let self = self else { return }
                 
                 DispatchQueue.main.async {
-                    self.showErrorAlert(error: setLocale(name: "VELOSHARING_SUCCESSFULLY_EXTENDED"), withDismiss: true)
+                    self.showRenewSuccessAlert()
                 }
             } error: { [weak self] error in
                 guard let self = self else { return }
                 DispatchQueue.main.async {
                     self.showErrorAlert(error: error)
+                }
+            }
+        }
+    }
+    
+    private func showRenewSuccessAlert() {
+        let alert = UIAlertController(
+            title: setLocale(name: "SUCCESS"),
+            message: setLocale(name: "VELOSHARING_SUCCESSFULLY_EXTENDED"),
+            preferredStyle: .alert
+        )
+        let okAction = UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+            self?.navigateToVelosharingHistory()
+        }
+        alert.addAction(okAction)
+        present(alert, animated: true)
+    }
+    
+    private func navigateToVelosharingHistory() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            
+            var current: UIViewController? = self.presentingViewController
+            var existingHistoryVC: VelosharingHistoryVC? = nil
+            
+            while let c = current {
+                if let history = c as? VelosharingHistoryVC {
+                    existingHistoryVC = history
+                    break
+                }
+                if let nav = c as? UINavigationController,
+                   let history = nav.viewControllers.first(where: { $0 is VelosharingHistoryVC }) as? VelosharingHistoryVC {
+                    existingHistoryVC = history
+                    break
+                }
+                current = c.presentingViewController
+            }
+            
+            if let historyVC = existingHistoryVC {
+                let dismissPresenter: UIViewController = historyVC.presentedViewController != nil ? historyVC : (historyVC.navigationController ?? historyVC)
+                dismissPresenter.dismiss(animated: true) {
+                    historyVC.getData()
+                }
+            } else {
+                var baseVC: UIViewController? = self.presentingViewController
+                while let p = baseVC?.presentingViewController, !(p is UITabBarController) {
+                    baseVC = p
+                }
+                let presenter = baseVC ?? self.presentingViewController
+                
+                presenter?.dismiss(animated: true) {
+                    let historyVC = VelosharingHistoryVC()
+                    let navVC = UINavigationController(rootViewController: historyVC)
+                    navVC.modalPresentationStyle = .overFullScreen
+                    presenter?.present(navVC, animated: true)
                 }
             }
         }

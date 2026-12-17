@@ -54,6 +54,7 @@ let BROADCAST_CLOSE_FAVORITE_PAGE: String = APP_BUNDLE + "_BROADCAST_CLOSE_FAVOR
 let BROADCAST_CLOSE_PROFILE_PAGE: String = APP_BUNDLE + "_BROADCAST_CLOSE_PROFILE_PAGE"
 let BROADCAST_PROFILE_MY_ORDER_UPDATE_TABS: String = APP_BUNDLE + "_BROADCAST_PROFILE_MY_ORDER_UPDATE_TABS"
 let BROADCAST_TO_RENT_MY_BOOKING_UPDATE_TABS: String = APP_BUNDLE + "_BROADCAST_TO_RENT_MY_BOOKING_UPDATE_TABS"
+let BROADCAST_OPEN_SURVEY_SUCCESS_PAGE: String = APP_BUNDLE + "_BROADCAST_OPEN_SURVEY_SUCCESS_PAGE"
 
 let SHOW_NOTIFICATION = APP_BUNDLE + "_SHOW_NOTIFICATION"
 let NOTIFICATION_RESULT = APP_BUNDLE + "_NOTIFICATION_RESULT"
@@ -99,9 +100,11 @@ let NO_PHOTO_BANENR_IMAGE = "no_photo_banner.png"
 let NO_PHOTO_OFFER_IMAGE = "no_photo_offer.png"
 let NO_PHOTO_POINT_IMAGE = "no_photo_point.png"
 
-let PREF_APP_METRICA_ID = "app_metrica_id"
+let PREF_APP_METRICA_ID = "appmetrica_device_id"
+let PREF_REAL_APP_METRICA_ID = "real_appmetrica_device_id"
 let PREF_APP_METRICA_ID_IS_NEW = "app_metrica_id_is_new"
 let PREF_DEEP_LINK = "deep_link"
+let PREF_LAST_BASE_URL = "last_base_url"
 
 // Недвижимость (начало)
 let BROADCAST_ESTATE_CHANGE_LANGUAGE: String = APP_BUNDLE + "_BROADCAST_ESTATE_CHANGE_LANGUAGE"
@@ -168,11 +171,11 @@ let SELL_OUT_LIST_CNT = 20
 
 func setEstateLocale(name: String) -> String {
     //return NSLocalizedString(name, comment: "")
-    return name.localized(GloVar.shared.getCurrentEstateLocale())
+    return name.localized(GloVar.shared.getCurrentEstateLocale()).formattedNewlines
 }
 // Недвижимость (конец)
 
-let TIMEOUT = 150 //60
+let TIMEOUT = 60
 
 let BANNER_LIST_CNT = 20
 let POINT_LIST_CNT = 20
@@ -384,7 +387,7 @@ public func encrypt_str(decrypted: String, key: String, iv: String) -> String {
         return result
     } catch {
         if (GloVar.shared.IS_DEBUG) {
-            print("error encrypt: " + decrypted)
+            _$l("error encrypt: " + decrypted)
         }
         return ""
     }
@@ -399,7 +402,7 @@ public func decrypt_str(encrypted: String, key: String, iv: String) -> String {
         return result
     } catch {
         if (GloVar.shared.IS_DEBUG) {
-            print("error decrypt: " + encrypted)
+            _$l("error decrypt: " + encrypted)
         }
         return ""
     }
@@ -427,6 +430,37 @@ public func getFormatStringFromDate(date: Date, format_string: String, locale: L
     return dateFormatterPrint.string(from: date)
 }
 
+// Приведение строки даты к стандартному формату (dd.MM.yyyy)
+public func formatDateToStandard(_ dateStr: String, targetFormat: String = "dd.MM.yyyy") -> String {
+    let trimmed = dateStr.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return "" }
+    
+    let inputFormats = [
+        "dd.MM.yyyy",
+        "yyyy-MM-dd",
+        "yyyy-MM-dd HH:mm:ss",
+        "yyyy-MM-dd'T'HH:mm:ssZ",
+        "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+        "dd.MM.yyyy HH:mm:ss",
+        "dd.MM.yyyy HH:mm"
+    ]
+    
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "ru_RU")
+    
+    for format in inputFormats {
+        formatter.dateFormat = format
+        if let date = formatter.date(from: trimmed) {
+            let outputFormatter = DateFormatter()
+            outputFormatter.locale = Locale(identifier: "ru_RU")
+            outputFormatter.dateFormat = targetFormat
+            return outputFormatter.string(from: date)
+        }
+    }
+    
+    return trimmed
+}
+
 func hasLocationPermission() -> Bool {
     var hasPermission = false
     if CLLocationManager.locationServicesEnabled() {
@@ -445,12 +479,27 @@ func hasLocationPermission() -> Bool {
     return hasPermission
 }
 
+func formatNewlinesInJson(_ object: Any) -> Any {
+    if let str = object as? String {
+        return str.formattedNewlines
+    } else if let dict = object as? [String: Any] {
+        var cleanDict = [String: Any](minimumCapacity: dict.count)
+        for (k, v) in dict {
+            cleanDict[k] = formatNewlinesInJson(v)
+        }
+        return cleanDict
+    } else if let arr = object as? [Any] {
+        return arr.map { formatNewlinesInJson($0) }
+    }
+    return object
+}
+
 func json_str_to_object(string: String) throws -> [String: Any] {
     let data = string.data(using: .utf8)!
     guard let jsonObject = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
         throw NSError(domain: NSCocoaErrorDomain, code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid JSON"])
     }
-    return jsonObject 
+    return (formatNewlinesInJson(jsonObject) as? [String: Any]) ?? jsonObject
 }
 
 func json_str_to_array(string: String) throws -> Array<[String: Any]> {
@@ -458,7 +507,7 @@ func json_str_to_array(string: String) throws -> Array<[String: Any]> {
     guard let jsonObject = try JSONSerialization.jsonObject(with: data, options: []) as? [AnyObject] else {
         throw NSError(domain: NSCocoaErrorDomain, code: 1, userInfo: [NSLocalizedDescriptionKey: "Invalid JSON"])
     }
-    return jsonObject.map { $0 as! [String: Any] }
+    return ((formatNewlinesInJson(jsonObject) as? [AnyObject]) ?? jsonObject).map { $0 as! [String: Any] }
 }
 
 func array_to_json_str(from object: Array<[String: Any]>!) -> String? {
@@ -480,9 +529,9 @@ func getNotificationSettings() {
     if #available(iOS 10.0, *) {
         UNUserNotificationCenter.current().getNotificationSettings { (settings) in
             
-            if GloVar.shared.IS_DEBUG {
-                print("Notification settings: \(settings)")
-            }
+//            if GloVar.shared.IS_DEBUG {
+//                _$l("Notification settings: \(settings)")
+//            }
             guard settings.authorizationStatus == .authorized else { return }
             DispatchQueue.main.async(execute: {
                 UIApplication.shared.registerForRemoteNotifications()
@@ -531,7 +580,7 @@ func getStatusBarHeight() -> CGFloat {
 
 func setLocale(name: String) -> String {
     //return NSLocalizedString(name, comment: "")
-    return name.localized(GloVar.shared.getCurrentLocale())
+    return name.localized(GloVar.shared.getCurrentLocale()).formattedNewlines
 }
 
 func addLeftImageToTextField(textField: UITextField, andImage img: UIImage) {
@@ -573,7 +622,7 @@ func getErrorAnswer(error: String, answer: String) -> String {
         break
     default:
         alert_text = setLocale(name: "ALERT_ANONIMOUS_ANSWER") + ": " + error + "------------------------\n" + answer
-        print(alert_text)
+//        _$l(alert_text)
     }
     
     return alert_text
@@ -634,7 +683,7 @@ extension UIColor {
         return nil
     }
     
-    convenience init(hexString:String, alpha: CGFloat) {
+    convenience init(hexString: String, alpha: CGFloat = 1.0) {
         let scanner = Scanner(string: hexString)
         
         if (hexString.hasPrefix("#")) {
@@ -677,7 +726,7 @@ extension UIButton {
     func downloaded(from url_str: String, contentMode mode: UIView.ContentMode = .scaleAspectFill, no_photo: String) {
         self.clipsToBounds = true
         if url_str == "" {
-            self.setImage(UIImage(named: no_photo), for: .normal)
+            self.setImage(UIImage(named: no_photo)?.withRenderingMode(.alwaysOriginal), for: .normal)
             self.contentMode = mode
             return
         }
@@ -690,13 +739,13 @@ extension UIButton {
                 let image = UIImage(data: data)
             else {
                 DispatchQueue.main.async() {
-                    self.setImage(UIImage(named: no_photo), for: .normal)
+                    self.setImage(UIImage(named: no_photo)?.withRenderingMode(.alwaysOriginal), for: .normal)
                     self.contentMode = mode
                 }
                 return
             }
             DispatchQueue.main.async() {
-                self.setImage(image, for: .normal)
+                self.setImage(image.withRenderingMode(.alwaysOriginal), for: .normal)
                 self.contentMode = mode
             }
         }.resume()
@@ -709,11 +758,11 @@ extension UIButton {
 // ================
 extension UIImageView {
     // Расширение для картинки для показа из URL
-    func downloaded(from url_str: String, contentMode mode: UIView.ContentMode = .scaleAspectFit, no_photo: String) {
-        
+    func downloaded(from url_str: String, contentMode mode: UIView.ContentMode = .scaleAspectFill, no_photo: String) {
+        self.clipsToBounds = true
         if url_str == "" {
             self.image = UIImage(named: no_photo)
-            self.contentMode = mode
+            self.contentMode = contentMode
             return
         }
         let url = URL(string: url_str)!
@@ -737,7 +786,8 @@ extension UIImageView {
         }.resume()
     }
 
-    func downloaded(from url_str: String, contentMode mode: UIView.ContentMode = .scaleAspectFit, no_photo: String, imageScrollView: ImageScrollView) {
+    func downloaded(from url_str: String, contentMode mode: UIView.ContentMode = .scaleAspectFill, no_photo: String, imageScrollView: ImageScrollView) {
+        self.clipsToBounds = true
         if url_str == "" {
             self.image = UIImage(named: no_photo)
             self.contentMode = mode
@@ -755,7 +805,7 @@ extension UIImageView {
                     self.image = UIImage(named: no_photo)
                     self.contentMode = mode
                     
-                    imageScrollView.contentSize = self.image!.size
+//                    imageScrollView.contentSize = self.image!.size
                     imageScrollView.addSubview(self)
                 }
                 return
@@ -764,7 +814,7 @@ extension UIImageView {
                 self.image = image
                 self.contentMode = mode
                 
-                imageScrollView.contentSize = self.image!.size
+//                imageScrollView.contentSize = self.image!.size
                 imageScrollView.addSubview(self)
             }
         }.resume()
@@ -858,11 +908,82 @@ extension String {
             }
         }
     }
+    
+    // ==========================================
+    // Обработка переносов строк из ответа сервера
+    // ==========================================
+    /// Заменяет экранированные переносы строк (\r\n, \n, \\r\\n, \\n) из ответа сервера на реальные символы перевода строки \n
+    var formattedNewlines: String {
+        return self
+            .replacingOccurrences(of: "\\r\\n", with: "\n")
+            .replacingOccurrences(of: "\\n", with: "\n")
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+    }
+
+    /// Алиас для formattedNewlines
+    var normalizedNewlines: String {
+        return self.formattedNewlines
+    }
+
+    /// Метод для вызова в цепочках: text.replacingNewlines()
+    func replacingNewlines() -> String {
+        return self.formattedNewlines
+    }
+
+    /// Метод для вызова: text.replaceNewlines()
+    func replaceNewlines() -> String {
+        return self.formattedNewlines
+    }
+
+    /// Мутирующий метод для изменения строки на месте
+    mutating func formatNewlines() {
+        self = self.formattedNewlines
+    }
+}
+
+// ==========================================
+// Optional String
+// ==========================================
+extension Optional where Wrapped == String {
+    /// Обработка переносов строк для опциональной строки (например: (response["text"] as? String).formattedNewlines)
+    var formattedNewlines: String? {
+        return self?.formattedNewlines
+    }
+
+    func replacingNewlines() -> String? {
+        return self?.formattedNewlines
+    }
+
+    func replaceNewlines() -> String? {
+        return self?.formattedNewlines
+    }
+}
+
+// ==========================================
+// UILabel
+// ==========================================
+extension UILabel {
+    /// Устанавливает текст с форматированием переносов строк (\n) из ответа сервера и автоматической поддержкой многострочности (numberOfLines = 0)
+    func setTextWithNewlines(_ text: String?, numberOfLines: Int = 0) {
+        self.numberOfLines = numberOfLines
+        self.text = text?.formattedNewlines
+    }
 }
 // ================
 // UIView
 // ================
 extension UIView {
+    
+    @discardableResult
+    func spacer(_ space: CGFloat) -> UIView {
+        let spacerView = UIView()
+        spacerView.translatesAutoresizingMaskIntoConstraints = false
+        spacerView.heightAnchor.constraint(equalToConstant: space).isActive = true
+        self.addSubview(spacerView)
+        return spacerView
+    }
+    
     func findViewController() -> UIViewController? {
         if let nextResponder = self.next as? UIViewController {
             return nextResponder
@@ -1219,9 +1340,9 @@ class CollectionViewFlowLayout: UICollectionViewFlowLayout {
                         currentLayoutAttributes.frame.origin.y = prevLayoutAttributes.frame.origin.y + prevLayoutAttributes.frame.size.height + 08
                     }
                 }
-                // print(currentLayoutAttributes.frame)
+                // _$l(currentLayoutAttributes.frame)
             }
-            //print("Main For Loop End")
+            //_$l("Main For Loop End")
         }
         // self.shiftCellsToCenter()
         return cellAttributesArray

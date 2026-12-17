@@ -17,6 +17,8 @@ class BottomSheetPaymentCheckedCell: UITableViewCell {
         GloVar.shared.delay(selectPaymentButton.rippleDuration) {
             self.vc!.parentVC!.current_order!["payment_id"] = String(self.field!["id"] as! Int)
             self.vc!.parentVC!.current_order!["payment_name"] = self.field!["name"]
+            self.vc!.didUpdateCurrenPaymentData?(String(self.field!["id"] as! Int),
+                                        self.field!["name"] as! String )
             self.vc!.parentVC!.table_view.reloadData()
             self.vc!.performSegueToReturnBack()
         }
@@ -45,6 +47,9 @@ class BottomSheetPaymentCell: UITableViewCell {
         GloVar.shared.delay(selectPaymentButton.rippleDuration) {
             self.vc!.parentVC!.current_order!["payment_id"] = String(self.field!["id"] as! Int)
             self.vc!.parentVC!.current_order!["payment_name"] = self.field!["name"]
+            self.vc!.didUpdateCurrenPaymentData?(String(self.field!["id"] as! Int),
+                                        self.field!["name"] as! String )
+            
             self.vc!.parentVC!.table_view.reloadData()
             self.vc!.performSegueToReturnBack()
         }
@@ -79,6 +84,7 @@ class BottomSheetPaymentViewController: UIViewController, UITableViewDataSource,
     var parentVC: BasketPlacingViewController?
     
     var current_order: [String: Any]?
+    var didUpdateCurrenPaymentData: ((_ payment_id: String, _ payment_name: String)->())?
 
     @IBOutlet weak var backView: UIView!
     

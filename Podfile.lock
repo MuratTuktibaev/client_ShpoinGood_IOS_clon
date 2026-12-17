@@ -2,11 +2,14 @@ PODS:
   - BonsaiController (7.0.2)
   - FBAEMKit (17.3.0):
     - FBSDKCoreKit_Basics (= 17.3.0)
-  - FBAudienceNetwork (6.12.0)
   - FBSDKCoreKit (17.3.0):
     - FBAEMKit (= 17.3.0)
     - FBSDKCoreKit_Basics (= 17.3.0)
   - FBSDKCoreKit_Basics (17.3.0)
+  - FBSDKGamingServicesKit (17.3.0):
+    - FBSDKCoreKit (= 17.3.0)
+    - FBSDKCoreKit_Basics (= 17.3.0)
+    - FBSDKShareKit (= 17.3.0)
   - FBSDKLoginKit (17.3.0):
     - FBSDKCoreKit (= 17.3.0)
   - FBSDKShareKit (17.3.0):
@@ -158,10 +161,10 @@ PODS:
 
 DEPENDENCIES:
   - BonsaiController
-  - FBAudienceNetwork (~> 6.12.0)
-  - FBSDKCoreKit (~> 17.3.0)
-  - FBSDKLoginKit (~> 17.3.0)
-  - FBSDKShareKit (~> 17.3.0)
+  - FBSDKCoreKit
+  - FBSDKGamingServicesKit
+  - FBSDKLoginKit
+  - FBSDKShareKit
   - Firebase/Core
   - Firebase/Messaging (= 10.10.0)
   - FlexLayout
@@ -187,9 +190,9 @@ SPEC REPOS:
   trunk:
     - BonsaiController
     - FBAEMKit
-    - FBAudienceNetwork
     - FBSDKCoreKit
     - FBSDKCoreKit_Basics
+    - FBSDKGamingServicesKit
     - FBSDKLoginKit
     - FBSDKShareKit
     - Firebase
@@ -233,9 +236,9 @@ CHECKOUT OPTIONS:
 SPEC CHECKSUMS:
   BonsaiController: 4166383b90752b4e6f9ff21c4b353ec6fac60a67
   FBAEMKit: 92f488a9c97208e2f6f01655750944d213fbc0b0
-  FBAudienceNetwork: e0fcc9091fced34910ed0b6da06f129db46ac9e6
   FBSDKCoreKit: 1be47a742ccdddf8dd85272c3953534214dc0f30
   FBSDKCoreKit_Basics: fcafe75f7deeed1146d04ea51b45a69731e63c16
+  FBSDKGamingServicesKit: c9cb7317649310a4211796166c255122b7513480
   FBSDKLoginKit: ad0d6485feace32d65f407f6a288c4dfa8ec559c
   FBSDKShareKit: e96f20fc2f6f68d25ae310a0f64f147f25ef66a4
   Firebase: facd334e557a979bd03a0b58d90fd56b52b8aba0
@@ -268,6 +271,6 @@ SPEC CHECKSUMS:
   SwiftyGif: 706c60cf65fa2bc5ee0313beece843c8eb8194d4
   XLPagerTabStrip: 27f3bfe23c53b4251c6481b06b1c289458a3fc1d
 
-PODFILE CHECKSUM: 088f84a99072ae142e5969bbe72060472f5e9e8b
+PODFILE CHECKSUM: 82fa4b1c766ecba66cfa3c0381c6b15d499b488d
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

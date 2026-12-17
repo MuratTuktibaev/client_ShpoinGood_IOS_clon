@@ -3032,31 +3032,20 @@ class MainPageViewController: UIViewController, UITableViewDataSource, UITableVi
                             }
                         }
                         
-                        // Используем batch updates для консистентности
-                        // Все операции с LIST выполняем на serial queue для потокобезопасности
-                        self.listUpdateQueue.async {
-                            DispatchQueue.main.async {
-                                // Пересчитываем индекс внутри batch updates для консистентности
-                                self.table_view.performBatchUpdates({
-                                    // Пересчитываем индекс прямо перед вставкой
-                                    var currentInsertIndex: Int = 0
-                                    if let searchTagsIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "search_tags_cell" }) {
-                                        currentInsertIndex = searchTagsIndex + 1
-                                    } else if let nothingIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "nothing_cell" }) {
-                                        currentInsertIndex = nothingIndex
-                                    } else if let addressIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "change_address_cell" }) {
-                                        currentInsertIndex = addressIndex + 1
-                                    }
-                                    self.LIST.insert(active_events_row, at: currentInsertIndex)
-                                    self.table_view.insertRows(at: [IndexPath(row: currentInsertIndex, section: 0)], with: .fade)
-                                }, completion: { _ in
-                                    print("ActiveEvents: LIST count = \(self.LIST.count)")
-                                })
-                            }
-                        }
+                        insertIndex = min(insertIndex, self.LIST.count)
+                        self.LIST.insert(active_events_row, at: insertIndex)
+                        print("ActiveEvents: LIST count = \(self.LIST.count)")
+                        self.table_view.reloadData()
                     }
                 } else {
                     print("ActiveEvents: Empty events_data")
+                    DispatchQueue.main.async {
+                        self.ACTIVE_EVENTS_LIST = []
+                        if let existingIndex = self.LIST.firstIndex(where: { $0["cell"] as? String == "active_events_cell" }) {
+                            self.LIST.remove(at: existingIndex)
+                            self.table_view.reloadData()
+                        }
+                    }
                 }
             },
             error: { [weak self] error in
